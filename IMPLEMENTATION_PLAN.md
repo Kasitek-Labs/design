@@ -14,6 +14,15 @@ Phase numbers group related work. Follow the prerequisites in the issue index fo
 4. **Validate with two products.** Nexus tests interactive agent workflows. Spectra tests dense analytical data. Both must pass the regression checks in #25 on the same artifact before #28 approves broader adoption.
 5. **Expand and rehearse.** Migrate Ripple and Vessel, then remaining consumers. Prepare public templates alongside adoption. Rehearse a stable release in #34. Optional catalogue research in #23 can finish independently.
 
+## Shared design rules
+
+- **Reuse first.** Use the shared component when it supports the workflow. Propose missing capabilities before duplicating a primitive.
+- **One source of truth.** This repository owns colours, type, spacing, icons and brand masters. Consumers import versioned exports.
+- **Controlled customisation.** Follow the matrix in #35. Product accents and tenant branding must preserve interaction, focus and status meanings.
+- **Visual approval.** Record the selected direction in #5 before implementing visual foundations. Apply the writing guide in #36 and responsive rules in #37.
+- **Automated checks.** Run #38 locally and in CI. Track existing debt separately and document each exception with an owner and expiry.
+- **AI contributions.** Every coding agent working on KasiTek interfaces follows the same rules. Use the installed version’s documentation and the instructions in #22.
+
 ## Package and ownership
 
 The proposed entry point is `@kasitek-labs/design`. Import the compiled stylesheet once, choose the product through `DesignProvider` and import React components by name. Expose CSS variables and assets for non-React consumers. Keep icons, brand assets, integrations, the shell and expensive data or editor features separately importable. Confirm distribution and compatibility in #7 before promising an install command.
@@ -40,14 +49,17 @@ The stable release decision is separate from completion of the full rollout. Clo
 | Deliverable | Requires |
 | --- | --- |
 | [#4](https://github.com/Kasitek-Labs/design/issues/4) Write the principles, content rules and review rubric | [#2](https://github.com/Kasitek-Labs/design/issues/2) |
-| [#5](https://github.com/Kasitek-Labs/design/issues/5) Compare three visual directions and record the selected design | [#4](https://github.com/Kasitek-Labs/design/issues/4) |
+| [#5](https://github.com/Kasitek-Labs/design/issues/5) Compare three visual directions and record the selected design | [#4](https://github.com/Kasitek-Labs/design/issues/4), [#35](https://github.com/Kasitek-Labs/design/issues/35), [#36](https://github.com/Kasitek-Labs/design/issues/36) |
+| [#35](https://github.com/Kasitek-Labs/design/issues/35) Define the design consistency and customisation policy | [#3](https://github.com/Kasitek-Labs/design/issues/3), [#4](https://github.com/Kasitek-Labs/design/issues/4) |
+| [#36](https://github.com/Kasitek-Labs/design/issues/36) Establish UX writing guidelines and brand voice | [#4](https://github.com/Kasitek-Labs/design/issues/4) |
 
 ### 3. Brand identity
 
 | Deliverable | Requires |
 | --- | --- |
 | [#6](https://github.com/Kasitek-Labs/design/issues/6) Define the parent identity and product family | [#5](https://github.com/Kasitek-Labs/design/issues/5) |
-| [#8](https://github.com/Kasitek-Labs/design/issues/8) Package brand assets and a consistent icon library | [#6](https://github.com/Kasitek-Labs/design/issues/6), [#7](https://github.com/Kasitek-Labs/design/issues/7) |
+| [#8](https://github.com/Kasitek-Labs/design/issues/8) Package brand assets and a consistent icon library | [#6](https://github.com/Kasitek-Labs/design/issues/6), [#7](https://github.com/Kasitek-Labs/design/issues/7), [#39](https://github.com/Kasitek-Labs/design/issues/39) |
+| [#39](https://github.com/Kasitek-Labs/design/issues/39) Manage brand asset masters, exports and releases | [#6](https://github.com/Kasitek-Labs/design/issues/6) |
 
 ### 4. Library architecture and distribution
 
@@ -60,8 +72,9 @@ The stable release decision is separate from completion of the full rollout. Clo
 
 | Deliverable | Requires |
 | --- | --- |
-| [#9](https://github.com/Kasitek-Labs/design/issues/9) Define portable design tokens and typography | [#5](https://github.com/Kasitek-Labs/design/issues/5), [#7](https://github.com/Kasitek-Labs/design/issues/7) |
+| [#9](https://github.com/Kasitek-Labs/design/issues/9) Define portable design tokens and typography | [#5](https://github.com/Kasitek-Labs/design/issues/5), [#7](https://github.com/Kasitek-Labs/design/issues/7), [#37](https://github.com/Kasitek-Labs/design/issues/37) |
 | [#10](https://github.com/Kasitek-Labs/design/issues/10) Implement DesignProvider and tenant-safe themes | [#6](https://github.com/Kasitek-Labs/design/issues/6), [#9](https://github.com/Kasitek-Labs/design/issues/9) |
+| [#37](https://github.com/Kasitek-Labs/design/issues/37) Define responsive layout and interaction standards | [#5](https://github.com/Kasitek-Labs/design/issues/5), [#35](https://github.com/Kasitek-Labs/design/issues/35) |
 
 ### 6. Core React components
 
@@ -86,13 +99,13 @@ The stable release decision is separate from completion of the full rollout. Clo
 | Deliverable | Requires |
 | --- | --- |
 | [#20](https://github.com/Kasitek-Labs/design/issues/20) Create the component explorer and product playground | [#7](https://github.com/Kasitek-Labs/design/issues/7), [#12](https://github.com/Kasitek-Labs/design/issues/12) |
-| [#21](https://github.com/Kasitek-Labs/design/issues/21) Build the design documentation site and quick start | [#11](https://github.com/Kasitek-Labs/design/issues/11), [#20](https://github.com/Kasitek-Labs/design/issues/20) |
+| [#21](https://github.com/Kasitek-Labs/design/issues/21) Build the design documentation site and quick start | [#11](https://github.com/Kasitek-Labs/design/issues/11), [#20](https://github.com/Kasitek-Labs/design/issues/20), [#35](https://github.com/Kasitek-Labs/design/issues/35), [#36](https://github.com/Kasitek-Labs/design/issues/36), [#37](https://github.com/Kasitek-Labs/design/issues/37), [#39](https://github.com/Kasitek-Labs/design/issues/39) |
 
 ### 9. AI coding workflows
 
 | Deliverable | Requires |
 | --- | --- |
-| [#22](https://github.com/Kasitek-Labs/design/issues/22) Create the KasiTek design skill and agent instructions | [#21](https://github.com/Kasitek-Labs/design/issues/21) |
+| [#22](https://github.com/Kasitek-Labs/design/issues/22) Create the KasiTek design skill and agent instructions | [#21](https://github.com/Kasitek-Labs/design/issues/21), [#38](https://github.com/Kasitek-Labs/design/issues/38) |
 | [#23](https://github.com/Kasitek-Labs/design/issues/23) Evaluate a read-only component catalogue for AI tools | [#22](https://github.com/Kasitek-Labs/design/issues/22) |
 
 ### 10. Product adoption
@@ -118,5 +131,6 @@ The stable release decision is separate from completion of the full rollout. Clo
 | Deliverable | Requires |
 | --- | --- |
 | [#24](https://github.com/Kasitek-Labs/design/issues/24) Define governance, versioning and distribution policy | [#7](https://github.com/Kasitek-Labs/design/issues/7) |
-| [#25](https://github.com/Kasitek-Labs/design/issues/25) Automate accessibility, visual and package regression checks | [#11](https://github.com/Kasitek-Labs/design/issues/11), [#20](https://github.com/Kasitek-Labs/design/issues/20) |
+| [#25](https://github.com/Kasitek-Labs/design/issues/25) Automate accessibility, visual and package regression checks | [#11](https://github.com/Kasitek-Labs/design/issues/11), [#20](https://github.com/Kasitek-Labs/design/issues/20), [#38](https://github.com/Kasitek-Labs/design/issues/38) |
 | [#34](https://github.com/Kasitek-Labs/design/issues/34) Rehearse the first stable release | [#22](https://github.com/Kasitek-Labs/design/issues/22), [#24](https://github.com/Kasitek-Labs/design/issues/24), [#25](https://github.com/Kasitek-Labs/design/issues/25), [#28](https://github.com/Kasitek-Labs/design/issues/28) |
+| [#38](https://github.com/Kasitek-Labs/design/issues/38) Automate design system compliance checks | [#12](https://github.com/Kasitek-Labs/design/issues/12), [#35](https://github.com/Kasitek-Labs/design/issues/35) |
