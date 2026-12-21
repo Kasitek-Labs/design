@@ -1,0 +1,21 @@
+{
+  "name": "kasitek-design-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @kasitek-labs/design && npm run dev -w @kasitek-labs/catalogue",
+    "build": "npm run build --workspaces",
+    "test": "npm run build && node tests/catalogue.mjs && node tests/consumer.mjs",
+    "format": "prettier --write 'packages/design/src/*.{css,tsx,ts}' 'apps/catalogue/src/*.{css,tsx}' 'tests/*.mjs' 'packages/design/*.mjs' '*.json' 'packages/*/*.json' 'apps/*/*.json'"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "playwright": "1.62.1",
+    "prettier": "^3.6.2"
+  }
+}

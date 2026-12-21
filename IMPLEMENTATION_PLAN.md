@@ -76,6 +76,22 @@ The stable release decision is separate from completion of the full rollout. Clo
 | [#10](https://github.com/Kasitek-Labs/design/issues/10) Implement DesignProvider and tenant-safe themes | [#6](https://github.com/Kasitek-Labs/design/issues/6), [#9](https://github.com/Kasitek-Labs/design/issues/9) |
 | [#37](https://github.com/Kasitek-Labs/design/issues/37) Define responsive layout and interaction standards | [#5](https://github.com/Kasitek-Labs/design/issues/5), [#35](https://github.com/Kasitek-Labs/design/issues/35) |
 
+#### Adjustable typography and density
+
+Let users enlarge a conversation while keeping the surrounding controls compact. The following sizes are starting points for the catalogue, given a 16px browser default.
+
+| Setting | Proposed base | Applies to |
+| --- | --- | --- |
+| Interface | 14px | Navigation, controls, form labels and tables |
+| Content | 15px | Messages, composer text, articles and reports |
+| Code | 13px | Code blocks, editors, diffs and logs |
+
+- [ ] **Tokens (#9).** Derive headings, labels and supporting text from their roles. Use relative sizes and unitless line heights. Preserve the browser's root size and zoom.
+- [ ] **Provider (#10).** Accept independent size and density preferences at runtime. Apply them within each provider, including its menus, dialogs and toasts. Let products supply saved preferences. Preserve those choices when switching themes, products or tenant branding.
+- [ ] **Layout (#37).** Compact and comfortable modes adjust spacing independently of type size. Allow rows, controls and toolbars to grow or wrap as text increases.
+- [ ] **Appearance controls.** Offer a live preview and reset to defaults. Changing a size must preserve drafts, selections and keyboard focus.
+- [ ] **Verification (#25).** Change each size independently and check the others stay fixed. Test enlarged text, 200% browser zoom and a 320px viewport in both themes and densities. Keep actions reachable and labels legible. Confine horizontal scrolling to content that needs it, such as wide tables and code blocks.
+
 ### 6. Core React components
 
 | Deliverable | Requires |
