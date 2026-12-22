@@ -4,6 +4,8 @@ A developer should be able to install one versioned package, select a product th
 
 [Live tracker](https://github.com/Kasitek-Labs/design/issues/1) · [Implementation issues](https://github.com/Kasitek-Labs/design/issues)
 
+[Implementation status](docs/status.md) · [Selected direction and review examples](docs/design-direction.md)
+
 ## Delivery sequence
 
 Phase numbers group related work. Follow the prerequisites in the issue index for execution order.
