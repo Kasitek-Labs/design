@@ -1,0 +1,442 @@
+/* Account templates — Billing and Developer settings, scoped to .tpl-acct-*. */
+
+.tpl-acct {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px, 2.2cqi, 22px);
+  color: var(--kt-ink);
+  font-size: var(--kt-ui);
+  overflow-wrap: anywhere;
+}
+.tpl-acct h2,
+.tpl-acct h3,
+.tpl-acct h4 {
+  margin: 0;
+  color: var(--kt-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tpl-acct h2 {
+  font-size: 1.28em;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.tpl-acct h3 {
+  font-size: 1em;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.tpl-acct h4 {
+  font-size: 0.95em;
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+.tpl-acct p {
+  margin: 0;
+}
+
+.tpl-acct-muted {
+  margin: 0;
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+  line-height: 1.45;
+}
+.tpl-acct-notice {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Header ------------------------------------------------------------------- */
+
+.tpl-acct-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-head-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.tpl-acct-head-main > .tpl-acct-muted {
+  max-width: 64ch;
+}
+.tpl-acct-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+.tpl-acct-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.tpl-acct-mark svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.tpl-acct-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-primary {
+  justify-content: center;
+}
+
+/* Cards and section headings ----------------------------------------------- */
+
+.tpl-acct-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: var(--kt-pad);
+}
+.tpl-acct-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 11em;
+  min-width: 0;
+}
+.tpl-acct-title-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tpl-acct-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--kt-soft);
+  color: var(--kt-accent);
+}
+.tpl-acct-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.tpl-acct-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.tpl-acct-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-section-head h3 {
+  margin: 0;
+}
+.tpl-acct-empty {
+  min-width: 0;
+}
+
+/* Billing ------------------------------------------------------------------ */
+
+.tpl-acct-billing-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+.tpl-acct-plan-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--kt-line);
+  border-radius: 8px;
+  background: var(--kt-bg);
+}
+.tpl-acct-plan-summary > div:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.tpl-acct-kicker {
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  font-weight: 550;
+  letter-spacing: 0.035em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.tpl-acct-plan-summary strong {
+  font-weight: 600;
+}
+.tpl-acct-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+}
+.tpl-acct-plan-price strong {
+  color: var(--kt-ink);
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tpl-acct-plan-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-plan-option-name {
+  font-weight: 550;
+}
+.tpl-acct-plan-option-price {
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tpl-acct-credit-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-credit-balance strong {
+  font-size: 1.85em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.tpl-acct-credit-balance span {
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+}
+.tpl-acct-select {
+  width: 100%;
+  max-width: 13em;
+  min-width: 0;
+}
+.tpl-acct-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.tpl-acct-meter {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--kt-line);
+  border-radius: 8px;
+  background: var(--kt-bg);
+}
+.tpl-acct-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: var(--kt-sm);
+  line-height: 1.35;
+}
+.tpl-acct-meter-head span {
+  color: var(--kt-muted);
+}
+.tpl-acct-meter-head strong {
+  color: var(--kt-ink);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tpl-acct-mono {
+  font-family: var(--kt-mono);
+  font-size: var(--kt-sm);
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tpl-acct-date {
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+  white-space: nowrap;
+}
+.tpl-acct-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* Developer settings ------------------------------------------------------- */
+
+.tpl-acct-stack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tpl-acct-dev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.tpl-acct-list {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.tpl-acct-resource {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--kt-line);
+  border-radius: 8px;
+  background: var(--kt-bg);
+}
+.tpl-acct-resource-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-resource-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 8em;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-resource-url {
+  font-family: var(--kt-mono);
+  font-size: var(--kt-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.tpl-acct-webhook-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.tpl-acct-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tpl-acct-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Container-driven responsiveness ----------------------------------------- */
+
+@container tplvp (max-width: 860px) {
+  .tpl-acct-billing-top,
+  .tpl-acct-dev-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container tplvp (max-width: 640px) {
+  .tpl-acct-usage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container tplvp (max-width: 560px) {
+  .tpl-acct {
+    gap: 10px;
+    padding: 12px;
+  }
+  .tpl-acct-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tpl-acct-head-actions {
+    width: 100%;
+  }
+  .tpl-acct-head-actions .tpl-acct-primary {
+    width: 100%;
+  }
+  .tpl-acct-card-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tpl-acct-card-foot .tpl-acct-primary {
+    width: 100%;
+  }
+  .tpl-acct-select {
+    max-width: none;
+  }
+  .tpl-acct-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

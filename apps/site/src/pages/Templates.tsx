@@ -69,30 +69,45 @@ import {
   type Product,
 } from "@kasitek-labs/design/brand";
 import {
+  Activity,
+  AlertTriangle,
   Bell,
+  BookOpen,
   Boxes,
   Building2,
   ChartNoAxesColumn,
   FileText,
   GitBranch,
   Globe,
+  KeyRound,
   LayoutDashboard,
   Lock,
   LogIn,
   MessageSquare,
+  MessagesSquare,
   Pencil,
   Plus,
+  Scale,
   Search,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Terminal,
   UserRound,
-  type LucideIcon,
+  Users,
+  Zap,
 } from "@kasitek-labs/design/icons";
+import { BillingTemplate, DeveloperTemplate } from "./AccountTemplates";
+import { FullChatTemplate, SystemTemplate } from "./ExperienceTemplates";
+import {
+  IntegrationsTemplate,
+  MonitoringTemplate,
+} from "./OperationsTemplates";
+import { OnboardingTemplate, TeamTemplate } from "./PeopleTemplates";
+import { DocumentationTemplate, LandingTemplate } from "./PublicTemplates";
 import "../templates.css";
 
-type TemplateId =
-  "auth" | "dashboard" | "settings" | "chat" | "resources" | "analytics";
+type TemplateId = (typeof templates)[number]["id"];
 type PreviewMode = "light" | "dark";
 type PreviewDensity = "compact" | "comfortable";
 type PreviewMotion = "full" | "reduced";
@@ -114,6 +129,14 @@ interface TemplateProps {
   onOpenTemplate: (id: TemplateId) => void;
 }
 
+type SimpleTemplateProps = { product: Product; workspaceName: string };
+
+function adaptTemplate(Component: (props: SimpleTemplateProps) => ReactNode) {
+  return function AdaptedTemplate({ product, workspaceName }: TemplateProps) {
+    return <Component product={product} workspaceName={workspaceName} />;
+  };
+}
+
 const defaultPreview: PreviewState = {
   product: "nexus",
   density: "compact",
@@ -128,71 +151,96 @@ const workspaces = [
   { id: "clients", name: "Client previews", description: "Shared with guests" },
 ] as const;
 
-const templates: Array<{
-  id: TemplateId;
-  name: string;
-  path: string;
-  description: string;
-  tags: string[];
-  icon: LucideIcon;
-}> = [
-  {
-    id: "auth",
-    name: "Authentication",
-    path: "sign-in",
-    description:
-      "Sign in, create an account or reset a password with inline validation, SSO preview and password reveal.",
-    tags: ["Sign in", "Create account", "Reset"],
-    icon: LogIn,
-  },
+const templates = [
+  { id: "auth", name: "Authentication", icon: LogIn, component: AuthTemplate },
   {
     id: "dashboard",
     name: "Dashboard",
-    path: "overview",
-    description:
-      "A quiet agent workspace overview with live metrics, a range switch, editable tasks, quick note and activity.",
-    tags: ["Metrics", "Tasks", "Activity"],
     icon: LayoutDashboard,
+    component: DashboardTemplate,
   },
   {
     id: "settings",
     name: "Settings",
-    path: "settings",
-    description:
-      "Tabbed workspace settings for profile, notifications, workspace policy and password security.",
-    tags: ["Profile", "Notifications", "Security"],
     icon: Settings2,
+    component: SettingsTemplate,
   },
-  {
-    id: "chat",
-    name: "Chat",
-    path: "assistant",
-    description:
-      "An agent conversation with Markdown replies, tool calls, approvals, editable messages, branches and a rich composer.",
-    tags: ["Conversation", "Tools", "Approval"],
-    icon: MessageSquare,
-  },
+  { id: "chat", name: "Chat", icon: MessageSquare, component: ChatTemplate },
   {
     id: "resources",
     name: "Resource management",
-    path: "resources",
-    description:
-      "A searchable, sortable resource register with status filters plus create and edit dialogs backed by local state.",
-    tags: ["Table", "Filters", "Create & edit"],
     icon: Boxes,
+    component: ResourceTemplate,
   },
   {
     id: "analytics",
     name: "Analytics",
-    path: "analytics",
-    description:
-      "An editable report with trend and bar charts, funnel progress, range and metric switches plus deployment history.",
-    tags: ["Charts", "Funnel", "Report"],
     icon: ChartNoAxesColumn,
+    component: AnalyticsTemplate,
   },
-];
+  {
+    id: "billing",
+    name: "Billing",
+    icon: Scale,
+    component: adaptTemplate(BillingTemplate),
+  },
+  {
+    id: "developer",
+    name: "Developer settings",
+    icon: KeyRound,
+    component: adaptTemplate(DeveloperTemplate),
+  },
+  {
+    id: "onboarding",
+    name: "Onboarding",
+    icon: Sparkles,
+    component: adaptTemplate(OnboardingTemplate),
+  },
+  {
+    id: "team",
+    name: "Team management",
+    icon: Users,
+    component: adaptTemplate(TeamTemplate),
+  },
+  {
+    id: "integrations",
+    name: "Integrations",
+    icon: Zap,
+    component: adaptTemplate(IntegrationsTemplate),
+  },
+  {
+    id: "monitoring",
+    name: "Monitoring",
+    icon: Activity,
+    component: adaptTemplate(MonitoringTemplate),
+  },
+  {
+    id: "full-chat",
+    name: "Full-screen chat",
+    icon: MessagesSquare,
+    component: adaptTemplate(FullChatTemplate),
+  },
+  {
+    id: "system",
+    name: "System pages",
+    icon: AlertTriangle,
+    component: adaptTemplate(SystemTemplate),
+  },
+  {
+    id: "landing",
+    name: "Marketing",
+    icon: Globe,
+    component: adaptTemplate(LandingTemplate),
+  },
+  {
+    id: "documentation",
+    name: "Documentation",
+    icon: BookOpen,
+    component: adaptTemplate(DocumentationTemplate),
+  },
+] as const;
 
-const templateBody: Record<TemplateId, { title: string; icon: ReactNode }> = {
+const templateBody = {
   auth: { title: "Sign in", icon: <LogIn size={15} aria-hidden /> },
   dashboard: {
     title: "Overview",
@@ -341,7 +389,7 @@ function WorkspaceShell({
   actions,
   children,
 }: {
-  active: TemplateId;
+  active: keyof typeof templateBody;
   workspaceId: string;
   workspaceName: string;
   onWorkspaceChange: (id: string) => void;
@@ -2700,15 +2748,6 @@ function AnalyticsTemplate({
 
 /* --------------------------------- Page ----------------------------------- */
 
-function TemplateBody({ id, ...props }: TemplateProps & { id: TemplateId }) {
-  if (id === "auth") return <AuthTemplate product={props.product} />;
-  if (id === "dashboard") return <DashboardTemplate {...props} />;
-  if (id === "settings") return <SettingsTemplate {...props} />;
-  if (id === "chat") return <ChatTemplate {...props} />;
-  if (id === "resources") return <ResourceTemplate {...props} />;
-  return <AnalyticsTemplate {...props} />;
-}
-
 export function TemplatesPage() {
   const [active, setActive] = useState<TemplateId>("dashboard");
   const [preview, setPreview] = useState<PreviewState>(defaultPreview);
@@ -2718,10 +2757,7 @@ export function TemplatesPage() {
 
   const templateTabs = templates.map((template) => {
     const Icon = template.icon;
-    const url =
-      template.id === "auth"
-        ? `${preview.product}.example/sign-in`
-        : `${preview.product}.example/${template.path}`;
+    const Template = template.component;
     return {
       id: template.id,
       label: (
@@ -2732,20 +2768,6 @@ export function TemplatesPage() {
       ),
       content: (
         <div className="tpl-panel" data-template={template.id}>
-          {template.id !== "auth" && (
-            <div className="tpl-panel-lead">
-              <div className="tpl-panel-heading">
-                <h2>{template.name}</h2>
-                <Text variant="muted">{template.description}</Text>
-              </div>
-              <div className="tpl-tags">
-                {template.tags.map((tag) => (
-                  <Badge key={tag}>{tag}</Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="tpl-stage" data-viewport={preview.viewport}>
             <div className="tpl-viewport">
               <div
@@ -2754,28 +2776,17 @@ export function TemplatesPage() {
                 data-motion={preview.motion}
                 data-template={template.id}
               >
-                {template.id !== "auth" && (
-                  <div className="tpl-chrome" aria-hidden="true">
-                    <span className="tpl-chrome-dots">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="tpl-chrome-url">{url}</span>
-                    <span className="tpl-chrome-tag">{preview.viewport}</span>
-                  </div>
-                )}
                 <DesignProvider
                   mode={preview.mode}
                   accent={preview.product}
                   density={preview.density}
+                  motion={preview.motion === "reduced" ? "reduce" : "system"}
                   uiSize={14}
                   contentSize={15}
                   codeSize={13}
                   className="tpl-provider"
                 >
-                  <TemplateBody
-                    id={template.id}
+                  <Template
                     product={preview.product}
                     workspaceId={workspaceId}
                     workspaceName={workspace.name}

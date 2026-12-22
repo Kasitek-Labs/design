@@ -25,7 +25,6 @@
 .tpl-page p {
   margin: 0;
 }
-.tpl-tags,
 .tpl-res-stats {
   display: flex;
   flex-wrap: wrap;
@@ -178,28 +177,6 @@
   gap: 12px;
   min-width: 0;
 }
-.tpl-panel-lead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px 12px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.tpl-panel-heading {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.tpl-panel-heading .kt-text {
-  display: block;
-  max-width: 76ch;
-  line-height: 1.5;
-}
-.tpl-tags .kt-badge {
-  white-space: nowrap;
-}
-
 /* Preview stage and frame -------------------------------------------------- */
 
 .tpl-stage {
@@ -238,44 +215,6 @@
   background: var(--kt-canvas);
   box-shadow: 0 10px 30px #0000000f;
   min-width: 0;
-}
-.tpl-chrome {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  background: var(--kt-bg);
-  border-bottom: 1px solid var(--kt-line);
-  color: var(--kt-muted);
-  font-size: var(--kt-caption);
-  line-height: 1.2;
-  flex: none;
-  min-width: 0;
-}
-.tpl-chrome-dots {
-  display: inline-flex;
-  gap: 4px;
-  flex: none;
-}
-.tpl-chrome-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--kt-strong);
-  display: block;
-}
-.tpl-chrome-url {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--kt-mono);
-  font-size: var(--kt-caption);
-}
-.tpl-chrome-tag {
-  flex: none;
-  text-transform: capitalize;
 }
 .tpl-provider {
   display: block;
@@ -929,9 +868,6 @@
 @media (max-width: 420px) {
   .tpl-stage {
     padding: 6px;
-  }
-  .tpl-chrome-tag {
-    display: none;
   }
   .tpl-toolbar-grid {
     gap: 8px 12px;

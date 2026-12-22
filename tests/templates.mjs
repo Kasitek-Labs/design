@@ -98,7 +98,7 @@ async function openTemplate(page, name) {
   assert(entry, `unknown template ${name}`);
   await page
     .locator(".tpl-tabs > .kt-tablist > .kt-tab")
-    .filter({ hasText: name })
+    .filter({ hasText: new RegExp(`^${name}$`) })
     .click();
   await page.waitForFunction(
     (id) =>
@@ -294,19 +294,35 @@ try {
     assert(/@container\s+tplvp/.test(css), "container queries should exist");
   });
 
-  await test("hub route shows six templates with quiet compact Nexus defaults and live preview controls", async () => {
+  await test("hub route shows all templates with quiet compact Nexus defaults and live preview controls", async () => {
     const { context, page, problems } = await openPage(browser);
     try {
       assert.equal(
         await page.locator("h1").first().textContent(),
         "Page templates",
       );
-      const tabs = await page
-        .locator(".tpl-tabs > .kt-tablist > .kt-tab")
-        .allInnerTexts();
-      assert.deepEqual(
-        tabs.map((label) => label.trim()),
-        templateTabs.map((item) => item.name),
+      const tabs = (
+        await page.locator(".tpl-tabs > .kt-tablist > .kt-tab").allInnerTexts()
+      ).map((label) => label.trim());
+      for (const name of [
+        ...templateTabs.map((item) => item.name),
+        "Billing",
+        "Developer settings",
+        "Onboarding",
+        "Team management",
+        "Integrations",
+        "Monitoring",
+        "Full-screen chat",
+        "System pages",
+        "Marketing",
+        "Documentation",
+      ]) {
+        assert(tabs.includes(name), `expected template tab "${name}"`);
+      }
+      assert.equal(
+        new Set(tabs).size,
+        tabs.length,
+        "template tab names must be unique",
       );
       assert.equal(
         await panel(page).locator(".tpl-panel").getAttribute("data-template"),

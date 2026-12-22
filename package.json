@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "npm run build -w @kasitek-labs/design && npm run dev -w @kasitek-labs/design-site",
     "build": "npm run build --workspaces",
-    "test": "npm run build && npm run test:adoption && node tests/site.mjs && node tests/consumer.mjs && node tests/controls.mjs && node tests/datetime.mjs && node tests/layout.mjs && node tests/fields.mjs && node tests/advancedTable.mjs && node tests/analytics.mjs && node tests/navigation.mjs && node tests/editor.mjs && node tests/resources.mjs && node tests/shell.mjs && node tests/charts.mjs && node tests/conversation.mjs && node tests/templates.mjs && node tests/themes.mjs && node tests/brandKit.mjs",
+    "test": "npm run build && npm run test:adoption && node tests/site.mjs && node tests/consumer.mjs && node tests/controls.mjs && node tests/datetime.mjs && node tests/layout.mjs && node tests/fields.mjs && node tests/advancedTable.mjs && node tests/analytics.mjs && node tests/navigation.mjs && node tests/editor.mjs && node tests/resources.mjs && node tests/shell.mjs && node tests/charts.mjs && node tests/conversation.mjs && node tests/templates.mjs && node tests/accountTemplates.mjs && node tests/peopleTemplates.mjs && node tests/operationsTemplates.mjs && node tests/experienceTemplates.mjs && node tests/publicTemplates.mjs && node tests/themes.mjs && node tests/brandKit.mjs",
     "format": "prettier --write 'packages/design/src/*.{css,tsx,ts}' 'apps/site/src/**/*.{css,ts,tsx}' 'scripts/quality/*.mjs' 'tests/*.mjs' 'packages/design/*.mjs' '*.json' 'packages/*/*.json' 'apps/*/*.json'",
     "test:adoption": "node docs/adoption/fixtures/validate.mjs",
     "quality": "node scripts/quality/check-design.mjs",
