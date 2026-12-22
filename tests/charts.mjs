@@ -289,6 +289,10 @@ try {
     );
     assert(!/@import\b/.test(css), "charts.css should not use @import");
     assert(!/:root\b/.test(css), "charts.css should not declare :root rules");
+    assert(
+      !/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css),
+      "charts.css should use design tokens rather than raw colour literals",
+    );
     const selectors = scopedSelectors(css);
     assert(
       selectors.length > 100,
@@ -865,6 +869,20 @@ try {
     assert.equal(await page.locator(".kt-timeline-compact").count(), 2);
     const compact = page.locator(".kt-timeline-compact").first();
     assert.equal(await compact.locator(".kt-timeline-item").count(), 2);
+    const compactPadding = await compact
+      .locator(".kt-timeline-item")
+      .evaluateAll((items) =>
+        items.map((item) => ({
+          top: parseFloat(getComputedStyle(item).paddingTop),
+          bottom: parseFloat(getComputedStyle(item).paddingBottom),
+        })),
+      );
+    assert.equal(compactPadding[0].top, 0, "compact first item starts flush");
+    assert.equal(
+      compactPadding.at(-1).bottom,
+      0,
+      "compact last item ends flush",
+    );
     const empty = page.locator(".kt-timeline-empty");
     assert.equal(await empty.getAttribute("role"), "status");
     assert.equal(await empty.textContent(), "No events yet");
@@ -918,17 +936,185 @@ try {
     );
 
     assert.equal(await page.locator(".kt-activity-compact").count(), 2);
-    assert.equal(
-      await page
-        .locator(".kt-activity-compact")
-        .first()
-        .locator(".kt-activity-item")
-        .count(),
-      2,
-    );
+    const compactActivity = page.locator(".kt-activity-compact").first();
+    assert.equal(await compactActivity.locator(".kt-activity-item").count(), 2);
+    const compactActivityPadding = await compactActivity
+      .locator(".kt-activity-item")
+      .evaluateAll((items) =>
+        items.map((item) => ({
+          top: parseFloat(getComputedStyle(item).paddingTop),
+          bottom: parseFloat(getComputedStyle(item).paddingBottom),
+        })),
+      );
+    assert.equal(compactActivityPadding[0].top, 0);
+    assert.equal(compactActivityPadding.at(-1).bottom, 0);
     const empty = page.locator(".kt-activity-empty");
     assert.equal(await empty.getAttribute("role"), "status");
     assert.equal(await empty.textContent(), "No activity yet");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("first pointer click on a chart keeps the clicked point instead of jumping to latest", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "line-chart",
+    });
+    await openComponent(page, "line-chart", "LineChart");
+    const line = page
+      .locator('.kt-chart[data-kt-chart="line"]:not(.kt-chart-compact)')
+      .first();
+    const linePlot = line.locator(".kt-chart-plot");
+    const lineBox = await linePlot.boundingBox();
+    await page.mouse.click(
+      lineBox.x + lineBox.width * 0.1,
+      lineBox.y + lineBox.height * 0.5,
+    );
+    assert.equal(
+      await line.locator('[role="status"]').last().textContent(),
+      "Nov 25: 38 events",
+      "line chart first click should select the clicked point",
+    );
+    assert(
+      await linePlot.evaluate((el) => el === document.activeElement),
+      "clicked plot should receive focus",
+    );
+
+    await openComponent(page, "bar-chart", "BarChart");
+    const bar = page
+      .locator('.kt-chart[data-kt-chart="bar"]:not(.kt-chart-compact)')
+      .first();
+    const barPlot = bar.locator(".kt-chart-plot");
+    const barBox = await barPlot.boundingBox();
+    await page.mouse.click(
+      barBox.x + barBox.width * 0.1,
+      barBox.y + barBox.height * 0.5,
+    );
+    assert.equal(
+      await bar.locator('[role="status"]').last().textContent(),
+      "Mon: 365 events",
+      "bar chart first click should select the first bar",
+    );
+
+    await openComponent(page, "multi-series-chart", "MultiSeriesChart");
+    const multi = page.locator('[data-demo="multi-series"] .kt-chart').first();
+    const multiPlot = multi.locator(".kt-chart-plot");
+    const multiBox = await multiPlot.boundingBox();
+    await page.mouse.click(
+      multiBox.x + multiBox.width * 0.1,
+      multiBox.y + multiBox.height * 0.5,
+    );
+    assert.equal(
+      await multi.locator('[role="status"]').last().textContent(),
+      "W1: Control 4.1 %; Treatment 4.2 %; Net lift 0.1 pp",
+      "multi-series first click should select the clicked label",
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("multi-series bar legend swatches mirror the plot hatch patterns", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "multi-series-chart",
+    });
+    await openComponent(page, "multi-series-chart", "MultiSeriesChart");
+    const swatches = page.locator(
+      '[data-demo="multi-series"] .kt-chart-legend-swatch',
+    );
+    assert.deepEqual(
+      await swatches.evaluateAll((items) =>
+        items.map((item) => item.getAttribute("data-pattern")),
+      ),
+      ["0", "1", "2"],
+    );
+    const shapes = await swatches.evaluateAll((items) =>
+      items.map((item) => ({
+        paths: item.querySelectorAll("path").length,
+        circles: item.querySelectorAll("circle").length,
+        opacity: getComputedStyle(item.querySelector("rect")).opacity,
+      })),
+    );
+    assert.equal(shapes[0].paths + shapes[0].circles, 0, "solid swatch");
+    assert.equal(shapes[0].opacity, "0.72");
+    assert(shapes[1].paths >= 1, "hatched swatch should draw diagonal lines");
+    assert.equal(shapes[1].opacity, "0.2");
+    assert(shapes[2].circles >= 3, "dotted swatch should draw dots");
+    assert.equal(shapes[2].opacity, "0.2");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("enlarged compact text keeps chart axes unclipped and captions inside the scroll region", async () => {
+    const prefs = {
+      mode: "light",
+      accent: "nexus",
+      density: "compact",
+      uiSize: 24,
+      contentSize: 24,
+      codeSize: 20,
+    };
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      hash: "line-chart",
+      prefs,
+    });
+    const checks = [
+      ["line-chart", "LineChart"],
+      ["bar-chart", "BarChart"],
+      ["multi-series-chart", "MultiSeriesChart"],
+    ];
+    for (const [id, title] of checks) {
+      await openComponent(page, id, title);
+      const report = await page.evaluate(() => {
+        const overlaps = [];
+        for (const axis of document.querySelectorAll(".kt-chart-y")) {
+          const rects = [...axis.querySelectorAll("span")]
+            .map((span) => span.getBoundingClientRect())
+            .sort((a, b) => a.top - b.top);
+          for (let index = 1; index < rects.length; index += 1) {
+            if (rects[index].top < rects[index - 1].bottom - 0.5) {
+              overlaps.push(`${rects[index - 1].bottom - rects[index].top}px`);
+            }
+          }
+        }
+        return {
+          overlaps,
+          overflow:
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        };
+      });
+      assert.deepEqual(
+        report.overlaps,
+        [],
+        `${id} y-axis labels should not overlap at 24px type`,
+      );
+      assert.equal(report.overflow, 0, `${id} should not overflow at 320px`);
+    }
+
+    await openComponent(page, "chart-data-table", "ChartDataTable");
+    const caption = await page.evaluate(() => {
+      const scroll = document.querySelector(".kt-chart-table-scroll");
+      const captionNode = document.querySelector(".kt-chart-table caption");
+      const scrollRect = scroll.getBoundingClientRect();
+      const captionRect = captionNode.getBoundingClientRect();
+      return {
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+        withinRight: captionRect.right <= scrollRect.right + 0.5,
+        noCaptionOverflow:
+          captionNode.scrollWidth <= captionNode.clientWidth + 1,
+        scrolls: scroll.scrollWidth > scroll.clientWidth,
+        deltasNowrap: [...document.querySelectorAll(".kt-delta-value")].every(
+          (el) => getComputedStyle(el).whiteSpace === "nowrap",
+        ),
+      };
+    });
+    assert.equal(caption.overflow, 0);
+    assert(caption.withinRight, "caption should stay inside the scroll region");
+    assert(caption.noCaptionOverflow, "caption text should wrap, not clip");
+    assert(caption.scrolls, "wide table should still scroll locally");
+    assert(caption.deltasNowrap, "delta arrow and value should stay together");
     assert.deepEqual(problems, []);
     await context.close();
   });

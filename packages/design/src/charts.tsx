@@ -80,9 +80,13 @@ function niceStep(rough: number) {
         ? 2
         : fraction <= 2.5
           ? 2.5
-          : fraction <= 5
-            ? 5
-            : 10;
+          : fraction <= 3
+            ? 3
+            : fraction <= 4
+              ? 4
+              : fraction <= 5
+                ? 5
+                : 10;
   return nice * power;
 }
 
@@ -155,20 +159,34 @@ function tickAlign(percent: number): "start" | "center" | "end" {
 }
 
 function tooltipAlign(percent: number): "start" | "center" | "end" {
-  if (percent < 18) return "start";
-  if (percent > 82) return "end";
+  if (percent < 30) return "start";
+  if (percent > 70) return "end";
   return "center";
 }
 
-function useElementWidth<T extends HTMLElement>() {
+function useElementSize<T extends HTMLElement>() {
   const [node, setNode] = useState<T | null>(null);
-  const [width, setWidth] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0, fontSize: 0 });
   useLayoutEffect(() => {
     if (!node) {
-      setWidth(0);
+      setBox({ width: 0, height: 0, fontSize: 0 });
       return;
     }
-    const update = () => setWidth(node.getBoundingClientRect().width);
+    const update = () => {
+      const rect = node.getBoundingClientRect();
+      const fontSize = parseFloat(getComputedStyle(node).fontSize) || 0;
+      setBox((previous) =>
+        previous.width === rect.width &&
+        previous.height === rect.height &&
+        previous.fontSize === fontSize
+          ? previous
+          : {
+              width: rect.width,
+              height: rect.height,
+              fontSize,
+            },
+      );
+    };
     update();
     if (typeof ResizeObserver === "undefined") {
       window.addEventListener("resize", update);
@@ -178,7 +196,32 @@ function useElementWidth<T extends HTMLElement>() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return { setNode, node, width };
+  useLayoutEffect(() => {
+    if (!node) return;
+    const fontSize = parseFloat(getComputedStyle(node).fontSize) || 0;
+    setBox((previous) =>
+      previous.fontSize === fontSize ? previous : { ...previous, fontSize },
+    );
+  });
+  return {
+    setNode,
+    node,
+    width: box.width,
+    height: box.height,
+    fontSize: box.fontSize,
+  };
+}
+
+function fallbackChartHeight(height: number | undefined, compact: boolean) {
+  if (typeof height === "number" && Number.isFinite(height) && height > 0) {
+    return height;
+  }
+  return compact ? 132 : 184;
+}
+
+function yAxisTickTarget(plotHeight: number, uiFontSize: number) {
+  const caption = Math.max(11, (uiFontSize > 0 ? uiFontSize : 14) * 0.85714);
+  return clamp(Math.floor(plotHeight / (caption + 3)), 2, 5);
 }
 
 function handleChartKey(
@@ -239,6 +282,7 @@ function chartStyle(height: number | undefined): CSSProperties | undefined {
 
 function chartInteractionHandlers(
   count: number,
+  activeIndex: number | null,
   setActive: ActiveSetter,
   setFromClientX: (clientX: number) => void,
 ) {
@@ -257,7 +301,7 @@ function chartInteractionHandlers(
       setActive(null);
     },
     onFocus() {
-      if (count) setActive(count - 1);
+      if (count && activeIndex === null) setActive(count - 1);
     },
     onBlur() {
       setActive(null);
@@ -297,15 +341,14 @@ export function LineChart({
   className,
 }: LineChartProps) {
   const points = finiteData(data);
-  const scale = points.length
-    ? makeScale(points.map((point) => point.value))
-    : null;
   const [active, setActive] = useState<number | null>(null);
   const {
     setNode: setPlotNode,
     node: plotNode,
     width: plotWidth,
-  } = useElementWidth<HTMLDivElement>();
+    height: plotHeight,
+    fontSize: axisFontSize,
+  } = useElementSize<HTMLDivElement>();
   const rawId = useId();
   const hintId = useId();
   const gradientId = "kt-line-area-" + rawId.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -315,6 +358,15 @@ export function LineChart({
   const labelText = accessibleName(label, title, "Line chart");
   const rootClass = cx("kt-chart", compact && "kt-chart-compact", className);
   const style = chartStyle(height);
+  const scale = points.length
+    ? makeScale(
+        points.map((point) => point.value),
+        yAxisTickTarget(
+          plotHeight || fallbackChartHeight(height, compact),
+          axisFontSize,
+        ),
+      )
+    : null;
 
   if (!scale) {
     return (
@@ -346,6 +398,11 @@ export function LineChart({
   const areaPath = `${linePath} L${svgPoints[count - 1].x} 200 L${svgPoints[0].x} 200 Z`;
   const ticks = xTickIndexes(count, tickBudget(plotWidth));
   const formatted = (value: number) => valueText(value, unit, formatValue);
+  const yTickLabels = scale.ticks.map((tick) => formatValue(tick));
+  const widestYTick = yTickLabels.reduce(
+    (longest, current) => (current.length > longest.length ? current : longest),
+    "",
+  );
   const activePosition =
     activeIndex !== null
       ? {
@@ -360,7 +417,12 @@ export function LineChart({
     const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
     setActive(count === 1 ? 0 : Math.round(ratio * (count - 1)));
   }
-  const handlers = chartInteractionHandlers(count, setActive, setFromClientX);
+  const handlers = chartInteractionHandlers(
+    count,
+    activeIndex,
+    setActive,
+    setFromClientX,
+  );
 
   return (
     <div
@@ -372,13 +434,17 @@ export function LineChart({
     >
       <PanelHeader title={title} description={description} actions={actions} />
       <div className="kt-chart-body">
-        <div className="kt-chart-y" aria-hidden="true">
-          {scale.ticks.map((tick) => (
+        <div
+          className="kt-chart-y"
+          aria-hidden="true"
+          data-measure={widestYTick}
+        >
+          {scale.ticks.map((tick, index) => (
             <span
               key={tick}
               style={{ bottom: `${100 - yPercent(tick, scale)}%` }}
             >
-              {formatValue(tick)}
+              {yTickLabels[index]}
             </span>
           ))}
         </div>
@@ -551,15 +617,14 @@ export function BarChart({
   className,
 }: BarChartProps) {
   const points = finiteData(data);
-  const scale = points.length
-    ? makeScale(points.map((point) => point.value))
-    : null;
   const [active, setActive] = useState<number | null>(null);
   const {
     setNode: setPlotNode,
     node: plotNode,
     width: plotWidth,
-  } = useElementWidth<HTMLDivElement>();
+    height: plotHeight,
+    fontSize: axisFontSize,
+  } = useElementSize<HTMLDivElement>();
   const hintId = useId();
   const activeIndex =
     active !== null && active >= 0 && active < points.length ? active : null;
@@ -567,6 +632,15 @@ export function BarChart({
   const labelText = accessibleName(label, title, "Bar chart");
   const rootClass = cx("kt-chart", compact && "kt-chart-compact", className);
   const style = chartStyle(height);
+  const scale = points.length
+    ? makeScale(
+        points.map((point) => point.value),
+        yAxisTickTarget(
+          plotHeight || fallbackChartHeight(height, compact),
+          axisFontSize,
+        ),
+      )
+    : null;
 
   if (!scale) {
     return (
@@ -603,6 +677,11 @@ export function BarChart({
   });
   const ticks = xTickIndexes(count, tickBudget(plotWidth));
   const formatted = (value: number) => valueText(value, unit, formatValue);
+  const yTickLabels = scale.ticks.map((tick) => formatValue(tick));
+  const widestYTick = yTickLabels.reduce(
+    (longest, current) => (current.length > longest.length ? current : longest),
+    "",
+  );
   const activePosition =
     activeIndex !== null
       ? {
@@ -620,7 +699,12 @@ export function BarChart({
     const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
     setActive(Math.min(count - 1, Math.floor(ratio * count)));
   }
-  const handlers = chartInteractionHandlers(count, setActive, setFromClientX);
+  const handlers = chartInteractionHandlers(
+    count,
+    activeIndex,
+    setActive,
+    setFromClientX,
+  );
 
   return (
     <div
@@ -632,13 +716,17 @@ export function BarChart({
     >
       <PanelHeader title={title} description={description} actions={actions} />
       <div className="kt-chart-body">
-        <div className="kt-chart-y" aria-hidden="true">
-          {scale.ticks.map((tick) => (
+        <div
+          className="kt-chart-y"
+          aria-hidden="true"
+          data-measure={widestYTick}
+        >
+          {scale.ticks.map((tick, index) => (
             <span
               key={tick}
               style={{ bottom: `${100 - yPercent(tick, scale)}%` }}
             >
-              {formatValue(tick)}
+              {yTickLabels[index]}
             </span>
           ))}
         </div>
@@ -1130,15 +1218,17 @@ export function Metric({
         </div>
         {delta && (
           <div className="kt-metric-delta" data-tone={tone}>
-            {arrow && (
-              <span className="kt-metric-delta-arrow" aria-hidden="true">
-                {arrow}
-              </span>
-            )}
-            {directionWord && (
-              <span className="kt-visually-hidden">{directionWord}</span>
-            )}
-            <span>{delta.value}</span>
+            <span className="kt-delta-value">
+              {arrow && (
+                <span className="kt-metric-delta-arrow" aria-hidden="true">
+                  {arrow}
+                </span>
+              )}
+              {directionWord && (
+                <span className="kt-visually-hidden">{directionWord}</span>
+              )}
+              <span>{delta.value}</span>
+            </span>
             {delta.label && (
               <span className="kt-metric-delta-label">{delta.label}</span>
             )}
@@ -1643,15 +1733,17 @@ export function ChartDataTable({
                             className="kt-chart-table-delta"
                             data-tone={delta.tone}
                           >
-                            {delta.arrow ? (
-                              <span aria-hidden="true">{delta.arrow}</span>
-                            ) : null}
-                            {delta.directionWord ? (
-                              <span className="kt-visually-hidden">
-                                {delta.directionWord}{" "}
-                              </span>
-                            ) : null}
-                            <span>{item.delta.value}</span>
+                            <span className="kt-delta-value">
+                              {delta.arrow ? (
+                                <span aria-hidden="true">{delta.arrow}</span>
+                              ) : null}
+                              {delta.directionWord ? (
+                                <span className="kt-visually-hidden">
+                                  {delta.directionWord}{" "}
+                                </span>
+                              ) : null}
+                              <span>{item.delta.value}</span>
+                            </span>
                             {item.delta.label ? (
                               <span className="kt-chart-table-delta-label">
                                 {item.delta.label}
@@ -1703,7 +1795,9 @@ export function MultiSeriesChart({
     setNode: setPlotNode,
     node: plotNode,
     width: plotWidth,
-  } = useElementWidth<HTMLDivElement>();
+    height: plotHeight,
+    fontSize: axisFontSize,
+  } = useElementSize<HTMLDivElement>();
   const rawId = useId();
   const hintId = useId();
   const idBase = "kt-multi-" + rawId.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -1713,7 +1807,16 @@ export function MultiSeriesChart({
       if (value !== null) allValues.push(value);
     });
   });
-  const scale = labels.length && allValues.length ? makeScale(allValues) : null;
+  const scale =
+    labels.length && allValues.length
+      ? makeScale(
+          allValues,
+          yAxisTickTarget(
+            plotHeight || fallbackChartHeight(height, compact),
+            axisFontSize,
+          ),
+        )
+      : null;
   const activeIndex =
     active !== null && active >= 0 && active < labels.length ? active : null;
   const labelText = accessibleName(label, title, "Multi-series chart");
@@ -1753,6 +1856,11 @@ export function MultiSeriesChart({
   const zeroY = (yPercent(0, scale) / 100) * 200;
   const ticks = xTickIndexes(count, tickBudget(plotWidth));
   const formatted = (value: number) => valueText(value, unit, formatValue);
+  const yTickLabels = scale.ticks.map((tick) => formatValue(tick));
+  const widestYTick = yTickLabels.reduce(
+    (longest, current) => (current.length > longest.length ? current : longest),
+    "",
+  );
 
   const lineGeometry = series.map((item, seriesIndex) => {
     const paths: string[] = [];
@@ -1862,7 +1970,12 @@ export function MultiSeriesChart({
           : Math.round(ratio * (count - 1)),
     );
   }
-  const handlers = chartInteractionHandlers(count, setActive, setFromClientX);
+  const handlers = chartInteractionHandlers(
+    count,
+    activeIndex,
+    setActive,
+    setFromClientX,
+  );
 
   return (
     <div
@@ -1884,6 +1997,7 @@ export function MultiSeriesChart({
           const delta = deltaPresentation(item.delta);
           const color = toneVariable(item.tone, seriesIndex);
           const dash = seriesDash[seriesIndex % seriesDash.length];
+          const pattern = seriesIndex % 4;
           const lastValue = item.values[count - 1] ?? null;
           return (
             <li
@@ -1892,10 +2006,27 @@ export function MultiSeriesChart({
               style={{ color }}
               data-series-name={item.name}
             >
-              <span className="kt-chart-legend-swatch" aria-hidden="true">
+              <span
+                className="kt-chart-legend-swatch"
+                aria-hidden="true"
+                data-pattern={chartType === "bar" ? String(pattern) : undefined}
+              >
                 {chartType === "bar" ? (
                   <svg viewBox="0 0 18 10" width="18" height="10">
                     <rect x="1" y="1" width="16" height="8" rx="1" />
+                    {pattern === 1 ? (
+                      <path d="M2 8 L8 2 M5 9 L12 2 M10 9 L17 2" />
+                    ) : null}
+                    {pattern === 2 ? (
+                      <>
+                        <circle cx="4.5" cy="3" r="1" />
+                        <circle cx="9" cy="6.5" r="1" />
+                        <circle cx="13.5" cy="3" r="1" />
+                        <circle cx="9" cy="2.5" r="0.7" />
+                        <circle cx="14.5" cy="7.5" r="0.7" />
+                      </>
+                    ) : null}
+                    {pattern === 3 ? <path d="M3 4 H15 M3 6.5 H15" /> : null}
                   </svg>
                 ) : (
                   <svg viewBox="0 0 22 8" width="22" height="8">
@@ -1919,15 +2050,17 @@ export function MultiSeriesChart({
               </span>
               {item.delta && delta ? (
                 <span className="kt-chart-legend-delta" data-tone={delta.tone}>
-                  {delta.arrow ? (
-                    <span aria-hidden="true">{delta.arrow}</span>
-                  ) : null}
-                  {delta.directionWord ? (
-                    <span className="kt-visually-hidden">
-                      {delta.directionWord}{" "}
-                    </span>
-                  ) : null}
-                  <span>{item.delta.value}</span>
+                  <span className="kt-delta-value">
+                    {delta.arrow ? (
+                      <span aria-hidden="true">{delta.arrow}</span>
+                    ) : null}
+                    {delta.directionWord ? (
+                      <span className="kt-visually-hidden">
+                        {delta.directionWord}{" "}
+                      </span>
+                    ) : null}
+                    <span>{item.delta.value}</span>
+                  </span>
                   {item.delta.label ? (
                     <span className="kt-chart-legend-delta-label">
                       {item.delta.label}
@@ -1940,13 +2073,17 @@ export function MultiSeriesChart({
         })}
       </ul>
       <div className="kt-chart-body">
-        <div className="kt-chart-y" aria-hidden="true">
-          {scale.ticks.map((tick) => (
+        <div
+          className="kt-chart-y"
+          aria-hidden="true"
+          data-measure={widestYTick}
+        >
+          {scale.ticks.map((tick, index) => (
             <span
               key={tick}
               style={{ bottom: `${100 - yPercent(tick, scale)}%` }}
             >
-              {formatValue(tick)}
+              {yTickLabels[index]}
             </span>
           ))}
         </div>

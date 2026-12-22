@@ -305,7 +305,8 @@ export function DataTable<Row, KeyName extends string = string>({
     1,
     visibleColumns.length + (hasSelectionColumn ? 1 : 0),
   );
-  const hasError = error !== null && error !== undefined && error !== false;
+  const hasError =
+    error !== null && error !== undefined && error !== false && error !== "";
   const errorInfo = hasError && isTableErrorInfo(error) ? error : null;
   const hasPartialFailure =
     partialFailure !== null &&
@@ -699,15 +700,17 @@ export function DataTable<Row, KeyName extends string = string>({
                 <tr>
                   {selection && (
                     <th scope="col" className="kt-table-select">
-                      <Checkbox
-                        aria-label={
-                          selection.selectAllLabel ?? "Select all rows"
-                        }
-                        checked={allSelected}
-                        indeterminate={someSelected}
-                        disabled={!selectableKeys.length}
-                        onChange={toggleAll}
-                      />
+                      <label className="kt-table-check">
+                        <Checkbox
+                          aria-label={
+                            selection.selectAllLabel ?? "Select all rows"
+                          }
+                          checked={allSelected}
+                          indeterminate={someSelected}
+                          disabled={!selectableKeys.length}
+                          onChange={toggleAll}
+                        />
+                      </label>
                     </th>
                   )}
                   {visibleColumns.map(
@@ -817,22 +820,36 @@ export function DataTable<Row, KeyName extends string = string>({
                         >
                           {selection && (
                             <td className="kt-table-select">
-                              <Checkbox
-                                aria-label={
-                                  selection.rowLabel?.(row) ??
-                                  "Select row " + String(key)
-                                }
-                                checked={selected}
-                                disabled={!selectable}
+                              <label
+                                className="kt-table-check"
                                 onClick={(event) => {
-                                  shiftKeyRef.current = event.shiftKey;
+                                  if (event.target !== event.currentTarget) {
+                                    return;
+                                  }
+                                  event.preventDefault();
+                                  event.currentTarget
+                                    .querySelector<HTMLInputElement>("input")
+                                    ?.focus({ preventScroll: true });
+                                  toggleRow(row, event.shiftKey);
                                 }}
-                                onChange={() => {
-                                  const shift = shiftKeyRef.current;
-                                  shiftKeyRef.current = false;
-                                  toggleRow(row, shift);
-                                }}
-                              />
+                              >
+                                <Checkbox
+                                  aria-label={
+                                    selection.rowLabel?.(row) ??
+                                    "Select row " + String(key)
+                                  }
+                                  checked={selected}
+                                  disabled={!selectable}
+                                  onClick={(event) => {
+                                    shiftKeyRef.current = event.shiftKey;
+                                  }}
+                                  onChange={() => {
+                                    const shift = shiftKeyRef.current;
+                                    shiftKeyRef.current = false;
+                                    toggleRow(row, shift);
+                                  }}
+                                />
+                              </label>
                             </td>
                           )}
                           {visibleColumns.map((column) => (

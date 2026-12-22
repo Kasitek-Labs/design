@@ -6,9 +6,9 @@
 .kt-activity,
 .kt-sparkline {
   --kt-chart-1: var(--kt-accent);
-  --kt-chart-2: light-dark(#275ca8, #8dbfff);
+  --kt-chart-2: var(--kt-info);
   --kt-chart-3: var(--kt-green);
-  --kt-chart-4: light-dark(#875000, #edb865);
+  --kt-chart-4: var(--kt-warning);
   --kt-chart-5: var(--kt-red);
   --kt-chart-6: var(--kt-muted);
   --kt-chart-grid: color-mix(in srgb, var(--kt-line) 86%, transparent);
@@ -126,6 +126,7 @@
 }
 
 .kt-panel-actions .kt-switch {
+  min-height: var(--kt-target-min);
   font-size: var(--kt-sm);
 }
 
@@ -152,6 +153,12 @@
   user-select: none;
 }
 
+.kt-chart-y::before {
+  content: attr(data-measure);
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .kt-chart-y span {
   position: absolute;
   inset-inline-end: 0;
@@ -171,7 +178,7 @@
 }
 
 .kt-chart-plot:focus-visible {
-  outline: 2px solid var(--kt-accent);
+  outline: var(--kt-focus-width) solid var(--kt-accent);
   outline-offset: 4px;
 }
 
@@ -300,7 +307,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  max-width: min(15rem, 70vw);
+  max-width: min(15rem, 60vw);
   padding: 5px 8px;
   border-radius: 6px;
   background: var(--kt-ink);
@@ -308,7 +315,7 @@
   font-size: var(--kt-caption);
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 14px #0002;
+  box-shadow: var(--kt-shadow-2);
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 10px));
 }
@@ -427,7 +434,7 @@
 }
 
 .kt-sparkline-interactive:focus-visible {
-  outline: 2px solid var(--kt-accent);
+  outline: var(--kt-focus-width) solid var(--kt-accent);
   outline-offset: 4px;
 }
 
@@ -576,11 +583,11 @@
 }
 
 .kt-metric-delta[data-tone="warning"] {
-  color: light-dark(#875000, #edb865);
+  color: var(--kt-warning);
 }
 
 .kt-metric-delta[data-tone="info"] {
-  color: light-dark(#275ca8, #8dbfff);
+  color: var(--kt-info);
 }
 
 .kt-metric-delta[data-tone="accent"] {
@@ -668,6 +675,14 @@
 .kt-timeline-compact .kt-timeline-item {
   column-gap: 9px;
   padding-block: 8px;
+}
+
+.kt-timeline-compact .kt-timeline-item:first-child {
+  padding-top: 0;
+}
+
+.kt-timeline-compact .kt-timeline-item:last-child {
+  padding-bottom: 0;
 }
 
 .kt-timeline-marker {
@@ -766,6 +781,14 @@
   grid-template-columns: 24px minmax(0, 1fr);
   column-gap: 8px;
   padding-block: 8px;
+}
+
+.kt-activity-compact .kt-activity-item:first-child {
+  padding-top: 0;
+}
+
+.kt-activity-compact .kt-activity-item:last-child {
+  padding-bottom: 0;
 }
 
 .kt-activity-marker {
@@ -887,6 +910,17 @@
     background: Canvas;
     color: CanvasText;
   }
+
+  .kt-timeline-marker,
+  .kt-activity-node {
+    background: Highlight;
+  }
+
+  .kt-activity-marker {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
 }
 
 /* ---------- Multi-series charts & equivalent data tables ---------- */
@@ -932,8 +966,30 @@
   opacity: 0.72;
 }
 
+.kt-chart-legend-swatch[data-pattern]:not([data-pattern="0"]) rect {
+  opacity: 0.2;
+}
+
 .kt-chart-legend-swatch line {
   stroke: currentColor;
+}
+
+.kt-chart-legend-swatch path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.kt-chart-legend-swatch circle {
+  fill: currentColor;
+}
+
+.kt-delta-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .kt-chart-legend-name {
@@ -966,11 +1022,11 @@
 }
 
 .kt-chart-legend-delta[data-tone="warning"] {
-  color: light-dark(#875000, #edb865);
+  color: var(--kt-warning);
 }
 
 .kt-chart-legend-delta[data-tone="info"] {
-  color: light-dark(#275ca8, #8dbfff);
+  color: var(--kt-info);
 }
 
 .kt-chart-legend-delta[data-tone="accent"] {
@@ -1012,7 +1068,7 @@
   align-items: stretch;
   gap: 4px;
   width: max-content;
-  max-width: min(18rem, 82vw);
+  max-width: min(18rem, 60vw);
   padding: 7px 9px;
 }
 
@@ -1083,6 +1139,7 @@
 }
 
 .kt-chart-table-scroll {
+  container-type: inline-size;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -1091,8 +1148,8 @@
 }
 
 .kt-chart-table-scroll:focus-visible {
-  outline: 2px solid var(--kt-accent);
-  outline-offset: 2px;
+  outline: var(--kt-focus-width) solid var(--kt-accent);
+  outline-offset: var(--kt-focus-offset);
 }
 
 .kt-chart-table {
@@ -1103,6 +1160,7 @@
 }
 
 .kt-chart-table caption {
+  max-width: 100cqw;
   padding: 8px 10px;
   border-bottom: 1px solid var(--kt-line);
   color: var(--kt-ink);
@@ -1192,11 +1250,11 @@
 }
 
 .kt-chart-table-delta[data-tone="warning"] {
-  color: light-dark(#875000, #edb865);
+  color: var(--kt-warning);
 }
 
 .kt-chart-table-delta[data-tone="info"] {
-  color: light-dark(#275ca8, #8dbfff);
+  color: var(--kt-info);
 }
 
 .kt-chart-table-delta-label {
@@ -1221,6 +1279,12 @@
   .kt-chart-tip-swatch,
   .kt-chart-multi-marker {
     forced-color-adjust: none;
+  }
+
+  .kt-chart-plot:focus-visible,
+  .kt-sparkline-interactive:focus-visible,
+  .kt-chart-table-scroll:focus-visible {
+    outline-color: Highlight;
   }
 
   .kt-chart-table-scroll {

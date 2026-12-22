@@ -290,6 +290,182 @@ try {
     assert.deepEqual(failures, []);
   });
 
+  await test("table.css stays token-based and scoped to .kt-* selectors", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(
+      resolve(root, "packages/design/src/table.css"),
+      "utf8",
+    );
+    assert(
+      !/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i.test(css),
+      "table.css should use design tokens rather than raw colour literals",
+    );
+    const clean = css
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/@(?:media|supports|container)[^{]*\{/g, "");
+    const selectors = [...clean.matchAll(/([^{}]+)\{/g)]
+      .flatMap((match) => {
+        const parts = [];
+        let depth = 0;
+        let start = 0;
+        for (let index = 0; index < match[1].length; index += 1) {
+          const char = match[1][index];
+          if (char === "(") depth += 1;
+          else if (char === ")") depth -= 1;
+          else if (char === "," && depth === 0) {
+            parts.push(match[1].slice(start, index));
+            start = index + 1;
+          }
+        }
+        parts.push(match[1].slice(start));
+        return parts;
+      })
+      .map((selector) => selector.trim())
+      .filter(Boolean);
+    const leaks = selectors.filter(
+      (selector) => !selector.split(/\s+/)[0].includes(".kt-"),
+    );
+    assert.deepEqual(leaks, [], "every table selector must start with .kt-*");
+  });
+
+  await test("table footer, toolbar and targets hold up at 11px compact and 24px enlarged text", async () => {
+    const compact = await openPage(browser, {
+      width: 320,
+      hash: "components/data-grid",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 11,
+        contentSize: 11,
+        codeSize: 11,
+      },
+    });
+    await compact.page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "Advanced data grid",
+    );
+    await waitForSummary(compact.page, "Showing 1–6 of 42");
+    const compactIssues = await compact.page.evaluate(() => {
+      const issues = [];
+      const check = (el, label) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        if (rect.width < 23.5 || rect.height < 23.5) {
+          issues.push(
+            `${label} ${(el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 24)} ${rect.width.toFixed(1)}x${rect.height.toFixed(1)}`,
+          );
+        }
+      };
+      for (const el of document.querySelectorAll(
+        ".kt-table-shell button, .kt-table-shell select, .kt-table-shell input",
+      )) {
+        if (el.type === "checkbox") continue;
+        check(el, "control");
+      }
+      for (const el of document.querySelectorAll(".kt-table-check")) {
+        check(el, "checkbox target");
+      }
+      return issues;
+    });
+    assert.deepEqual(compactIssues, []);
+    const pagesizeLabel = await compact.page
+      .locator(".kt-table-pagesize > span")
+      .evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        lineHeight: parseFloat(getComputedStyle(el).lineHeight),
+        whiteSpace: getComputedStyle(el).whiteSpace,
+      }));
+    assert(
+      pagesizeLabel.height <= pagesizeLabel.lineHeight * 1.5,
+      "Rows per page label should stay on one line",
+    );
+    assert.equal(pagesizeLabel.whiteSpace, "nowrap");
+
+    await compact.page.getByLabel("Search evaluation runs").fill("checkout");
+    const clear = await compact.page
+      .getByRole("button", { name: "Clear search" })
+      .boundingBox();
+    assert(clear.width >= 23.5 && clear.height >= 23.5, "clear search target");
+    await compact.page.getByRole("button", { name: "Columns" }).click();
+    const fullColumns = compact.page.getByRole("dialog", {
+      name: "Visible columns",
+    });
+    await fullColumns.waitFor();
+    await compact.page.waitForTimeout(180);
+    const popoverReport = await fullColumns.evaluate((dialog) => {
+      const rect = dialog.getBoundingClientRect();
+      const small = [];
+      for (const button of dialog.querySelectorAll("button")) {
+        const box = button.getBoundingClientRect();
+        if (box.height < 23.5 || box.width < 23.5) {
+          small.push(`${button.textContent.trim()} ${box.height}`);
+        }
+      }
+      for (const label of dialog.querySelectorAll(".kt-checkbox")) {
+        const box = label.getBoundingClientRect();
+        if (box.height < 23.5 || box.width < 23.5) {
+          small.push(`label ${label.textContent.trim()} ${box.height}`);
+        }
+      }
+      return { small, fits: rect.left >= 0 && rect.right <= innerWidth + 0.5 };
+    });
+    assert.deepEqual(popoverReport.small, []);
+    assert(popoverReport.fits, "columns popover should stay inside 320px");
+    assert.deepEqual(compact.problems, []);
+    await compact.context.close();
+
+    const enlarged = await openPage(browser, {
+      width: 320,
+      hash: "components/data-grid",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 24,
+        contentSize: 24,
+        codeSize: 20,
+      },
+    });
+    await enlarged.page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "Advanced data grid",
+    );
+    await waitForSummary(enlarged.page, "Showing 1–6 of 42");
+    const enlargedReport = await enlarged.page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      const clipped = [];
+      for (const select of document.querySelectorAll(
+        ".kt-table-shell select",
+      )) {
+        const style = getComputedStyle(select);
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const text = select.selectedOptions[0]?.textContent ?? "";
+        const needed = context.measureText(text).width;
+        const width = select.getBoundingClientRect().width;
+        if (width < needed + 12) {
+          clipped.push(
+            `${text}: ${width.toFixed(1)} < ${(needed + 12).toFixed(1)}`,
+          );
+        }
+      }
+      const pagesize = document.querySelector(".kt-table-pagesize > span");
+      const labelHeight = pagesize.getBoundingClientRect().height;
+      const lineHeight = parseFloat(getComputedStyle(pagesize).lineHeight);
+      return {
+        clipped,
+        labelWraps: labelHeight > lineHeight * 1.5,
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      };
+    });
+    assert.deepEqual(enlargedReport.clipped, []);
+    assert.equal(enlargedReport.labelWraps, false);
+    assert.equal(enlargedReport.overflow, 0);
+    assert.deepEqual(enlarged.problems, []);
+    await enlarged.context.close();
+  });
+
   await test("client table supports search, filters, sort and empty state", async () => {
     const { context, page, problems } = await openPage(browser);
     await page.waitForFunction(
@@ -563,6 +739,22 @@ try {
       0,
     );
     assert.equal(await first.isChecked(), false);
+
+    const checkTargets = page.locator(".kt-table-check");
+    await checkTargets.nth(1).click({ position: { x: 2, y: 2 } });
+    assert(
+      (await page.locator(".kt-table-bulk-count").innerText()) === "1 selected",
+      "clicking the checkbox padding should select the row",
+    );
+    await checkTargets.nth(3).click({
+      position: { x: 2, y: 2 },
+      modifiers: ["Shift"],
+    });
+    assert(
+      (await page.locator(".kt-table-bulk-count").innerText()) === "3 selected",
+      "Shift-clicking the checkbox padding should select a range",
+    );
+    await page.getByRole("button", { name: "Clear selection" }).click();
 
     await selectAll.click();
     assert(

@@ -47,15 +47,39 @@
 .kt-table-shell .kt-table td.kt-table-select {
   width: 1%;
   padding-inline-end: 0;
+  vertical-align: middle;
   white-space: nowrap;
 }
 
-.kt-table-shell .kt-table td.kt-table-select {
+.kt-table-check {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--kt-target-min);
+  min-height: var(--kt-target-min);
   vertical-align: middle;
+  cursor: pointer;
+}
+
+.kt-table-check:has(.kt-checkbox-input:disabled) {
+  cursor: not-allowed;
 }
 
 .kt-table-select .kt-checkbox-input {
   margin: 0;
+}
+
+.kt-table-shell .kt-table th button {
+  min-height: var(--kt-target-min);
+  align-items: center;
+}
+
+.kt-table-shell .kt-table th[aria-sort] button {
+  color: var(--kt-ink);
+}
+
+.kt-table-shell .kt-btn,
+.kt-table-columns .kt-btn {
+  min-height: max(var(--kt-target-min), var(--kt-control));
 }
 
 .kt-table-sr {
@@ -101,7 +125,10 @@
   width: 100%;
   min-width: 0;
   padding-inline-start: calc(var(--kt-ui) * 2.25);
-  padding-inline-end: calc(var(--kt-ui) * 2.25);
+  padding-inline-end: max(
+    calc(var(--kt-ui) * 2.25),
+    calc(var(--kt-control) + 4px)
+  );
   font-size: var(--kt-sm);
 }
 
@@ -116,8 +143,8 @@
   top: 50%;
   display: inline-grid;
   place-items: center;
-  width: calc(var(--kt-control) - 8px);
-  height: calc(var(--kt-control) - 8px);
+  width: max(var(--kt-target-min), calc(var(--kt-control) - 8px));
+  height: max(var(--kt-target-min), calc(var(--kt-control) - 8px));
   padding: 0;
   border: 0;
   border-radius: var(--kt-radius);
@@ -149,6 +176,7 @@
 
 .kt-table-filter {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -165,7 +193,7 @@
 .kt-table-filter .kt-table-select {
   flex: 0 1 auto;
   min-width: 0;
-  max-width: min(12rem, 100%);
+  max-width: min(18rem, 100%);
   min-height: var(--kt-control);
   padding: 0 0.55em;
   font-size: var(--kt-sm);
@@ -214,6 +242,10 @@
   padding-inline-end: 2px;
 }
 
+.kt-table-columns-list .kt-checkbox {
+  min-height: var(--kt-target-min);
+}
+
 .kt-table-columns-foot {
   padding-top: 8px;
   border-top: 1px solid var(--kt-line);
@@ -258,12 +290,8 @@
   min-width: 0;
   padding: var(--kt-inset) var(--kt-pad);
   border-bottom: 1px solid
-    color-mix(in srgb, light-dark(#875000, #edb865) 35%, var(--kt-line));
-  background: color-mix(
-    in srgb,
-    light-dark(#875000, #edb865) 9%,
-    var(--kt-surface)
-  );
+    color-mix(in srgb, var(--kt-warning) 35%, var(--kt-line));
+  background: color-mix(in srgb, var(--kt-warning) 9%, var(--kt-surface));
   color: var(--kt-ink);
   font-size: var(--kt-sm);
   line-height: 1.45;
@@ -274,7 +302,7 @@
   width: 1.2em;
   height: 1.2em;
   margin-top: 0.12em;
-  color: light-dark(#875000, #edb865);
+  color: var(--kt-warning);
   stroke-width: 1.8;
 }
 
@@ -371,8 +399,12 @@
   font-size: var(--kt-caption);
 }
 
+.kt-table-pagesize > span {
+  white-space: nowrap;
+}
+
 .kt-table-pagesize .kt-table-select {
-  min-height: calc(var(--kt-control) - 6px);
+  min-height: max(var(--kt-target-min), calc(var(--kt-control) - 6px));
   padding: 0 0.45em;
   font-size: var(--kt-sm);
 }
