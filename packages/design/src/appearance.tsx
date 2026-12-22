@@ -23,6 +23,14 @@ export function AppearanceSettings({
   const id = useId();
   const current = <K extends ChoiceKey>(key: K) =>
     (value[key] ?? defaults[key]) as NonNullable<Appearance[K]>;
+  function emit(patch: Partial<Appearance>) {
+    onChange({ ...defaults, ...value, ...patch });
+  }
+  function stepSize(key: (typeof sizes)[number][0], delta: -1 | 1) {
+    const raw = Number.isFinite(value[key]) ? value[key] : defaults[key];
+    const next = Math.min(24, Math.max(11, raw + delta));
+    if (next !== value[key]) emit({ [key]: next });
+  }
   function choice<K extends ChoiceKey>(
     key: K,
     label: string,
@@ -43,7 +51,7 @@ export function AppearanceSettings({
           aria-labelledby={labelId}
           value={current(key)}
           options={choices}
-          onChange={(next) => onChange({ ...value, [key]: next })}
+          onChange={(next) => emit({ [key]: next })}
         />
       </div>
     );
@@ -57,32 +65,42 @@ export function AppearanceSettings({
       {choice("motion", "Motion", ["system", "reduce"], { reduce: "Reduced" })}
       <fieldset>
         <legend>Text size</legend>
-        {sizes.map(([key, label]) => (
-          <div className="kt-preference" key={key}>
-            <label htmlFor={id + key}>{label}</label>
-            <div className="kt-stepper">
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={value[key] <= 11}
-                aria-label={"Decrease " + label.toLowerCase() + " size"}
-                onClick={() => onChange({ ...value, [key]: value[key] - 1 })}
-              >
-                −
-              </Button>
-              <output id={id + key}>{value[key]} px</output>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={value[key] >= 24}
-                aria-label={"Increase " + label.toLowerCase() + " size"}
-                onClick={() => onChange({ ...value, [key]: value[key] + 1 })}
-              >
-                +
-              </Button>
+        {sizes.map(([key, label]) => {
+          const labelId = `${id}-${key}-label`;
+          return (
+            <div
+              className="kt-preference"
+              key={key}
+              role="group"
+              aria-labelledby={labelId}
+            >
+              <span id={labelId}>{label}</span>
+              <div className="kt-stepper">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={value[key] <= 11}
+                  aria-label={"Decrease " + label.toLowerCase() + " size"}
+                  onClick={() => stepSize(key, -1)}
+                >
+                  −
+                </Button>
+                <output id={id + key} aria-labelledby={labelId}>
+                  {value[key]} px
+                </output>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={value[key] >= 24}
+                  aria-label={"Increase " + label.toLowerCase() + " size"}
+                  onClick={() => stepSize(key, 1)}
+                >
+                  +
+                </Button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </fieldset>
       <Button size="sm" onClick={() => onChange({ ...defaults, ...resetTo })}>
         Reset to defaults

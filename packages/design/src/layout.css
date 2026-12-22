@@ -654,7 +654,7 @@
   gap: 0.4em;
   min-width: 0;
   max-width: 100%;
-  min-height: calc(var(--kt-control) - 6px);
+  min-height: max(var(--kt-target-min), calc(var(--kt-control) - 6px));
   padding: 0.28em 0.7em;
   border: 1px solid transparent;
   border-radius: calc(var(--kt-radius) - 2px);
@@ -671,7 +671,7 @@
 }
 .kt-segmented-control[data-size="sm"] > .kt-segment {
   gap: 0.35em;
-  min-height: calc(var(--kt-control) - 9px);
+  min-height: max(var(--kt-target-min), calc(var(--kt-control) - 9px));
   padding: 0.2em 0.55em;
   font-size: var(--kt-caption);
 }

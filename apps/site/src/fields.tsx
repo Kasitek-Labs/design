@@ -478,6 +478,7 @@ function PickersDemo() {
                 next ? `Start time set to ${next}.` : "Start time cleared.",
               );
             }}
+            required
             min="08:00"
             max="18:00"
             minuteStep={5}

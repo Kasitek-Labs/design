@@ -822,6 +822,30 @@ try {
     assert.equal(await timed.count(), 1, "hover should pause the toast timer");
     await page.mouse.move(0, 0);
     await timed.waitFor({ state: "detached", timeout: 2500 });
+
+    // Focus keeps the timer paused even after the pointer leaves.
+    await page.getByRole("button", { name: "Timed", exact: true }).click();
+    const focusedTimer = region.locator(".kt-toast", {
+      hasText: "Auto-dismiss in one second.",
+    });
+    await focusedTimer.waitFor();
+    await focusedTimer.hover();
+    const dismissFocused = focusedTimer.getByRole("button", {
+      name: "Dismiss notification",
+    });
+    await dismissFocused.focus();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(1300);
+    assert.equal(
+      await focusedTimer.count(),
+      1,
+      "focus should pause the toast after the pointer leaves",
+    );
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    });
+    await focusedTimer.waitFor({ state: "detached", timeout: 2500 });
     assert.deepEqual(problems, []);
     await context.close();
   });

@@ -1337,7 +1337,9 @@ export function Toast({
   ...props
 }: ToastProps) {
   const [hidden, setHidden] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const remaining = useRef(duration);
   const dismissRef = useRef<() => void>(() => {});
   const hasHandler = Boolean(onDismiss || onClose);
@@ -1375,20 +1377,20 @@ export function Toast({
       className={cx("kt-toast", inline && "kt-inline", className)}
       data-tone={tone}
       onMouseEnter={(event) => {
-        setPaused(true);
+        setHovered(true);
         onMouseEnter?.(event);
       }}
       onMouseLeave={(event) => {
-        setPaused(false);
+        setHovered(false);
         onMouseLeave?.(event);
       }}
       onFocus={(event) => {
-        setPaused(true);
+        setFocused(true);
         onFocus?.(event);
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setPaused(false);
+          setFocused(false);
         }
         onBlur?.(event);
       }}

@@ -14,6 +14,18 @@ import {
   toolNames,
 } from "@kasitek-labs/design/integrations";
 import type { ComponentSpec } from "./components/DocParts";
+const providerPreview = [
+  ["google", "Google"],
+  ["deepseek", "DeepSeek"],
+  ["mistral", "Mistral"],
+  ["anthropic", "Anthropic"],
+] as const;
+const toolPreview = [
+  ["slack", "Slack"],
+  ["linear", "Linear"],
+  ["gmail", "Gmail"],
+  ["stripe", "Stripe"],
+] as const;
 function IntegrationMarks() {
   const [query, setQuery] = useState("");
   const matches = (name: string) =>
@@ -21,7 +33,7 @@ function IntegrationMarks() {
   const providers = providerNames.filter(matches),
     tools = toolNames.filter(matches);
   return (
-    <div className="stack">
+    <div className="stack" data-demo="integrations">
       <Input
         type="search"
         aria-label="Search providers and tools"
@@ -64,7 +76,7 @@ function IntegrationMarks() {
 function ThemeDemo({ prefs }: { prefs: Appearance }) {
   const [value, setValue] = useState(prefs);
   return (
-    <div className="stack">
+    <div className="stack" data-demo="preferences">
       <AppearanceSettings value={value} onChange={setValue} resetTo={prefs} />
       <DesignProvider {...value} className="kt-card row start">
         <Button variant="primary">Create project</Button>
@@ -88,11 +100,9 @@ export const integrationsSpecs: ComponentSpec[] = [
         keywords: providerNames.join(" "),
         example: (
           <div className="row">
-            {(["google", "deepseek", "mistral", "anthropic"] as const).map(
-              (name) => (
-                <ProviderIcon key={name} name={name} size={30} />
-              ),
-            )}
+            {providerPreview.map(([name, label]) => (
+              <ProviderIcon key={name} name={name} label={label} size={30} />
+            ))}
           </div>
         ),
       },
@@ -102,8 +112,8 @@ export const integrationsSpecs: ComponentSpec[] = [
         keywords: toolNames.join(" "),
         example: (
           <div className="row">
-            {(["slack", "linear", "gmail", "stripe"] as const).map((name) => (
-              <ToolIcon key={name} name={name} size={30} />
+            {toolPreview.map(([name, label]) => (
+              <ToolIcon key={name} name={name} label={label} size={30} />
             ))}
           </div>
         ),

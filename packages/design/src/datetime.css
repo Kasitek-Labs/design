@@ -299,6 +299,20 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 420px) {
+  .kt-calendar-caption {
+    gap: 2px;
+  }
+  .kt-calendar-caption .kt-select[data-size="sm"] .kt-select-trigger {
+    gap: 0.15em;
+    padding-inline: 0.25em;
+  }
+  .kt-calendar-caption .kt-btn.kt-sm.kt-icon {
+    min-width: max(1.6rem, calc(var(--kt-ui) * 1.4));
+    padding-inline: 0.2em;
+  }
+}
+
 @media (max-width: 620px) {
   .kt-daterange-layout {
     flex-direction: column;

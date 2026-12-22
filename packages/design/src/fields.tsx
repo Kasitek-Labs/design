@@ -219,6 +219,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
       id,
       className,
       disabled = false,
+      readOnly = false,
       onKeyDown,
       "aria-describedby": ariaDescribedBy,
       ...props
@@ -240,7 +241,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
     }
 
     function clear() {
-      if (disabled) return;
+      if (disabled || readOnly) return;
       update("");
       onClear?.();
       inputRef.current?.focus({ preventScroll: true });
@@ -249,7 +250,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
       onKeyDown?.(event);
       if (event.defaultPrevented || disabled) return;
-      if (event.key === "Escape" && current && clearable) {
+      if (event.key === "Escape" && current && clearable && !readOnly) {
         event.preventDefault();
         clear();
       } else if (event.key === "Enter" && onSearch) {
@@ -275,6 +276,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             className={cx("kt-searchfield-input", className)}
             value={current}
             disabled={disabled}
+            readOnly={readOnly}
             autoComplete="off"
             spellCheck={false}
             aria-busy={loading || undefined}
@@ -291,7 +293,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
               aria-hidden="true"
             />
           ) : null}
-          {clearable && current && !disabled ? (
+          {clearable && current && !disabled && !readOnly ? (
             <IconButton
               label="Clear search"
               size="sm"
@@ -612,7 +614,7 @@ export const ValidatedField = forwardRef<HTMLInputElement, ValidatedFieldProps>(
             ) : effectiveStatus === "valid" ? (
               <Check className="kt-validated-check" aria-hidden="true" />
             ) : null}
-            {clearable && current && !disabled ? (
+            {clearable && current && !disabled && !readOnly ? (
               <IconButton
                 label="Clear field"
                 size="sm"
@@ -1066,7 +1068,10 @@ export function MultiSelect<T extends string = string>({
                 className="kt-chip-remove"
                 aria-label={`Remove ${optionLabelText(option)}`}
                 disabled={disabled}
-                onClick={() => toggleOption(option)}
+                onClick={() => {
+                  toggleOption(option);
+                  anchorRef.current?.focus({ preventScroll: true });
+                }}
               >
                 <X aria-hidden="true" />
               </button>
@@ -1471,7 +1476,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
                   if (commitCandidates(parts)) setText("");
                 }}
               />
-              {clearable && current.length > 0 && !disabled ? (
+              {clearable && current.length > 0 && !disabled && !readOnly ? (
                 <IconButton
                   label="Clear all tags"
                   size="sm"
@@ -2796,7 +2801,11 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(
         : "";
       if (raw === formatted) return;
       if (!raw) {
-        if (!required) commit(null);
+        if (required) {
+          setLocalError("Enter a time.");
+          return;
+        }
+        commit(null);
         return;
       }
       const parsed = parseTimeInputValue(raw, showSeconds);
@@ -2818,6 +2827,12 @@ export const TimePicker = forwardRef<HTMLInputElement, TimePickerProps>(
 
     function updateDraft(nextParts: TimeParts) {
       const next = canonicalTime(nextParts, showSeconds);
+      const problem = constraintFor(next);
+      if (problem) {
+        setLocalError(problem);
+        return;
+      }
+      setLocalError(null);
       setDraft(next);
       commit(next);
     }

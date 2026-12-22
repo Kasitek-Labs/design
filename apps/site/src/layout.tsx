@@ -730,7 +730,7 @@ function KeyboardShortcutDemo() {
             justify="between"
             gap="sm"
           >
-            <Text>{shortcut.label}</Text>
+            <Text aria-hidden="true">{shortcut.label}</Text>
             <KeyboardShortcut
               keys={shortcut.keys}
               label={shortcut.label}

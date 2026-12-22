@@ -223,8 +223,11 @@ export const Grid = forwardRef<HTMLElement, GridProps>(function Grid(
   },
   ref,
 ) {
-  const fixed = columns !== "auto";
-  const count = fixed ? Math.max(1, Math.floor(columns)) : undefined;
+  const count =
+    typeof columns === "number" && Number.isFinite(columns)
+      ? Math.max(1, Math.floor(columns))
+      : undefined;
+  const fixed = count !== undefined;
   const vars = {
     "--kt-grid-min": minColumnWidth,
     ...(count !== undefined ? { "--kt-grid-cols": count } : null),

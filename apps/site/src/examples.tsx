@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import {
   Badge,
   Button,
@@ -82,7 +82,7 @@ export function ProjectsDemo({ search = false }: { search?: boolean }) {
     );
   }
   return (
-    <div className="stack">
+    <div className="stack" data-demo="table">
       {search && (
         <Input
           type="search"
@@ -144,7 +144,7 @@ export function ChatDemo() {
   }, [busy, model]);
 
   return (
-    <Card className="stack">
+    <Card className="stack" data-demo="chat">
       <div className="row">
         <h2>Conversation</h2>
         <Badge>Preview</Badge>
@@ -204,7 +204,7 @@ export function ButtonsDemo() {
   }, [pending]);
 
   return (
-    <div className="stack">
+    <div className="stack" data-demo="button">
       <Card className="stack">
         <h2>Variants</h2>
         <div className="row start">
@@ -265,7 +265,7 @@ export function ButtonsDemo() {
 
 export function FeedbackDemo() {
   return (
-    <div className="stack">
+    <div className="stack" data-demo="feedback">
       <Card className="stack">
         <h2>Badges</h2>
         <div className="row start">
@@ -301,7 +301,7 @@ export function FeedbackDemo() {
 
 export function SurfaceDemo() {
   return (
-    <div className="stack">
+    <div className="stack" data-demo="surface">
       <Card className="stack">
         <div className="row">
           <h2>Workspace summary</h2>
@@ -329,9 +329,10 @@ export function FormsDemo() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  const messageId = useId();
 
   return (
-    <div className="stack">
+    <div className="stack" data-demo="forms">
       <Card>
         <form
           className="stack"
@@ -362,10 +363,10 @@ export function FormsDemo() {
             }}
           />
           <Select label="Role" defaultValue="Viewer" options={roleOptions} />
-          <label>
-            Message
-            <Textarea rows={3} />
-          </label>
+          <div className="kt-field">
+            <label htmlFor={messageId}>Message</label>
+            <Textarea id={messageId} rows={3} />
+          </div>
           <Switch label="Send a welcome message" defaultChecked />
           <div className="row start">
             <Button type="submit" variant="primary">
@@ -382,10 +383,7 @@ export function FormsDemo() {
       </Card>
       <Card className="stack">
         <h2>Workspace fields</h2>
-        <label>
-          Project name
-          <Input placeholder="Project name" />
-        </label>
+        <TextField label="Project name" placeholder="Project name" />
         <PasswordField
           autoComplete="new-password"
           label="Demo password"
@@ -402,7 +400,7 @@ export function ModalDemo() {
   const [added, setAdded] = useState(false);
 
   return (
-    <Card className="stack">
+    <Card className="stack" data-demo="modal">
       <h2>Confirmation &amp; form dialog</h2>
       <div className="row start">
         <Button variant="primary" onClick={() => setOpen(true)}>
@@ -452,7 +450,7 @@ export function BrandMarkDemo() {
   const [surface, setSurface] = useState<MarkSurface>("auto");
 
   return (
-    <Card className="stack">
+    <Card className="stack" data-demo="brand">
       <div className="row">
         <h2>Interactive preview</h2>
         <div className="row start">
@@ -482,7 +480,9 @@ export function BrandMarkDemo() {
         {productBrands.map((brand) => (
           <div className="brand-cell" key={brand.id}>
             <ProductMark product={brand.id} size={size} surface={surface} />
-            <Text variant="muted">{brand.name}</Text>
+            <Text variant="muted" aria-hidden="true">
+              {brand.name}
+            </Text>
           </div>
         ))}
       </div>

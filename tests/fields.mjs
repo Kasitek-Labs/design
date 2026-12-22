@@ -634,6 +634,10 @@ try {
         .then((t) => t.trim()),
       "Terminal",
     );
+    assert(
+      await trigger.evaluate((el) => el === document.activeElement),
+      "removing a chip returns focus to the combobox trigger",
+    );
     assert.deepEqual(problems, []);
     await context.close();
   });
@@ -1099,6 +1103,38 @@ try {
     assert.equal(await input.inputValue(), "12:00");
     assert.equal(await hidden.inputValue(), "12:00");
 
+    // Required empty drafts report an error on blur without losing the value.
+    await input.fill("");
+    await input.blur();
+    await timeCard.locator(".kt-error").waitFor();
+    assert.equal(
+      await timeCard.locator(".kt-error").textContent(),
+      "Enter a time.",
+    );
+    assert.equal(await input.getAttribute("aria-invalid"), "true");
+    assert.equal(await hidden.inputValue(), "12:00");
+    await input.fill("12:00");
+    await input.press("Enter");
+    assert.equal(await timeCard.locator(".kt-error").count(), 0);
+
+    // Popup picks enforce the same min/max bounds as typed entry.
+    await toggle.click();
+    await dialog.waitFor();
+    await dialog.getByRole("combobox", { name: "Hour" }).click();
+    await page
+      .getByRole("listbox", { name: "Hour" })
+      .getByRole("option", { name: "20", exact: true })
+      .click();
+    await timeCard.locator(".kt-error").waitFor();
+    assert.equal(
+      await timeCard.locator(".kt-error").textContent(),
+      "Choose a time on or before 18:00.",
+    );
+    assert.equal(await input.inputValue(), "12:00");
+    assert.equal(await hidden.inputValue(), "12:00");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+
     await input.focus();
     await input.press("ArrowDown");
     await dialog.waitFor();
@@ -1463,6 +1499,24 @@ try {
     );
     if (pageOverflow > 0)
       failures.push(`320/numeric-fields: page overflows by ${pageOverflow}px`);
+
+    await goto(page, "validated-field", "ValidatedField");
+    await page.getByLabel("Nexus handle").fill("taken");
+    await page.locator(".kt-validated-spinner").waitFor();
+    const validatedFit = await page.evaluate(() => {
+      const input = document.querySelector(".kt-validated-input");
+      const actions = document.querySelector(".kt-validated-actions");
+      if (!input || !actions) return null;
+      return (
+        input.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(input).paddingRight) -
+        actions.getBoundingClientRect().left
+      );
+    });
+    if (validatedFit === null || validatedFit > 0.5)
+      failures.push(
+        `320/validated-field: text area overlaps actions by ${validatedFit}px`,
+      );
 
     await context.close();
     failures.push(...problems);

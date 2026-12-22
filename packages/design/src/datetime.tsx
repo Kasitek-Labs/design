@@ -303,6 +303,19 @@ function rangeBounds(start?: Date | null, end?: Date | null) {
   return { low, high };
 }
 
+function monthWithinBounds(month: Date, bounds: DayBounds) {
+  let target = startOfMonth(month);
+  if (bounds.min) {
+    const minMonth = startOfMonth(bounds.min);
+    if (compareDays(target, minMonth) < 0) target = minMonth;
+  }
+  if (bounds.max) {
+    const maxMonth = startOfMonth(bounds.max);
+    if (compareDays(target, maxMonth) > 0) target = maxMonth;
+  }
+  return target;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Calendar                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -366,7 +379,7 @@ export function Calendar({
     [min, max, isDateDisabled],
   );
   const [internalMonth, setInternalMonth] = useState(() =>
-    startOfMonth(defaultMonth ?? selected ?? todayDay),
+    monthWithinBounds(defaultMonth ?? selected ?? todayDay, bounds),
   );
   const viewMonth = startOfMonth(monthProp ?? internalMonth);
   const [focusedDay, setFocusedDay] = useState<Date | null>(() =>
@@ -432,13 +445,13 @@ export function Calendar({
     (!bounds.max || compareDays(viewMonth, startOfMonth(bounds.max)) < 0);
 
   function setViewMonth(next: Date) {
-    const normalized = startOfMonth(next);
+    const normalized = monthWithinBounds(next, bounds);
     if (monthProp === undefined) setInternalMonth(normalized);
     onMonthChange?.(normalized);
   }
 
   function goToMonth(next: Date, preferred?: Date | null) {
-    const target = startOfMonth(next);
+    const target = monthWithinBounds(next, bounds);
     if (!navigation) return;
     setViewMonth(target);
     setFocusedDay(
@@ -486,7 +499,16 @@ export function Calendar({
     const target = pendingFocus.current;
     if (!target) return;
     pendingFocus.current = null;
-    focusDayButton(target);
+    if (sameMonth(target, viewMonth)) {
+      const node = gridRef.current?.querySelector<HTMLButtonElement>(
+        `[data-date="${toISODate(target)}"]`,
+      );
+      if (node) {
+        node.focus({ preventScroll: false });
+        return;
+      }
+    }
+    focusDayButton(tabStopRef.current);
   }, [focusedDay, viewMonth]);
 
   useEffect(() => {
@@ -959,6 +981,9 @@ export function DatePicker({
                 (event.altKey && event.key === "ArrowDown"))
             ) {
               event.preventDefault();
+              if (text.trim() !== (current ? format(current) : "")) {
+                commitText();
+              }
               openCalendar();
             } else if (open && event.key === "Escape") {
               event.preventDefault();
@@ -966,28 +991,37 @@ export function DatePicker({
             }
           }}
           onBlur={() => {
-            if (text.trim() && text !== (current ? format(current) : "")) {
-              const trimmed = text.trim();
-              const parsed = parseDate
-                ? parseDate(trimmed)
-                : parseDateInput(trimmed, todayDay);
-              if (parsed) {
-                const day = startOfDay(parsed);
-                const problem = constraintMessage(day, bounds, locale, format);
-                if (problem) setLocalError(problem);
-                else {
-                  setLocalError(null);
-                  setText(format(day));
-                  if (!sameDay(day, current)) {
-                    if (value === undefined) setUncontrolled(day);
-                    onChange?.(day);
-                  }
-                }
-              } else {
-                setLocalError(
-                  "Enter a valid date, like " + toISODate(todayDay) + ".",
-                );
+            const formatted = current ? format(current) : "";
+            if (text === formatted) return;
+            const trimmed = text.trim();
+            if (!trimmed) {
+              if (required) {
+                setLocalError("Enter a date.");
+                return;
               }
+              setLocalError(null);
+              commit(null);
+              return;
+            }
+            const parsed = parseDate
+              ? parseDate(trimmed)
+              : parseDateInput(trimmed, todayDay);
+            if (parsed) {
+              const day = startOfDay(parsed);
+              const problem = constraintMessage(day, bounds, locale, format);
+              if (problem) setLocalError(problem);
+              else {
+                setLocalError(null);
+                setText(format(day));
+                if (!sameDay(day, current)) {
+                  if (value === undefined) setUncontrolled(day);
+                  onChange?.(day);
+                }
+              }
+            } else {
+              setLocalError(
+                "Enter a valid date, like " + toISODate(todayDay) + ".",
+              );
             }
           }}
         />
@@ -1176,7 +1210,7 @@ export function DateRangePicker({
   const [pending, setPending] = useState<DateRange>({ start: null, end: null });
   const [hover, setHover] = useState<Date | null>(null);
   const [viewMonth, setViewMonth] = useState<Date>(() =>
-    startOfMonth(todayDay),
+    monthWithinBounds(todayDay, bounds),
   );
   const months = numberOfMonths === 1 ? 1 : 2;
   const container = usePortalContainer(open, anchorRef);
@@ -1229,7 +1263,7 @@ export function DateRangePicker({
     const start = current.start;
     setPending({ start, end: start ? current.end : null });
     setHover(null);
-    setViewMonth(startOfMonth(start ?? todayDay));
+    setViewMonth(monthWithinBounds(start ?? todayDay, bounds));
     setOpen(true);
   }
 
@@ -1396,7 +1430,12 @@ export function DateRangePicker({
                       size="sm"
                       disabled={!canGoPrevious}
                       onClick={() =>
-                        setViewMonth(addMonthsToFirst(viewMonth, -1))
+                        setViewMonth(
+                          monthWithinBounds(
+                            addMonthsToFirst(viewMonth, -1),
+                            bounds,
+                          ),
+                        )
                       }
                     >
                       <ChevronLeft />
@@ -1406,7 +1445,12 @@ export function DateRangePicker({
                       size="sm"
                       disabled={!canGoNext}
                       onClick={() =>
-                        setViewMonth(addMonthsToFirst(viewMonth, 1))
+                        setViewMonth(
+                          monthWithinBounds(
+                            addMonthsToFirst(viewMonth, 1),
+                            bounds,
+                          ),
+                        )
                       }
                     >
                       <ChevronRight />
@@ -1417,10 +1461,15 @@ export function DateRangePicker({
                       const month = addMonthsToFirst(viewMonth, index);
                       return (
                         <Calendar
-                          key={toISODate(month)}
+                          key={index}
                           month={month}
                           onMonthChange={(next) =>
-                            setViewMonth(addMonthsToFirst(next, -index))
+                            setViewMonth(
+                              monthWithinBounds(
+                                addMonthsToFirst(next, -index),
+                                bounds,
+                              ),
+                            )
                           }
                           navigation={false}
                           rangeStart={previewStart}

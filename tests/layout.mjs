@@ -197,6 +197,12 @@ function trackCount(locator) {
   );
 }
 
+async function pickOption(page, trigger, option) {
+  await trigger.click();
+  await page.getByRole("option").filter({ hasText: option }).first().click();
+  await page.waitForFunction(() => !document.querySelector('[role="listbox"]'));
+}
+
 const results = [];
 async function test(name, fn) {
   try {
@@ -1178,6 +1184,458 @@ try {
       mdHeight > smHeight,
       `expected md key ${mdHeight} > sm key ${smHeight}`,
     );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Forms expose labels, error focus and accessible password reveal", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/forms",
+      prefs: DARK,
+    });
+    await gotoDemo(page, "forms", "Forms & PasswordField");
+    const fieldLabels = await page
+      .locator('[data-demo="forms"] .kt-field > label')
+      .evaluateAll((labels) =>
+        labels.map((label) => ({
+          text: label.textContent.trim(),
+          weight: getComputedStyle(label).fontWeight,
+        })),
+      );
+    for (const name of [
+      "Email",
+      "Message",
+      "Project name",
+      "Demo password",
+      "Workspace ID",
+    ]) {
+      const match = fieldLabels.find((label) => label.text === name);
+      assert(match, `missing field label "${name}"`);
+      assert.equal(
+        match.weight,
+        "520",
+        `"${name}" should use the shared field label weight`,
+      );
+    }
+    assert.equal(
+      await page
+        .getByLabel("Message", { exact: true })
+        .evaluate((el) => el.tagName),
+      "TEXTAREA",
+    );
+    await page.getByRole("button", { name: /Preview invite/ }).click();
+    const email = page.getByLabel("Email", { exact: true });
+    assert.equal(await email.getAttribute("aria-invalid"), "true");
+    assert(await email.evaluate((el) => el === document.activeElement));
+    const describedBy = await email.getAttribute("aria-describedby");
+    const note = page.locator(`[id="${describedBy}"]`);
+    assert.equal(await note.getAttribute("role"), "alert");
+    assert.equal(
+      (await note.textContent()).trim(),
+      "Enter a valid email address.",
+    );
+    const invalid = await email.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        outline: style.outlineStyle,
+        border: style.borderColor,
+        shadow: style.boxShadow,
+      };
+    });
+    assert.equal(invalid.outline, "none");
+    assert.equal(invalid.border, "rgb(243, 152, 145)");
+    assert.notEqual(invalid.shadow, "none");
+    assert(
+      invalid.shadow.includes("rgb(71, 213, 178)"),
+      `invalid focus ring should use the accent: ${invalid.shadow}`,
+    );
+    await email.fill("ops@example.com");
+    const valid = await email.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        outline: style.outlineStyle,
+        border: style.borderColor,
+        shadow: style.boxShadow,
+      };
+    });
+    assert.equal(valid.outline, "none");
+    assert.equal(valid.border, "rgb(71, 213, 178)");
+    assert.equal(valid.shadow, "none");
+
+    const password = page.getByLabel("Demo password", { exact: true });
+    const show = page.getByRole("button", { name: "Show password" });
+    assert.equal(await password.getAttribute("type"), "password");
+    assert.equal(
+      await show.getAttribute("aria-controls"),
+      await password.getAttribute("id"),
+    );
+    await show.click();
+    assert.equal(await password.getAttribute("type"), "text");
+    const hide = page.getByRole("button", { name: "Hide password" });
+    assert.equal(
+      await hide.getAttribute("aria-controls"),
+      await password.getAttribute("id"),
+    );
+    await hide.click();
+    assert.equal(await password.getAttribute("type"), "password");
+
+    const toggle = page.getByRole("switch", {
+      name: "Send a welcome message",
+    });
+    const toggleSize = await toggle.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    assert(
+      toggleSize.width >= 24 && toggleSize.height >= 24,
+      `switch target ${JSON.stringify(toggleSize)}`,
+    );
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    assert.equal(await toggle.isChecked(), false);
+    const disabledSwitch = await toggle.evaluate((el) => {
+      el.disabled = true;
+      const style = getComputedStyle(el.closest("label"));
+      return { cursor: style.cursor, color: style.color };
+    });
+    assert.equal(disabledSwitch.cursor, "not-allowed");
+    assert.equal(disabledSwitch.color, "rgb(170, 170, 180)");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Modal focuses, validates, dismisses and restores focus", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/modal",
+      prefs: DARK,
+    });
+    await gotoDemo(page, "modal", "Modal");
+    const trigger = page.getByRole("button", { name: /New project/ });
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    const input = page.getByLabel("Project name", { exact: true });
+    assert(await input.evaluate((el) => el === document.activeElement));
+    assert.equal(
+      await dialog.getAttribute("aria-labelledby"),
+      await dialog.locator("h2").getAttribute("id"),
+    );
+    await dialog.getByRole("button", { name: "Create project" }).click();
+    assert.equal(await page.locator("dialog[open]").count(), 1);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    assert(await trigger.evaluate((el) => el === document.activeElement));
+
+    await trigger.click();
+    await page.getByRole("dialog").waitFor();
+    await page.mouse.click(8, 8);
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    assert(await trigger.evaluate((el) => el === document.activeElement));
+
+    await trigger.click();
+    await page.getByRole("dialog").waitFor();
+    await page.getByLabel("Project name", { exact: true }).fill("Atlas");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Create project" })
+      .click();
+    await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Project created in preview." })
+      .waitFor();
+    assert(await trigger.evaluate((el) => el === document.activeElement));
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("AppearanceSettings keeps labels, bounds and persisted defaults coherent", async () => {
+    const legacy = {
+      mode: "dark",
+      accent: "nexus",
+      density: "compact",
+      uiSize: 14,
+      contentSize: 15,
+      codeSize: 13,
+    };
+    const { context, page, problems } = await openPage(browser, {
+      hash: "foundations/appearance",
+      prefs: legacy,
+    });
+    const group = page.getByRole("group", { name: "Interface", exact: true });
+    await group.waitFor();
+    const output = group.locator("output");
+    assert.equal((await output.textContent()).trim(), "14 px");
+    assert.equal(
+      await output.getAttribute("aria-labelledby"),
+      await group.locator("span").first().getAttribute("id"),
+    );
+    const decrease = group.getByRole("button", {
+      name: "Decrease interface size",
+    });
+    const increase = group.getByRole("button", {
+      name: "Increase interface size",
+    });
+    for (let index = 0; index < 3; index += 1) await decrease.click();
+    assert.equal((await output.textContent()).trim(), "11 px");
+    assert(await decrease.isDisabled());
+    await increase.click();
+    assert.equal((await output.textContent()).trim(), "12 px");
+    await pickOption(
+      page,
+      page.getByRole("combobox", { name: "Density" }),
+      "Comfortable",
+    );
+    await page.waitForFunction((key) => {
+      const stored = JSON.parse(localStorage.getItem(key) ?? "null");
+      return (
+        stored?.density === "comfortable" &&
+        stored?.contrast === "system" &&
+        stored?.motion === "system"
+      );
+    }, KEY);
+    await page.getByRole("button", { name: "Reset to defaults" }).click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector(".kt-preferences .kt-stepper output")
+          ?.textContent.trim() === "14 px",
+    );
+    assert.equal(
+      await page.evaluate(
+        () => document.querySelector(".kt-design")?.dataset.accent,
+      ),
+      "teal",
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Appearance settings keep values legible at 320px and 24px text", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      hash: "components/preferences",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        accent: "teal",
+        uiSize: 24,
+        contentSize: 24,
+        codeSize: 24,
+      },
+    });
+    await gotoDemo(page, "preferences", "Appearance settings");
+    const values = await page
+      .locator('[data-demo="preferences"] .kt-select-value')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const style = getComputedStyle(node);
+          return {
+            text: node.textContent.trim(),
+            whiteSpace: style.whiteSpace,
+            clipped: node.scrollWidth > node.clientWidth + 1,
+          };
+        }),
+      );
+    for (const value of values) {
+      assert.equal(value.clipped, false, `${value.text} is clipped`);
+      assert.equal(
+        value.whiteSpace,
+        "normal",
+        `${value.text} should wrap instead of clipping`,
+      );
+    }
+    const demo = await demoOverflow(page, "preferences");
+    assert(
+      demo.overflow <= 1,
+      `preferences demo overflows by ${demo.overflow}px`,
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Compact and minimum text sizes keep 24px control targets", async () => {
+    const scenarios = [
+      {
+        label: "compact",
+        prefs: { ...DARK, density: "compact" },
+      },
+      {
+        label: "compact-11-light",
+        prefs: {
+          ...DARK,
+          mode: "light",
+          accent: "nexus",
+          density: "compact",
+          uiSize: 11,
+          contentSize: 11,
+          codeSize: 11,
+        },
+      },
+    ];
+    const checks = [
+      { id: "button", title: "Button & IconButton" },
+      { id: "forms", title: "Forms & PasswordField" },
+      { id: "preferences", title: "Appearance settings" },
+      ...pages.filter((item) =>
+        [
+          "stack",
+          "grid",
+          "container",
+          "button-group",
+          "split-button",
+          "panel",
+          "accordion",
+          "segmented-control",
+        ].includes(item.id),
+      ),
+    ];
+    const failures = [];
+    for (const scenario of scenarios) {
+      const { context, page, problems } = await openPage(browser, {
+        hash: "components/button",
+        prefs: scenario.prefs,
+      });
+      for (const item of checks) {
+        await gotoDemo(page, item.id, item.title);
+        const small = await page
+          .locator(`[data-demo="${item.id}"]`)
+          .evaluate((root) =>
+            [
+              ...root.querySelectorAll(
+                'button, input:not([type="hidden"]), select, textarea, a[href], [role="radio"], [role="switch"]',
+              ),
+            ]
+              .filter((el) => el.getClientRects().length)
+              .map((el) => {
+                const rect = el.getBoundingClientRect();
+                return {
+                  label: (
+                    el.getAttribute("aria-label") ||
+                    el.textContent ||
+                    el.tagName
+                  )
+                    .trim()
+                    .slice(0, 32),
+                  width: rect.width,
+                  height: rect.height,
+                };
+              })
+              .filter(
+                ({ width, height }) => width < 24 - 0.1 || height < 24 - 0.1,
+              ),
+          );
+        for (const entry of small)
+          failures.push(
+            `${scenario.label}/${item.id}: ${entry.label} ${entry.width.toFixed(1)}x${entry.height.toFixed(1)}`,
+          );
+      }
+      failures.push(
+        ...problems.map((problem) => `${scenario.label}: ${problem}`),
+      );
+      await context.close();
+    }
+    assert.deepEqual(failures, []);
+  });
+
+  await test("Integration and brand previews expose names and surface-aware marks", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/integrations",
+      prefs: DARK,
+    });
+    await gotoDemo(page, "integrations", "Providers & tools");
+    const tiles = page.locator('[data-demo="integrations"] .icon-tile');
+    assert.equal(await tiles.count(), 51);
+    assert(
+      await tiles
+        .locator("img")
+        .evaluateAll((images) => images.every((image) => image.alt === "")),
+    );
+    await page.getByLabel("Search providers and tools").fill("deepseek");
+    assert.deepEqual(await tiles.allTextContents(), ["deepseek"]);
+    await page.getByLabel("Search providers and tools").fill("zzzz");
+    await page.getByRole("status").filter({ hasText: "No matches" }).waitFor();
+    assert.deepEqual(problems, []);
+
+    await page.goto(`${url}#/components`);
+    await page.waitForSelector(".gallery a");
+    const search = page.getByLabel("Search components");
+    const specimenAlts = async (query, name) => {
+      await search.fill(query);
+      await page.waitForFunction(
+        (expected) =>
+          [...document.querySelectorAll(".gallery a")].some(
+            (link) => link.textContent.trim() === expected,
+          ),
+        name,
+      );
+      return page
+        .locator(".specimen")
+        .filter({ has: page.locator("a", { hasText: name }) })
+        .first()
+        .locator(".specimen-stage img")
+        .evaluateAll((images) => images.map((image) => image.alt));
+    };
+    assert.deepEqual(await specimenAlts("Provider icon", "Provider icon"), [
+      "Google",
+      "DeepSeek",
+      "Mistral",
+      "Anthropic",
+    ]);
+    assert.deepEqual(await specimenAlts("Tool icon", "Tool icon"), [
+      "Slack",
+      "Linear",
+      "Gmail",
+      "Stripe",
+    ]);
+
+    await page.goto(`${url}#/components/brand`);
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "ProductMark",
+    );
+    await page.waitForSelector('[data-demo="brand"] .kt-mark');
+    const stage = page.locator('[data-demo="brand"] .brand-stage');
+    assert.equal(await stage.locator(".kt-mark").count(), 4);
+    assert.equal(
+      await stage.locator(".kt-mark svg").first().getAttribute("aria-label"),
+      "Nexus",
+    );
+    assert(
+      await stage
+        .locator(".kt-text")
+        .evaluateAll((labels) =>
+          labels.every((label) => label.getAttribute("aria-hidden") === "true"),
+        ),
+      "visible brand captions should not repeat the mark names",
+    );
+    const markColor = () =>
+      stage
+        .locator(".kt-mark")
+        .first()
+        .evaluate((el) => getComputedStyle(el).color);
+    assert.equal(await markColor(), "rgb(174, 104, 250)");
+    await pickOption(
+      page,
+      page.getByRole("combobox", { name: "Mark surface" }),
+      "On light",
+    );
+    assert.equal(await markColor(), "rgb(112, 50, 188)");
+    await pickOption(
+      page,
+      page.getByRole("combobox", { name: "Mark surface" }),
+      "Monochrome",
+    );
+    assert.equal(await markColor(), "rgb(242, 242, 244)");
+    await pickOption(
+      page,
+      page.getByRole("combobox", { name: "Mark size" }),
+      "48 px",
+    );
+    const markWidth = await stage
+      .locator(".kt-mark")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().width);
+    assert.equal(Math.round(markWidth), 48);
     assert.deepEqual(problems, []);
     await context.close();
   });

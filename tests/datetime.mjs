@@ -636,6 +636,37 @@ try {
     );
     assert.equal(await deadline.inputValue(), shortLabel(typedName));
 
+    // Deleting the draft and blurring clears the optional committed value.
+    await deadline.fill("");
+    await deadline.blur();
+    assert.equal(await deadline.inputValue(), "");
+    assert.equal(await hidden.inputValue(), "");
+    assert.equal(await deadline.getAttribute("aria-invalid"), null);
+    assert.equal(await deadlineField.locator(".kt-error").count(), 0);
+
+    // ArrowDown commits a typed date in another month before opening.
+    const otherMonthDay = new Date(targetYear, 2, 14);
+    await deadline.fill(iso(otherMonthDay));
+    await deadline.press("ArrowDown");
+    await popover.waitFor();
+    assert.equal(
+      await grid.getAttribute("aria-label"),
+      monthYearLabel(otherMonthDay),
+    );
+    assert.equal(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute("data-date"),
+      ),
+      iso(otherMonthDay),
+      "typed dates open the calendar on their own month",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => !document.querySelector(".kt-datepicker-popover"),
+    );
+    assert.equal(await hidden.inputValue(), iso(otherMonthDay));
+    assert.equal(await deadline.inputValue(), shortLabel(otherMonthDay));
+
     // Today commits the current date.
     await toggle.click();
     await popover.waitFor();
@@ -713,6 +744,31 @@ try {
       ),
       iso(nextEnabled),
       "arrow keys skip disabled weekend days",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => !document.querySelector(".kt-datepicker-popover"),
+    );
+
+    // Month jumps that fall outside min/max clamp to the nearest allowed month.
+    await reviewToggle.click();
+    await popover.waitFor();
+    const constrainedMonth = popover.getByRole("combobox", { name: "Month" });
+    const outMonthName = now.getMonth() > 0 ? "January" : "December";
+    const clampedDay = now.getMonth() > 0 ? now : addDays(now, 45);
+    await constrainedMonth.click();
+    await page
+      .getByRole("listbox", { name: "Month" })
+      .getByRole("option", { name: outMonthName, exact: true })
+      .click();
+    assert.equal(
+      await grid.getAttribute("aria-label"),
+      monthYearLabel(clampedDay),
+      "out-of-bounds month selections stay within the date bounds",
+    );
+    assert.equal(
+      (await constrainedMonth.innerText()).trim(),
+      monthName(clampedDay),
     );
     await page.keyboard.press("Escape");
     await page.waitForFunction(
@@ -835,6 +891,38 @@ try {
       await popover
         .getByRole("button", { name: "Clear", exact: true })
         .isDisabled(),
+    );
+
+    // PageDown/PageUp move the two-month window and keep keyboard focus.
+    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(50);
+    assert.equal(
+      await popover.locator(".kt-calendar-caption-static").nth(0).innerText(),
+      monthYearLabel(addMonths(month, 1)),
+    );
+    assert.equal(
+      await popover.locator(".kt-calendar-caption-static").nth(1).innerText(),
+      monthYearLabel(addMonths(month, 2)),
+    );
+    assert.equal(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute("data-date"),
+      ),
+      iso(addMonths(now, 1)),
+      "PageDown keeps focus on the matching day in the next month",
+    );
+    await page.keyboard.press("PageUp");
+    await page.waitForTimeout(50);
+    assert.equal(
+      await popover.locator(".kt-calendar-caption-static").nth(0).innerText(),
+      monthYearLabel(month),
+    );
+    assert.equal(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute("data-date"),
+      ),
+      iso(now),
+      "PageUp returns focus to the original day",
     );
 
     // First click sets the start; hover previews the range; trigger stays unchanged.
@@ -1126,6 +1214,12 @@ try {
         failures.push(
           `${tag}/date-picker: ${dateMin.min}px text "${dateMin.sample}"`,
         );
+      const monthFits = await datePopover
+        .locator(".kt-select-value")
+        .first()
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+      if (!monthFits)
+        failures.push(`${tag}/date-picker: month label is truncated`);
       await page.keyboard.press("Escape");
 
       // DateRangePicker dialog.

@@ -158,6 +158,13 @@
 .kt-validated-input.kt-input {
   padding-inline-end: calc(var(--kt-control) + 28px);
 }
+.kt-validated-control:has(.kt-validated-clear):has(
+    .kt-validated-spinner,
+    .kt-validated-check
+  )
+  .kt-validated-input.kt-input {
+  padding-inline-end: calc(var(--kt-control) * 2 + 10px);
+}
 .kt-validated-actions {
   position: absolute;
   inset-inline-end: 2px;
@@ -1110,6 +1117,21 @@ button.kt-step-action:hover {
     right: auto;
     width: 2px;
     height: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .kt-multiselect-option {
+    gap: 6px;
+    padding: 0.4em 0.35em;
+  }
+  .kt-select-option {
+    gap: 6px;
+    padding-inline: 0.45em;
+  }
+  .kt-combo-option {
+    gap: 6px;
+    padding-inline: 6px;
   }
 }
 
