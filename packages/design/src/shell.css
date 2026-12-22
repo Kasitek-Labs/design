@@ -594,7 +594,7 @@
 }
 
 .kt-status-dot[data-status="connecting"] {
-  background: light-dark(#875000, #edb865);
+  background: var(--kt-warning);
 }
 
 .kt-status-dot[data-status="error"] {
@@ -619,6 +619,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overflow-wrap: anywhere;
+  overscroll-behavior: contain;
   padding: 0.35rem;
   background: var(--kt-surface);
   color: var(--kt-ink);
@@ -678,6 +679,10 @@
 }
 
 .kt-menu-item[data-tone="danger"] {
+  color: var(--kt-red);
+}
+
+.kt-menu-item[data-tone="danger"] .kt-menu-icon {
   color: var(--kt-red);
 }
 
@@ -1006,7 +1011,7 @@
   padding: 0 0.3em;
   border-radius: 999px;
   background: var(--kt-red);
-  color: light-dark(#fff, #141416);
+  color: var(--kt-on-accent);
   font-size: max(0.6875rem, 0.6875rem);
   font-weight: 650;
   line-height: 1;
@@ -1079,6 +1084,7 @@
   margin: 0;
   padding: 4px;
   overflow: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 .kt-notif-item {
@@ -1090,11 +1096,14 @@
   border: 1px solid transparent;
   border-radius: 8px;
 }
-.kt-notif-item:hover {
-  background: var(--kt-hover);
-}
 .kt-notif-item[data-read="false"] {
   background: color-mix(in srgb, var(--kt-accent) 6%, transparent);
+}
+.kt-notif-item[data-read="false"]:hover {
+  background: color-mix(in srgb, var(--kt-accent) 9%, var(--kt-hover));
+}
+.kt-notif-item:hover {
+  background: var(--kt-hover);
 }
 .kt-notif-item-icon {
   display: inline-grid;
@@ -1111,8 +1120,8 @@
   color: var(--kt-green);
 }
 .kt-notif-item-icon[data-tone="warning"] {
-  background: color-mix(in srgb, #edb865 16%, transparent);
-  color: light-dark(#875000, #edb865);
+  background: color-mix(in srgb, var(--kt-warning) 16%, transparent);
+  color: var(--kt-warning);
 }
 .kt-notif-item-icon[data-tone="danger"] {
   background: color-mix(in srgb, var(--kt-red) 12%, transparent);

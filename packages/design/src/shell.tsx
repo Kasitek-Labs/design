@@ -144,6 +144,7 @@ interface MenuSurfaceProps {
   onClose: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   align?: "start" | "end";
+  initialFocus?: RefObject<"first" | "last">;
   className?: string;
   children: (close: (returnFocus?: boolean) => void) => ReactNode;
 }
@@ -165,6 +166,7 @@ function MenuSurface({
   onClose,
   triggerRef,
   align = "start",
+  initialFocus,
   className,
   children,
 }: MenuSurfaceProps) {
@@ -243,8 +245,10 @@ function MenuSurface({
     if (!open || !layer) return;
     const menu = menuRef.current;
     if (!menu) return;
-    const first = menuItems(menu)[0];
-    (first ?? menu).focus({ preventScroll: true });
+    const items = menuItems(menu);
+    const target =
+      initialFocus?.current === "last" ? items[items.length - 1] : items[0];
+    (target ?? menu).focus({ preventScroll: true });
 
     function onPointerDown(event: PointerEvent) {
       const target = event.target as Node | null;
@@ -254,17 +258,25 @@ function MenuSurface({
       closeRef.current();
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return;
+      }
       event.preventDefault();
+      event.stopPropagation();
       closeAndReturnRef.current();
     }
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [layer, open, triggerRef]);
+  }, [initialFocus, layer, open, triggerRef]);
 
   if (!open || !layer) return null;
 
@@ -274,6 +286,10 @@ function MenuSurface({
   };
 
   function onMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Tab") {
+      close(true);
+      return;
+    }
     const currentMenu = event.currentTarget;
     const items = menuItems(currentMenu);
     if (!items.length) return;
@@ -290,9 +306,6 @@ function MenuSurface({
       next = 0;
     } else if (event.key === "End") {
       next = items.length - 1;
-    } else if (event.key === "Tab") {
-      close(true);
-      return;
     } else {
       return;
     }
@@ -473,6 +486,14 @@ export function AppShell({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target !== document.body &&
+          !wrapper?.contains(target)
+        ) {
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         closeMobileRef.current(true);
@@ -484,6 +505,14 @@ export function AppShell({
       const firstItem = items[0];
       const lastItem = items[items.length - 1];
       const active = document.activeElement;
+      if (
+        active &&
+        active !== document.body &&
+        active !== wrapper &&
+        !wrapper?.contains(active)
+      ) {
+        return;
+      }
       if (
         event.shiftKey &&
         (active === firstItem || !wrapper?.contains(active))
@@ -802,6 +831,7 @@ export function WorkspaceSwitcher({
 }: WorkspaceSwitcherProps) {
   const [open, setOpen] = useControllable(openProp, false, onOpenChange);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<"first" | "last">("first");
   const menuId = useId();
   const current =
     workspaces.find((workspace) => workspace.id === value) ?? workspaces[0];
@@ -820,10 +850,14 @@ export function WorkspaceSwitcher({
         aria-controls={open ? menuId : undefined}
         aria-label={`${label}: ${name}`}
         title={`${label}: ${name}`}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          focusRef.current = "first";
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
+            focusRef.current = event.key === "ArrowUp" ? "last" : "first";
             setOpen(true);
           }
         }}
@@ -840,9 +874,13 @@ export function WorkspaceSwitcher({
         id={menuId}
         label={menuLabel}
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          focusRef.current = "first";
+          setOpen(false);
+        }}
         triggerRef={triggerRef}
         align={align}
+        initialFocus={focusRef}
       >
         {(close) => (
           <>
@@ -961,6 +999,7 @@ export function ProductSwitcher({
 }: ProductSwitcherProps) {
   const [open, setOpen] = useControllable(openProp, false, onOpenChange);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<"first" | "last">("first");
   const menuId = useId();
   const active = products.find((product) => product.id === value);
 
@@ -989,10 +1028,14 @@ export function ProductSwitcher({
           iconOnly ? label : active ? `${label}: ${active.name}` : label
         }
         title={iconOnly ? label : active ? `${label}: ${active.name}` : label}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          focusRef.current = "first";
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
+            focusRef.current = event.key === "ArrowUp" ? "last" : "first";
             setOpen(true);
           }
         }}
@@ -1022,9 +1065,13 @@ export function ProductSwitcher({
         id={menuId}
         label={menuLabel}
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          focusRef.current = "first";
+          setOpen(false);
+        }}
         triggerRef={triggerRef}
         align={align}
+        initialFocus={focusRef}
       >
         {(close) => (
           <>
@@ -1131,6 +1178,7 @@ export function AccountMenu({
 }: AccountMenuProps) {
   const [open, setOpen] = useControllable(openProp, false, onOpenChange);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<"first" | "last">("first");
   const menuId = useId();
   const avatar = user.initials ?? initials(user.name);
 
@@ -1145,10 +1193,14 @@ export function AccountMenu({
         aria-controls={open ? menuId : undefined}
         aria-label={`${label}: ${user.name}`}
         title={`${label}: ${user.name}`}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          focusRef.current = "first";
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
+            focusRef.current = event.key === "ArrowUp" ? "last" : "first";
             setOpen(true);
           }
         }}
@@ -1163,9 +1215,13 @@ export function AccountMenu({
         id={menuId}
         label={label}
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          focusRef.current = "first";
+          setOpen(false);
+        }}
         triggerRef={triggerRef}
         align={align}
+        initialFocus={focusRef}
       >
         {(close) => (
           <>
@@ -1280,6 +1336,7 @@ export function ServerSwitcher({
 }: ServerSwitcherProps) {
   const [open, setOpen] = useControllable(openProp, false, onOpenChange);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<"first" | "last">("first");
   const menuId = useId();
   const current = servers.find((server) => server.id === value) ?? servers[0];
   const currentStatus = serverStatus(current?.status);
@@ -1298,10 +1355,14 @@ export function ServerSwitcher({
         aria-controls={open ? menuId : undefined}
         aria-label={`${label}: ${currentName} (${currentStatusText})`}
         title={`${label}: ${currentName} (${currentStatusText})`}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          focusRef.current = "first";
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             event.preventDefault();
+            focusRef.current = event.key === "ArrowUp" ? "last" : "first";
             setOpen(true);
           }
         }}
@@ -1321,9 +1382,13 @@ export function ServerSwitcher({
         id={menuId}
         label={menuLabel}
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          focusRef.current = "first";
+          setOpen(false);
+        }}
         triggerRef={triggerRef}
         align={align}
+        initialFocus={focusRef}
       >
         {(close) => (
           <>
@@ -1442,9 +1507,7 @@ export function SettingsLayout({
   );
   const requested = activeTab ?? innerTab;
   const active =
-    tabs.find((tab) => tab.id === requested && !tab.disabled) ??
-    firstEnabled ??
-    tabs[0];
+    tabs.find((tab) => tab.id === requested && !tab.disabled) ?? firstEnabled;
   const activeId = active?.id;
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
 
@@ -1692,23 +1755,35 @@ export function ContextMenu({
       closeRef.current(false);
     }
     function onDocumentKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       closeRef.current(true);
     }
-    function onViewportChange() {
+    function onViewportResize() {
+      closeRef.current(false);
+    }
+    function onViewportScroll(event: Event) {
+      const target = event.target;
+      if (target instanceof Node && menuElement?.contains(target)) return;
       closeRef.current(false);
     }
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onDocumentKeyDown);
-    window.addEventListener("resize", onViewportChange);
-    window.addEventListener("scroll", onViewportChange, true);
+    document.addEventListener("keydown", onDocumentKeyDown, true);
+    window.addEventListener("resize", onViewportResize);
+    window.addEventListener("scroll", onViewportScroll, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onDocumentKeyDown);
-      window.removeEventListener("resize", onViewportChange);
-      window.removeEventListener("scroll", onViewportChange, true);
+      document.removeEventListener("keydown", onDocumentKeyDown, true);
+      window.removeEventListener("resize", onViewportResize);
+      window.removeEventListener("scroll", onViewportScroll, true);
     };
   }, [open, layer]);
 
@@ -2029,23 +2104,48 @@ export function NotificationCentre({
       closeRef.current();
     }
     function onDocumentKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       restoreFocusRef.current = true;
       closeRef.current();
     }
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onDocumentKeyDown);
+    document.addEventListener("keydown", onDocumentKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onDocumentKeyDown);
+      document.removeEventListener("keydown", onDocumentKeyDown, true);
       if (restoreFocusRef.current) {
         triggerRef.current?.focus({ preventScroll: true });
       }
       restoreFocusRef.current = true;
     };
   }, [open, layer]);
+
+  useEffect(() => {
+    if (!open || !layer) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      panel.contains(active) &&
+      !active.matches(":disabled")
+    ) {
+      return;
+    }
+    const target = panel.querySelector<HTMLElement>(
+      'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+    );
+    (target ?? panel).focus({ preventScroll: true });
+  }, [open, layer, notifications]);
 
   function onPanelKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Tab") return;

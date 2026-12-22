@@ -32,6 +32,7 @@ export function ChatComposer({
       area.style.height = area.scrollHeight + "px";
     }
     fit(el);
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => fit(el));
     if (el.parentElement) observer.observe(el.parentElement);
     return () => observer.disconnect();
@@ -40,7 +41,11 @@ export function ChatComposer({
     if (!disabled && !streaming && value.trim()) onSend(value.trim());
   }
   return (
-    <div className="kt-composer">
+    <div
+      className="kt-composer"
+      data-disabled={disabled ? "true" : undefined}
+      data-streaming={streaming ? "true" : undefined}
+    >
       <textarea
         rows={1}
         ref={ref}

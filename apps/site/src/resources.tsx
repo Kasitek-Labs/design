@@ -391,23 +391,22 @@ export function ResourcePickerDemo() {
   const [notice, setNotice] = useState("1 resource selected");
   const timerRef = useRef<number | undefined>(undefined);
 
-  useEffect(
-    () => () => {
-      if (timerRef.current !== undefined) {
-        window.clearTimeout(timerRef.current);
-      }
-    },
-    [],
-  );
+  function clearTimer() {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+  }
+
+  useEffect(() => () => clearTimer(), []);
 
   function simulateLoading() {
+    clearTimer();
     setError("");
     setLoading(true);
     setNotice("Refreshing resources…");
-    if (timerRef.current !== undefined) {
-      window.clearTimeout(timerRef.current);
-    }
     timerRef.current = window.setTimeout(() => {
+      timerRef.current = undefined;
       setLoading(false);
       setNotice("Resources refreshed");
     }, 900);
@@ -428,7 +427,9 @@ export function ResourcePickerDemo() {
             size="sm"
             variant="ghost"
             onClick={() => {
+              clearTimer();
               setLoading(false);
+              setNotice("Refresh failed");
               setError(
                 "Resources could not be refreshed. Previous results are still shown.",
               );
@@ -454,6 +455,8 @@ export function ResourcePickerDemo() {
         loadingLabel="Refreshing resources…"
         error={error || null}
         onRetry={() => {
+          clearTimer();
+          setLoading(false);
           setError("");
           setNotice("Refresh requested");
         }}

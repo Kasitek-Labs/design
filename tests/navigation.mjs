@@ -368,11 +368,19 @@ try {
     const next = nav.getByRole("button", { name: "Next page" });
     assert(await previous.isDisabled());
     assert(await next.isEnabled());
+    const currentPage = nav.getByRole("button", {
+      name: "Page 1",
+      exact: true,
+    });
+    assert.equal(await currentPage.getAttribute("aria-current"), "page");
+    const currentBackground = await currentPage.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    await currentPage.hover();
     assert.equal(
-      await nav
-        .getByRole("button", { name: "Page 1", exact: true })
-        .getAttribute("aria-current"),
-      "page",
+      await currentPage.evaluate((el) => getComputedStyle(el).backgroundColor),
+      currentBackground,
+      "current page keeps its selected style while hovered",
     );
 
     await next.click();
@@ -942,6 +950,200 @@ try {
     boxInsideViewport(await palette.boundingBox(), 320, 640);
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "detached" });
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Tabs with sixteen tabs scroll horizontally and keep the active tab visible", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/tabs",
+      prefs: DARK,
+    });
+    const tablist = page.getByRole("tablist", {
+      name: "Nexus release channels",
+    });
+    await tablist.waitFor();
+    assert.equal(await tablist.getByRole("tab").count(), 16);
+    const activeTab = tablist.locator('[role="tab"][aria-selected="true"]');
+    assert.equal((await activeTab.innerText()).trim(), "Channel 16");
+
+    const activeVisible = () =>
+      tablist.evaluate((el) => {
+        const active = el.querySelector('[role="tab"][aria-selected="true"]');
+        if (!active) return false;
+        const listRect = el.getBoundingClientRect();
+        const tabRect = active.getBoundingClientRect();
+        return (
+          tabRect.left >= listRect.left - 1 &&
+          tabRect.right <= listRect.right + 1 &&
+          tabRect.left >= -1 &&
+          tabRect.right <= window.innerWidth + 1
+        );
+      });
+
+    const initial = await tablist.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      scrollLeft: el.scrollLeft,
+    }));
+    assert(
+      initial.scrollWidth > initial.clientWidth + 20,
+      "sixteen tabs should overflow the tab list",
+    );
+    assert(
+      initial.scrollLeft > 0,
+      "the last active tab should scroll into view",
+    );
+    assert(await activeVisible(), "the initial active tab should be visible");
+
+    await activeTab.focus();
+    await page.keyboard.press("Home");
+    await page.waitForTimeout(50);
+    assert.equal(
+      (
+        await tablist.locator('[role="tab"][aria-selected="true"]').innerText()
+      ).trim(),
+      "Channel 01",
+    );
+    assert(await activeVisible(), "Home should reveal the first tab");
+    assert(
+      (await tablist.evaluate((el) => el.scrollLeft)) <= 1,
+      "Home should scroll back to the start",
+    );
+
+    await page.keyboard.press("End");
+    await page.waitForTimeout(50);
+    assert.equal(
+      (
+        await tablist.locator('[role="tab"][aria-selected="true"]').innerText()
+      ).trim(),
+      "Channel 16",
+    );
+    assert(await activeVisible(), "End should reveal the last tab");
+    assert.deepEqual(problems, []);
+
+    const mobile = await openPage(browser, {
+      width: 320,
+      height: 640,
+      hash: "components/tabs",
+      prefs: { ...DARK, density: "compact", uiSize: 18 },
+    });
+    const mobileList = mobile.page.getByRole("tablist", {
+      name: "Nexus release channels",
+    });
+    await mobileList.waitFor();
+    await mobile.page.waitForTimeout(100);
+    assert(
+      await mobileList.evaluate((el) => {
+        const active = el.querySelector('[role="tab"][aria-selected="true"]');
+        if (!active) return false;
+        const listRect = el.getBoundingClientRect();
+        const tabRect = active.getBoundingClientRect();
+        return (
+          tabRect.left >= listRect.left - 1 &&
+          tabRect.right <= listRect.right + 1 &&
+          listRect.left >= -1 &&
+          listRect.right <= window.innerWidth + 1
+        );
+      }),
+      "active tab should stay visible in the 320px enlarged view",
+    );
+    const mobileMetrics = await pageMetrics(mobile.page);
+    assert.equal(mobileMetrics.overflow, 0);
+    assert.deepEqual(mobileMetrics.unreachable, []);
+    assert.deepEqual(mobile.problems, []);
+    assert.deepEqual(problems, []);
+    await context.close();
+    await mobile.context.close();
+  });
+
+  await test("Breadcrumbs moves focus to the first revealed level after keyboard expansion", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/breadcrumbs",
+      prefs: DARK,
+    });
+    const nav = page.getByRole("navigation", { name: "Example breadcrumb" });
+    const more = nav.getByRole("button", { name: "Show all breadcrumbs" });
+    await more.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.activeElement?.textContent?.trim() === "Projects",
+    );
+    assert(
+      await nav.evaluate((el) => el.contains(document.activeElement)),
+      "focus should move into the expanded trail",
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("Tooltip dismisses on Escape while hovered without focus", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/tooltip",
+      prefs: DARK,
+    });
+    const copy = page.getByRole("button", { name: /Copy link/ });
+    const tooltip = page.getByRole("tooltip");
+    await copy.hover();
+    await tooltip.waitFor();
+    assert.equal(
+      await copy.evaluate((el) => el === document.activeElement),
+      false,
+    );
+    await page.keyboard.press("Escape");
+    await tooltip.waitFor({ state: "detached" });
+    assert.equal(await copy.getAttribute("aria-describedby"), null);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("CommandPalette wraps option descriptions at 320px and keeps the active option visible", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 640,
+      hash: "components/command-palette",
+      prefs: { ...DARK, density: "compact", uiSize: 18 },
+    });
+    await page.getByRole("button", { name: "Open command palette" }).click();
+    const dialog = page.getByRole("dialog", { name: "Project commands" });
+    await dialog.waitFor();
+    const overview = dialog.getByRole("option", { name: /Overview/ });
+    const labelBox = await overview
+      .locator(".kt-cmd-option-label")
+      .boundingBox();
+    const metaBox = await overview
+      .locator(".kt-cmd-option-meta")
+      .first()
+      .boundingBox();
+    assert(labelBox && metaBox);
+    assert(
+      labelBox.width > 60,
+      `option label should keep readable width, got ${labelBox.width}`,
+    );
+    assert(
+      metaBox.y >= labelBox.y + labelBox.height - 1,
+      "option description should wrap below the label",
+    );
+    boxInsideViewport(await dialog.boundingBox(), 320, 640);
+    await page.keyboard.press("End");
+    await page.waitForTimeout(80);
+    const active = dialog.locator('.kt-cmd-option[aria-selected="true"]');
+    assert.equal(await active.count(), 1);
+    assert(
+      await active.evaluate((el) => {
+        const list = el.closest(".kt-cmd-results");
+        if (!list) return false;
+        const listRect = list.getBoundingClientRect();
+        const optionRect = el.getBoundingClientRect();
+        return (
+          optionRect.top >= listRect.top - 1 &&
+          optionRect.bottom <= listRect.bottom + 1
+        );
+      }),
+      "the active command should scroll into view",
+    );
+    const metrics = await pageMetrics(page);
+    assert.equal(metrics.overflow, 0);
     assert.deepEqual(problems, []);
     await context.close();
   });

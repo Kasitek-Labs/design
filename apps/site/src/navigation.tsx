@@ -121,19 +121,49 @@ const tabItems: TabItem[] = [
   },
 ];
 
+const manyTabItems: TabItem[] = Array.from({ length: 16 }, (_, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  return {
+    id: `channel-${number}`,
+    label: `Channel ${number}`,
+    content: (
+      <Text variant="content">
+        Channel {number} is a synthetic Nexus release track.
+      </Text>
+    ),
+  };
+});
+
 export function TabsDemo() {
   return (
-    <Card className="stack" data-demo="tabs">
-      <div className="row">
-        <h2>Project sections</h2>
-        <Badge tone="success">Active</Badge>
-      </div>
-      <Tabs
-        label="Nexus project sections"
-        items={tabItems}
-        defaultValue="overview"
-      />
-    </Card>
+    <>
+      <Card className="stack" data-demo="tabs">
+        <div className="row">
+          <h2>Project sections</h2>
+          <Badge tone="success">Active</Badge>
+        </div>
+        <Tabs
+          label="Nexus project sections"
+          items={tabItems}
+          defaultValue="overview"
+        />
+      </Card>
+      <Card className="stack" data-demo="tabs-overflow">
+        <div className="row">
+          <h2>Release channels</h2>
+          <Badge>16 tabs</Badge>
+        </div>
+        <Tabs
+          label="Nexus release channels"
+          items={manyTabItems}
+          defaultValue="channel-16"
+        />
+        <Text variant="muted">
+          Sixteen tabs switch to a single scrollable row and keep the active tab
+          in view. Use Home or End, or scroll the tab bar.
+        </Text>
+      </Card>
+    </>
   );
 }
 
@@ -869,7 +899,7 @@ export const navigationSpecs: ComponentSpec[] = [
     status: "Implemented",
     exportPath: "@kasitek-labs/design",
     summary:
-      "Accessible tabs with roving focus, automatic or manual activation and responsive wrapping.",
+      "Accessible tabs with roving focus, automatic or manual activation, responsive wrapping and a scrolling row for long tab sets.",
     demo: TabsDemo,
     props: [
       {
@@ -913,7 +943,8 @@ export const navigationSpecs: ComponentSpec[] = [
       "Implements the tablist / tab / tabpanel pattern with aria-selected and aria-controls.",
       "Arrow keys move through enabled tabs only; Home and End jump to the ends.",
       "Only the active tab is in the tab sequence and inactive panels are hidden.",
-      "Tabs wrap instead of overflowing at 320px and inherit UI density and text size.",
+      "Short tab sets wrap at narrow widths; long sets scroll horizontally and keep the active tab visible.",
+      "Tabs inherit UI density and text size without overflowing the page.",
     ],
     code: `import { Tabs } from '@kasitek-labs/design'
 

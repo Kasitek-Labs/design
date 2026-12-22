@@ -996,6 +996,7 @@ body.kt-split-resizing * {
 .kt-resource-option {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 0.55em;
   min-width: 0;
   padding: 0.45em 0.5em;
@@ -1058,7 +1059,7 @@ body.kt-split-resizing * {
 }
 .kt-resource-copy {
   display: grid;
-  flex: 1;
+  flex: 1 1 8em;
   gap: 1px;
   min-width: 0;
 }
@@ -1089,8 +1090,9 @@ body.kt-split-resizing * {
   line-height: 1.35;
 }
 .kt-resource-meta {
-  flex: none;
+  flex: 0 0 auto;
   max-width: 8em;
+  margin-inline-start: auto;
   color: var(--kt-muted);
   font-size: var(--kt-caption);
   line-height: 1.4;
@@ -1238,7 +1240,7 @@ body.kt-split-resizing * {
   border-block: 1px solid var(--kt-line);
   background: var(--kt-bg);
   color: var(--kt-muted);
-  font-family: KTGeist, system-ui, sans-serif;
+  font-family: var(--kt-font-sans);
   font-size: var(--kt-caption);
 }
 .kt-code-diff-empty {

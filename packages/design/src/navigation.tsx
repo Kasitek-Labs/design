@@ -87,11 +87,54 @@ export function Tabs({
     firstEnabled ??
     null;
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const tabListRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const scrollable = orientation === "horizontal" && items.length > 8;
+
+  const ensureTabVisible = useCallback(
+    (id: string) => {
+      if (orientation !== "horizontal") return;
+      const list = tabListRef.current;
+      const tab = tabRefs.current[id];
+      if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+      const listRect = list.getBoundingClientRect();
+      const tabRect = tab.getBoundingClientRect();
+      const padding = 10;
+      if (tabRect.left < listRect.left) {
+        list.scrollLeft = Math.max(
+          0,
+          list.scrollLeft - (listRect.left - tabRect.left) - padding,
+        );
+      } else if (tabRect.right > listRect.right) {
+        list.scrollLeft += tabRect.right - listRect.right + padding;
+      }
+    },
+    [orientation],
+  );
 
   useEffect(() => {
     setFocusedId(null);
   }, [selected]);
+
+  useLayoutEffect(() => {
+    if (selected) ensureTabVisible(selected);
+  }, [selected, ensureTabVisible, items]);
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    if (
+      !list ||
+      orientation !== "horizontal" ||
+      typeof ResizeObserver === "undefined"
+    ) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      if (selected) ensureTabVisible(selected);
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [selected, orientation, ensureTabVisible]);
 
   const select = (id: string) => {
     if (value === undefined) setInternal(id);
@@ -142,6 +185,7 @@ export function Tabs({
     if (activationMode === "automatic" && next.id !== selected) {
       select(next.id);
     }
+    ensureTabVisible(next.id);
     tabRefs.current[next.id]?.focus({ preventScroll: true });
   }
 
@@ -151,12 +195,14 @@ export function Tabs({
     <div
       className={classes("kt-tabs", className)}
       data-orientation={orientation}
+      data-overflow={scrollable ? "true" : undefined}
     >
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label={label}
         aria-orientation={orientation}
-        className="kt-tablist"
+        className={classes("kt-tablist", scrollable && "kt-scroll")}
         data-orientation={orientation}
         onKeyDown={onKeyDown}
       >
@@ -240,8 +286,27 @@ export function Breadcrumbs({
   className,
 }: BreadcrumbsProps) {
   const [expanded, setExpanded] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const restoreFocusRef = useRef(false);
   const limit = Math.max(3, Math.floor(maxItems) || 5);
   const collapsed = !expanded && items.length > limit;
+
+  useEffect(() => {
+    if (!expanded || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    const nav = navRef.current;
+    if (!nav) return;
+    const focusables = Array.from(
+      nav.querySelectorAll<HTMLElement>(
+        ".kt-breadcrumb-link, .kt-breadcrumb-ellipsis",
+      ),
+    );
+    const target =
+      focusables.find(
+        (element) => !element.closest("li")?.matches(":first-child"),
+      ) ?? focusables[0];
+    target?.focus({ preventScroll: true });
+  }, [expanded]);
 
   const entries = useMemo<BreadcrumbEntry[]>(() => {
     if (!items.length) return [];
@@ -258,7 +323,11 @@ export function Breadcrumbs({
   }, [collapsed, items, limit]);
 
   return (
-    <nav aria-label={label} className={classes("kt-breadcrumbs", className)}>
+    <nav
+      ref={navRef}
+      aria-label={label}
+      className={classes("kt-breadcrumbs", className)}
+    >
       <ol className="kt-breadcrumb-list">
         {entries.map((entry, position) => {
           const last = position === entries.length - 1;
@@ -271,7 +340,10 @@ export function Breadcrumbs({
                   aria-label="Show all breadcrumbs"
                   title="Show all breadcrumbs"
                   aria-expanded={false}
-                  onClick={() => setExpanded(true)}
+                  onClick={() => {
+                    restoreFocusRef.current = true;
+                    setExpanded(true);
+                  }}
                 >
                   <Ellipsis aria-hidden />
                 </button>
@@ -1120,6 +1192,28 @@ export function Tooltip({
       setOpen(false);
     }, closeDelay);
   }
+
+  const closeNowRef = useRef<() => void>(() => {});
+  closeNowRef.current = () => scheduleClose(true);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      closeNowRef.current();
+    }
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [open]);
 
   const original = children.props as Record<string, any>;
   const describedBy = [

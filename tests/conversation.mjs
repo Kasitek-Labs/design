@@ -1136,6 +1136,336 @@ try {
     assert.deepEqual(problems, []);
     await context.close();
   });
+  await test("narrow enlarged composer labels, tools panel and voice focus stay usable", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/conversation-composer",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    const standard = demo(page, "standard");
+    const agent = demo(page, "agent");
+
+    const modelName = standard.locator(".kt-chat-model-name");
+    assert(
+      await modelName.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      "model name should not truncate at 320px enlarged text",
+    );
+    const attachmentNames = await standard
+      .locator(".kt-file-copy b")
+      .evaluateAll((items) =>
+        items.map((el) => ({
+          text: el.textContent,
+          clipped: el.scrollWidth > el.clientWidth + 1,
+        })),
+      );
+    assert.deepEqual(
+      attachmentNames.filter((item) => item.clipped),
+      [],
+      "attachment names stay readable at 320px enlarged text",
+    );
+
+    const permission = agent.getByRole("combobox", {
+      name: "Tool permissions",
+    });
+    const permValue = agent.locator(".kt-chat-perm-select .kt-select-value");
+    assert.equal((await permValue.textContent()).trim(), "Ask first");
+    assert(
+      await permValue.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      "Ask first permission label is not clipped",
+    );
+    await pickOption(page, permission, "Auto-run safe");
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector(
+            '[data-demo="agent"] .kt-chat-perm-select .kt-select-value',
+          )
+          ?.textContent?.trim() === "Auto-run safe",
+    );
+    assert(
+      await permValue.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      "Auto-run safe permission label is not clipped",
+    );
+
+    const toolsButton = agent.getByRole("button", {
+      name: /Tools and integrations/,
+    });
+    await toolsButton.click();
+    const toolsPanel = agent.getByRole("group", {
+      name: "Tools and integrations",
+    });
+    await toolsPanel.waitFor({ state: "visible" });
+    const controls = await toolsButton.getAttribute("aria-controls");
+    assert(controls, "tools trigger references its panel");
+    assert.equal(await toolsPanel.getAttribute("id"), controls);
+    await page.keyboard.press("Escape");
+    assert.equal(await toolsPanel.count(), 0);
+
+    const mic = standard.getByRole("button", {
+      name: "Record simulated voice message",
+    });
+    await mic.focus();
+    await page.keyboard.press("Enter");
+    const voiceGroup = standard.getByRole("group", {
+      name: "Simulated voice recording",
+    });
+    await voiceGroup.waitFor({ state: "visible" });
+    assert(
+      await page.evaluate(() =>
+        document.activeElement?.classList.contains("kt-voice"),
+      ),
+      "starting a recording moves focus to the recording group",
+    );
+    assert.notEqual(
+      await voiceGroup.evaluate((el) => getComputedStyle(el).outlineStyle),
+      "none",
+      "the focused recording group keeps a visible focus ring",
+    );
+    await page.keyboard.press("Tab");
+    assert.equal((await activeInfo(page)).label, "Cancel recording");
+    await page.keyboard.press("Tab");
+    assert.equal((await activeInfo(page)).label, "Insert transcript");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => !document.querySelector('[data-demo="standard"] .kt-voice'),
+    );
+    assert.equal(
+      (await activeInfo(page)).tag,
+      "TEXTAREA",
+      "inserting a transcript returns focus to the message input",
+    );
+    await mic.focus();
+    await page.keyboard.press("Enter");
+    await voiceGroup.waitFor({ state: "visible" });
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => !document.querySelector('[data-demo="standard"] .kt-voice'),
+    );
+    assert.equal(
+      (await activeInfo(page)).label,
+      "Record simulated voice message",
+      "cancelling a recording returns focus to the microphone button",
+    );
+
+    const failSwitch = standard.getByRole("switch", { name: "Fail next" });
+    await failSwitch.click();
+    const input = standard.getByLabel("Standard message");
+    await input.fill("Oops");
+    await input.press("Enter");
+    await standard.getByRole("alert").waitFor({ state: "visible" });
+    const dismiss = standard.getByRole("button", { name: "Dismiss error" });
+    await dismiss.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => !document.querySelector('[data-demo="standard"] [role="alert"]'),
+    );
+    assert.equal(
+      (await activeInfo(page)).tag,
+      "TEXTAREA",
+      "dismissing an error returns focus to the message input",
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("conversation tool calls wrap by item at 320px enlarged text", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/conversation",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    const thread = demo(page, "conversation");
+    const names = thread.locator(".kt-tool-name");
+    assert.equal(await names.count(), 2);
+    for (const name of await names.all()) {
+      const lines = await name.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      });
+      assert.equal(
+        lines,
+        1,
+        `tool name should not break mid-word: ${await name.textContent()}`,
+      );
+    }
+    const summary = thread.locator(".kt-tool-summary").first();
+    const status = thread.locator(".kt-tool-status").first();
+    const summaryBox = await summary.boundingBox();
+    const statusBox = await status.boundingBox();
+    assert(
+      statusBox.x + statusBox.width <= summaryBox.x + summaryBox.width + 0.5,
+    );
+    assert(statusBox.y >= summaryBox.y - 0.5);
+    const metrics = await pageMetrics(page);
+    assert.equal(metrics.overflow, 0);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("ExecutionTrace narrow layout, token status colours and live error expansion", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/execution-trace",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    const demoRoot = demo(page, "execution-trace");
+    const trace = demoRoot.locator(".kt-exec-trace");
+    const firstStep = trace.locator(".kt-exec-step").first();
+    const copy = firstStep.locator(".kt-exec-step-copy");
+    const copyBox = await copy.boundingBox();
+    assert(
+      copyBox.width >= 180,
+      `expected readable step copy width, got ${copyBox.width}`,
+    );
+    const description = firstStep.locator(".kt-exec-step-desc");
+    const descriptionBox = await description.boundingBox();
+    const descriptionLine = await description.evaluate((el) =>
+      parseFloat(getComputedStyle(el).lineHeight),
+    );
+    assert(
+      descriptionBox.height <= descriptionLine * 3.5,
+      `step description collapsed into a narrow column: ${descriptionBox.height}px`,
+    );
+    const metaBox = await firstStep.locator(".kt-exec-step-meta").boundingBox();
+    assert(
+      metaBox.y >= copyBox.y + copyBox.height - 1,
+      "step meta stacks under the copy at narrow widths",
+    );
+
+    await demoRoot.getByRole("switch", { name: "Live updates" }).click();
+    const tokenColor = await trace.evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--kt-info)";
+      el.appendChild(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    assert.equal(
+      await trace
+        .locator(".kt-exec-live")
+        .evaluate((el) => getComputedStyle(el).color),
+      tokenColor,
+      "live badge uses the info token colour",
+    );
+    const warningColor = await trace.evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--kt-warning)";
+      el.appendChild(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    assert.equal(
+      await trace
+        .locator('.kt-exec-log-row[data-level="warning"] .kt-exec-log-level')
+        .first()
+        .evaluate((el) => getComputedStyle(el).color),
+      warningColor,
+      "warning log level uses the warning token colour",
+    );
+
+    const judge = trace.locator('.kt-exec-step[data-step-id="judge"]');
+    const toggle = judge.locator(".kt-exec-step-toggle");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    await judge.getByRole("button", { name: "Retry Call judge model" }).click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('.kt-exec-step[data-step-id="judge"]')
+          ?.getAttribute("data-status") === "success",
+      undefined,
+      { timeout: 4000 },
+    );
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    await demoRoot.getByRole("button", { name: "Replay failed call" }).click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('.kt-exec-step[data-step-id="judge"]')
+          ?.getAttribute("data-status") === "error",
+    );
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector(
+            '.kt-exec-step[data-step-id="judge"] .kt-exec-step-toggle',
+          )
+          ?.getAttribute("aria-expanded") === "true",
+      undefined,
+      { timeout: 2000 },
+    );
+    assert.equal(
+      await toggle.getAttribute("aria-expanded"),
+      "true",
+      "a newly failed step expands its error details",
+    );
+    assert(await judge.locator(".kt-exec-step-body").isVisible());
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("ChatComposer auto-grows and stays inside 320px enlarged text", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/chat",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "ChatComposer",
+    );
+    const composer = page.locator(".kt-composer textarea");
+    const before = await composer.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    await composer.fill("Line one\nLine two\nLine three\nLine four");
+    const after = await composer.evaluate(
+      (el) => el.getBoundingClientRect().height,
+    );
+    assert(after > before, "ChatComposer grows with multiple lines");
+    const metrics = await pageMetrics(page);
+    assert.equal(metrics.overflow, 0);
+    assert.deepEqual(metrics.unreachable, []);
+    assert.deepEqual(metrics.unnamed, []);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
 } finally {
   await browser.close();
 }

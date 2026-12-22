@@ -906,6 +906,168 @@ try {
     await context.close();
   });
 
+  await test("AppShell mobile drawer keeps open when closing a menu with Escape", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      hash: "components/app-shell",
+    });
+    const demo = demoOf(page);
+    const app = demo.locator(".kt-app");
+    await app.waitFor();
+    await app.getByRole("button", { name: "Open navigation" }).click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".kt-app")?.getAttribute("data-kt-drawer") ===
+        "open",
+    );
+    const trigger = app
+      .locator(".kt-app-sidebar")
+      .getByRole("button", { name: "Switch workspace: Nexus" });
+    await trigger.click();
+    await page.getByRole("menu").waitFor();
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+    assert.equal(
+      await app.getAttribute("data-kt-drawer"),
+      "open",
+      "Escape should close the menu before the drawer",
+    );
+    assert.equal(await app.locator(".kt-sidebar").isVisible(), true);
+    assert(await trigger.evaluate((el) => el === document.activeElement));
+
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".kt-app")?.getAttribute("data-kt-drawer") ===
+        "closed",
+    );
+    assert.equal((await activeElement(page)).label, "Open navigation");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("shell switchers open on the last item with ArrowUp and reset on click", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/workspace-switcher",
+    });
+    const trigger = demoOf(page).getByRole("button", {
+      name: "Switch workspace: Nexus",
+    });
+    await trigger.focus();
+    await page.keyboard.press("ArrowUp");
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    assert.equal(
+      (await activeElement(page)).text.includes("New workspace"),
+      true,
+    );
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+    await trigger.click();
+    await menu.waitFor();
+    assert.equal((await activeElement(page)).text.includes("Nexus"), true);
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+    assert.deepEqual(problems, []);
+    await context.close();
+
+    const account = await openPage(browser, {
+      hash: "components/account-menu",
+    });
+    const accountTrigger = demoOf(account.page).getByRole("button", {
+      name: "Account menu: Enoch Chirima",
+    });
+    await accountTrigger.focus();
+    await account.page.keyboard.press("ArrowUp");
+    await account.page.getByRole("menu").waitFor();
+    assert.equal(
+      (await activeElement(account.page)).text.includes("Sign out"),
+      true,
+    );
+    await account.page.keyboard.press("Escape");
+    await waitForMenuClosed(account.page);
+    assert.deepEqual(account.problems, []);
+    await account.context.close();
+  });
+
+  await test("ContextMenu stays open while its own list scrolls", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 1320,
+      height: 220,
+      hash: "components/context-menu",
+    });
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "ContextMenu",
+    );
+    const target = page.locator('[data-demo="context-menu"] .kt-card');
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(100);
+    await target.focus();
+    await page.keyboard.press("Shift+F10");
+    const menu = page.getByRole("menu", { name: "File actions" });
+    await menu.waitFor();
+    const scrollable = await menu.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+    }));
+    assert(
+      scrollable.scrollHeight > scrollable.clientHeight + 1,
+      "menu should overflow at this viewport height",
+    );
+    await page.keyboard.press("End");
+    await page.waitForTimeout(80);
+    assert(await menu.isVisible(), "scrolling the menu must not close it");
+    assert(
+      await menu
+        .getByRole("menuitem", { name: /Delete permanently/ })
+        .evaluate((el) => el === document.activeElement),
+    );
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("NotificationCentre keeps focus inside after mark all read and dismiss", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/notification-centre",
+    });
+    const demo = page.locator('[data-demo="notification-centre"]');
+    const trigger = demo.locator(".kt-notif-trigger");
+    await trigger.click();
+    const panel = page.getByRole("dialog", { name: "Notifications" });
+    await panel.waitFor();
+    await panel.getByRole("button", { name: "Mark all read" }).click();
+    await panel
+      .locator(".kt-notif-state")
+      .filter({ hasText: "All caught up" })
+      .waitFor();
+    assert(
+      await panel.evaluate((el) => el.contains(document.activeElement)),
+      "focus should stay inside the panel after mark all read",
+    );
+    await panel
+      .getByRole("button", { name: "Dismiss Evaluation finished" })
+      .click();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".kt-notif-item").length === 2,
+    );
+    assert(
+      await panel.evaluate((el) => el.contains(document.activeElement)),
+      "focus should stay inside the panel after dismiss",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => !document.querySelector(".kt-notif-panel"),
+    );
+    assert(
+      await trigger.evaluate((el) => el === document.activeElement),
+      "focus should return to the trigger",
+    );
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
   await test("shell menus inherit provider type, density, accent and theme tokens", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/workspace-switcher",
@@ -1008,6 +1170,8 @@ try {
       () => document.querySelector("h1")?.textContent === "ContextMenu",
     );
     const target = page.locator('[data-demo="context-menu"] .kt-card');
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(100);
     await target.focus();
     await page.keyboard.press("Shift+F10");
     const contextMenu = page.getByRole("menu", { name: "File actions" });

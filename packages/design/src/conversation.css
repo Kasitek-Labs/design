@@ -285,9 +285,10 @@
   flex: none;
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
 }
 .kt-chat-perm-select {
-  max-width: 134px;
+  max-width: min(100%, 12em);
 }
 .kt-chat-perm-select .kt-select-trigger {
   width: auto;
@@ -391,6 +392,20 @@
   font-size: calc(var(--kt-content) * 0.9);
 }
 
+.kt-composer[data-disabled="true"] {
+  border-color: var(--kt-line);
+  background: color-mix(in srgb, var(--kt-hover) 50%, var(--kt-surface));
+}
+.kt-composer[data-disabled="true"] textarea {
+  color: var(--kt-muted);
+  cursor: not-allowed;
+}
+.kt-composer[data-streaming="true"] .kt-tools > .kt-icon {
+  border-color: color-mix(in srgb, var(--kt-red) 30%, transparent);
+  background: var(--kt-chat-danger-soft);
+  color: var(--kt-red);
+}
+
 /* ---------- Attachments ---------- */
 .kt-chat-files {
   display: flex;
@@ -476,6 +491,11 @@
   border-radius: 50%;
   background: var(--kt-red);
   animation: kt-chat-voice-pulse 1s ease-in-out infinite;
+}
+.kt-voice:focus-visible {
+  outline: 2px solid var(--kt-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .kt-voice-label {
   font-weight: 550;
@@ -1276,6 +1296,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  flex-wrap: wrap;
   min-width: 0;
   padding: 7px 9px;
   color: var(--kt-chat-ink2);
@@ -1319,6 +1340,7 @@
   flex: none;
   gap: 3px;
   min-height: 18px;
+  margin-inline-start: auto;
   padding: 2px 6px;
   font-size: var(--kt-caption);
   white-space: normal;
@@ -1372,6 +1394,8 @@
   background: var(--kt-hover);
   color: var(--kt-chat-ink2);
   font: 450 var(--kt-code)/1.55 var(--kt-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .kt-tool-body p {
   margin: 0;
@@ -1509,12 +1533,6 @@
   .kt-chat-demo {
     padding: 12px;
   }
-  .kt-chat-model-name {
-    max-width: 102px;
-  }
-  .kt-chat-perm-select {
-    max-width: 118px;
-  }
   .kt-conv-body {
     padding: 12px;
   }
@@ -1526,14 +1544,8 @@
   }
 }
 @media (max-width: 480px) {
-  .kt-chat-model-name {
-    max-width: 86px;
-  }
-  .kt-chat-perm-select {
-    max-width: 104px;
-  }
   .kt-file-copy {
-    max-width: 104px;
+    max-width: 140px;
   }
   .kt-voice-bars {
     display: none;
@@ -1611,6 +1623,9 @@
   font-size: var(--kt-ui);
   line-height: 1.45;
 }
+.kt-exec-trace {
+  container-type: inline-size;
+}
 .kt-exec-log-compact,
 .kt-exec-trace-compact {
   gap: 8px;
@@ -1661,8 +1676,8 @@
   gap: 5px;
   padding: 2px 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--kt-chart-2) 12%, transparent);
-  color: light-dark(#275ca8, #8dbfff);
+  background: color-mix(in srgb, var(--kt-info) 12%, transparent);
+  color: var(--kt-info);
   font-size: var(--kt-caption);
   font-weight: 550;
   line-height: 1.4;
@@ -1770,13 +1785,13 @@
   background: currentColor;
 }
 .kt-exec-log-row[data-level="warning"] .kt-exec-log-level {
-  color: light-dark(#875000, #edb865);
+  color: var(--kt-warning);
 }
 .kt-exec-log-row[data-level="error"] .kt-exec-log-level {
   color: var(--kt-red);
 }
 .kt-exec-log-row[data-level="info"] .kt-exec-log-level {
-  color: light-dark(#275ca8, #8dbfff);
+  color: var(--kt-info);
 }
 .kt-exec-log-time {
   flex: none;
@@ -1890,7 +1905,7 @@
   color: var(--kt-red);
 }
 .kt-exec-step[data-status="running"] .kt-exec-step-ic {
-  color: light-dark(#275ca8, #8dbfff);
+  color: var(--kt-info);
 }
 .kt-exec-step-ic .kt-spinner {
   width: 13px;
@@ -1993,6 +2008,8 @@
   background: var(--kt-hover);
   color: var(--kt-chat-ink2);
   font: 450 var(--kt-code)/1.55 var(--kt-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .kt-exec-step-body p {
   margin: 0;
@@ -2034,6 +2051,31 @@
   margin-top: 0;
 }
 
+@container (max-width: 28em) {
+  .kt-exec-step-toggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "ic copy chevron"
+      "ic meta chevron";
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .kt-exec-step-ic {
+    grid-area: ic;
+  }
+  .kt-exec-step-copy {
+    grid-area: copy;
+  }
+  .kt-exec-step-meta {
+    grid-area: meta;
+    justify-content: flex-start;
+  }
+  .kt-exec-step-chevron {
+    grid-area: chevron;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .kt-exec-filter,
   .kt-exec-step-chevron {

@@ -640,7 +640,7 @@ export function AttachmentChip({
         )}
       </span>
       <span className="kt-file-copy">
-        <b>{file.name}</b>
+        <b title={file.name}>{file.name}</b>
         <small>{formatBytes(file.size ?? 0)}</small>
       </span>
       {onRemove ? (
@@ -706,6 +706,8 @@ export interface VoiceInputProps {
   cancelLabel?: string;
   insertLabel?: string;
   className?: string;
+  /** Optional ref used by a parent to manage focus when recording starts. */
+  groupRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function VoiceInput({
@@ -717,13 +719,16 @@ export function VoiceInput({
   cancelLabel = "Cancel recording",
   insertLabel = "Insert transcript",
   className,
+  groupRef,
 }: VoiceInputProps) {
   if (!recording) return null;
   return (
     <div
+      ref={groupRef}
       className={cx("kt-voice", className)}
       role="group"
       aria-label="Simulated voice recording"
+      tabIndex={-1}
     >
       <span className="kt-voice-dot" aria-hidden="true" />
       <span className="kt-voice-label">
@@ -897,6 +902,10 @@ export function ConversationComposer({
   const modelTriggerRef = useRef<HTMLButtonElement>(null);
   const contextTriggerRef = useRef<HTMLButtonElement>(null);
   const toolsTriggerRef = useRef<HTMLButtonElement>(null);
+  const voiceTriggerRef = useRef<HTMLButtonElement>(null);
+  const voiceGroupRef = useRef<HTMLDivElement>(null);
+  const voiceEndedRef = useRef<"cancel" | "insert" | null>(null);
+  const wasRecordingRef = useRef(Boolean(voice?.recording));
   const panelRef = useRef<HTMLDivElement>(null);
 
   const selectedModel =
@@ -1019,6 +1028,29 @@ export function ConversationComposer({
     }
   }, [value]);
 
+  useEffect(() => {
+    const recording = Boolean(voice?.recording);
+    if (!rich || !voice) {
+      wasRecordingRef.current = recording;
+      return;
+    }
+    if (recording && !wasRecordingRef.current) {
+      voiceGroupRef.current?.focus({ preventScroll: true });
+    } else if (!recording && wasRecordingRef.current) {
+      const ended = voiceEndedRef.current;
+      voiceEndedRef.current = null;
+      if (ended === "insert") {
+        textareaRef.current?.focus({ preventScroll: true });
+      } else {
+        const trigger = voiceTriggerRef.current;
+        (trigger && !trigger.disabled ? trigger : textareaRef.current)?.focus({
+          preventScroll: true,
+        });
+      }
+    }
+    wasRecordingRef.current = recording;
+  }, [rich, voice]);
+
   function sendOrStop() {
     if (disabled) return;
     if (streaming) {
@@ -1074,7 +1106,9 @@ export function ConversationComposer({
 
   function removeAttachment(id: string) {
     onRemoveAttachment?.(id);
-    attachRef.current?.focus({ preventScroll: true });
+    (attachRef.current ?? textareaRef.current)?.focus({
+      preventScroll: true,
+    });
   }
 
   function toggleTool(key: string, checked: boolean) {
@@ -1188,10 +1222,17 @@ export function ConversationComposer({
         ) : null}
         {rich && voice ? (
           <VoiceInput
+            groupRef={voiceGroupRef}
             recording={voice.recording}
             seconds={voice.seconds ?? 0}
-            onCancel={voice.onCancel}
-            onInsert={voice.onInsert}
+            onCancel={() => {
+              voiceEndedRef.current = "cancel";
+              voice.onCancel();
+            }}
+            onInsert={() => {
+              voiceEndedRef.current = "insert";
+              voice.onInsert();
+            }}
             label={voice.recordingLabel}
           />
         ) : null}
@@ -1283,8 +1324,10 @@ export function ConversationComposer({
                     type="button"
                     className="kt-chat-toolbtn"
                     disabled={disabled}
-                    aria-haspopup="true"
                     aria-expanded={openPanel === "tools"}
+                    aria-controls={
+                      openPanel === "tools" ? `${baseId}-tools` : undefined
+                    }
                     aria-label={`Tools and integrations, ${enabledCount} enabled`}
                     title="Tools and integrations"
                     onClick={() => togglePanel("tools")}
@@ -1315,6 +1358,7 @@ export function ConversationComposer({
                 ) : null}
                 {voice ? (
                   <button
+                    ref={voiceTriggerRef}
                     type="button"
                     className="kt-chat-iconbtn"
                     disabled={disabled || voice.recording}
@@ -1393,6 +1437,7 @@ export function ConversationComposer({
             {openPanel === "tools" && toolGroups?.length ? (
               <div
                 ref={panelRef}
+                id={`${baseId}-tools`}
                 className="kt-chat-pop kt-chat-pop-tools"
                 role="group"
                 aria-label="Tools and integrations"
@@ -1475,7 +1520,10 @@ export function ConversationComposer({
               aria-label="Dismiss error"
               title="Dismiss"
               disabled={disabled}
-              onClick={onDismissError}
+              onClick={() => {
+                onDismissError();
+                textareaRef.current?.focus({ preventScroll: true });
+              }}
             >
               <X aria-hidden="true" />
             </button>
@@ -2583,6 +2631,9 @@ export function ExecutionTrace({
           .map((step) => step.id),
       ),
   );
+  const previousStatusesRef = useRef<Map<string, ExecutionStepStatus>>(
+    new Map(),
+  );
   const [retrying, setRetrying] = useState<Set<string>>(() => new Set());
   const retryingRef = useRef<Set<string>>(new Set());
   const retryFocusRef = useRef<string | null>(null);
@@ -2593,6 +2644,31 @@ export function ExecutionTrace({
     (typeof title === "string" || typeof title === "number"
       ? String(title)
       : "Execution trace");
+
+  // Expand newly failed steps in the same commit that marks them failed, so
+  // error details never flash collapsed for a frame.
+  useLayoutEffect(() => {
+    const newlyErrored: string[] = [];
+    for (const step of stepItems) {
+      const status = step.status ?? "success";
+      const previous = previousStatusesRef.current.get(step.id);
+      if (
+        status === "error" &&
+        previous !== undefined &&
+        previous !== "error"
+      ) {
+        newlyErrored.push(step.id);
+      }
+      previousStatusesRef.current.set(step.id, status);
+    }
+    if (newlyErrored.length) {
+      setExpanded((previous) => {
+        const next = new Set(previous);
+        for (const id of newlyErrored) next.add(id);
+        return next;
+      });
+    }
+  }, [stepItems]);
 
   useEffect(() => {
     const changed: string[] = [];
@@ -2688,6 +2764,12 @@ export function ExecutionTrace({
               !!onRetryStep && (status === "error" || isRetrying);
             const retryDisabled =
               isRetrying || status === "running" || status === "pending";
+            const hasDetails =
+              step.error != null ||
+              step.input != null ||
+              step.output != null ||
+              step.meta != null ||
+              Boolean(step.logs?.length);
             return (
               <li
                 className="kt-exec-step"
@@ -2703,9 +2785,11 @@ export function ExecutionTrace({
                     }}
                     type="button"
                     className="kt-exec-step-toggle"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggleStep(step.id)}
+                    aria-expanded={hasDetails ? isOpen : undefined}
+                    aria-controls={hasDetails ? panelId : undefined}
+                    onClick={() => {
+                      if (hasDetails) toggleStep(step.id);
+                    }}
                   >
                     <span className="kt-exec-step-ic" aria-hidden="true">
                       {status === "running" ? (
@@ -2742,13 +2826,15 @@ export function ExecutionTrace({
                         <span>{state.label}</span>
                       </Badge>
                     </span>
-                    <span
-                      className="kt-exec-step-chevron"
-                      data-open={isOpen ? "true" : "false"}
-                      aria-hidden="true"
-                    >
-                      <ChevronDown />
-                    </span>
+                    {hasDetails ? (
+                      <span
+                        className="kt-exec-step-chevron"
+                        data-open={isOpen ? "true" : "false"}
+                        aria-hidden="true"
+                      >
+                        <ChevronDown />
+                      </span>
+                    ) : null}
                   </button>
                   {showRetry ? (
                     <button
@@ -2768,7 +2854,7 @@ export function ExecutionTrace({
                     </button>
                   ) : null}
                 </div>
-                {isOpen ? (
+                {isOpen && hasDetails ? (
                   <div className="kt-exec-step-body" id={panelId}>
                     {step.error != null ? (
                       <div className="kt-exec-step-error" role="note">

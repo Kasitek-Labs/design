@@ -931,6 +931,181 @@ try {
     assert.deepEqual(problems, []);
     await context.close();
   });
+  await test("enlarged compact text stays inside 320px on every editor page", async () => {
+    const failures = [];
+    const editorPages = [
+      { id: "components/markdown", title: "Markdown" },
+      { id: "components/code-block", title: "CodeBlock" },
+      { id: "components/editor", title: "Editor" },
+      { id: "components/split-pane", title: "SplitPane" },
+      { id: "components/file-upload", title: "FileUpload" },
+      { id: "components/tree-view", title: "TreeView" },
+      { id: "components/resource-picker", title: "ResourcePicker" },
+      { id: "components/code-diff", title: "CodeDiff" },
+      { id: "components/syntax-highlighting", title: "Syntax highlighting" },
+      { id: "components/markdown-toolbar", title: "Markdown toolbar" },
+      { id: "components/upload-progress", title: "Upload progress" },
+    ];
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/markdown",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    for (const item of editorPages) {
+      await go(page, item.id, item.title);
+      const metrics = await pageMetrics(page);
+      const min = await minimumFontSize(page);
+      if (metrics.overflow > 0)
+        failures.push(`${item.id}: page overflows by ${metrics.overflow}px`);
+      if (!metrics.headingFits) failures.push(`${item.id}: heading is cut off`);
+      if (metrics.unreachable.length)
+        failures.push(
+          `${item.id}: controls outside viewport ${metrics.unreachable.join(", ")}`,
+        );
+      if (metrics.unnamed.length)
+        failures.push(
+          `${item.id}: unnamed controls ${metrics.unnamed.join(" | ")}`,
+        );
+      if (min.min < 11 - TINY)
+        failures.push(`${item.id}: ${min.min}px text ("${min.sample}")`);
+    }
+    await context.close();
+    failures.push(...problems);
+    assert.deepEqual(failures, []);
+  });
+
+  await test("ResourcePicker reflows at narrow enlarged text and clears stale refresh timers", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/resource-picker",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    const demo = page.locator('[data-demo="resource-picker"]');
+    const picker = demo.locator(".kt-resource-picker");
+    await picker.waitFor();
+    const layout = await picker
+      .locator(".kt-resource-option")
+      .evaluateAll((options) =>
+        options.map((option) => {
+          const copy = option.querySelector(".kt-resource-copy");
+          const meta = option.querySelector(".kt-resource-meta");
+          const copyBox = copy.getBoundingClientRect();
+          const metaBox = meta.getBoundingClientRect();
+          return {
+            copyWidth: copyBox.width,
+            copyBottom: copyBox.bottom,
+            metaTop: metaBox.top,
+            scrollWidth: option.scrollWidth,
+            clientWidth: option.clientWidth,
+          };
+        }),
+      );
+    for (const item of layout) {
+      assert(
+        item.copyWidth >= 170,
+        `option copy should stay readable, got ${item.copyWidth}px`,
+      );
+      assert(
+        item.metaTop >= item.copyBottom - 1,
+        "option meta wraps below the copy at narrow widths",
+      );
+      assert(
+        item.scrollWidth <= item.clientWidth + 1,
+        `option overflows horizontally: ${item.scrollWidth} > ${item.clientWidth}`,
+      );
+    }
+    const search = picker.getByLabel("Search Report resources");
+    assert.equal(
+      await search.getAttribute("aria-controls"),
+      await picker.getByRole("listbox").getAttribute("id"),
+    );
+
+    await demo.getByRole("button", { name: "Simulate loading" }).click();
+    await picker.getByText("Refreshing resources…").waitFor();
+    await demo.getByRole("button", { name: "Simulate error" }).click();
+    await picker.getByRole("alert").waitFor();
+    await page.waitForTimeout(1100);
+    assert.equal(
+      await picker.getByRole("alert").count(),
+      1,
+      "the error stays visible after the cancelled refresh timer would fire",
+    );
+    assert.equal(await demo.getByText("Resources refreshed").count(), 0);
+    assert.equal(await picker.getAttribute("aria-busy"), null);
+    await picker.getByRole("button", { name: "Retry" }).click();
+    await demo.getByText("Refresh requested").waitFor();
+    assert.equal(await picker.getByRole("alert").count(), 0);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  await test("FileUpload cancel uses a cancel glyph and moves focus to Remove", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      width: 320,
+      height: 900,
+      hash: "components/upload-progress",
+      prefs: {
+        ...DARK,
+        mode: "light",
+        density: "compact",
+        uiSize: 18,
+        contentSize: 20,
+        codeSize: 16,
+      },
+    });
+    const demo = page.locator('[data-demo="upload-progress"]');
+    const upload = demo.locator(".kt-upload");
+    const cancel = upload.getByRole("button", {
+      name: "Cancel upload of design-tokens.json",
+    });
+    assert(
+      (await cancel.locator("svg").getAttribute("class")).includes(
+        "lucide-circle-x",
+      ),
+      "cancel upload uses a distinct circle-x glyph",
+    );
+    assert.equal(
+      await upload
+        .locator(".kt-upload-file-name")
+        .first()
+        .getAttribute("title"),
+      "design-tokens.json",
+    );
+    await cancel.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() =>
+      document
+        .querySelector('[data-demo="upload-progress"]')
+        ?.textContent.includes("Upload cancelled."),
+    );
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.getAttribute("aria-label") ===
+        "Remove design-tokens.json",
+    );
+    const focused = await page.evaluate(() => ({
+      label: document.activeElement?.getAttribute("aria-label"),
+    }));
+    assert.equal(focused.label, "Remove design-tokens.json");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
 } finally {
   await browser.close();
 }

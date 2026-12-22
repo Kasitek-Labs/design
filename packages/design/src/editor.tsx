@@ -35,6 +35,7 @@ import {
   X,
 } from "./icons.js";
 import {
+  CircleX,
   File as FileIcon,
   FileCode2,
   FileJson,
@@ -1430,6 +1431,8 @@ export function FileUpload({
   const dragDepth = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseRef = useRef<HTMLButtonElement>(null);
+  const cancelRefs = useRef(new Map<string, HTMLButtonElement>());
+  const removeRefs = useRef(new Map<string, HTMLButtonElement>());
   const uid = sanitizeId(useId());
   const base = sanitizeId(id ?? uid);
   const inputId = `${base}-input`;
@@ -1656,7 +1659,9 @@ export function FileUpload({
                   <FileText size={15} />
                 </span>
                 <span className="kt-upload-file-copy">
-                  <span className="kt-upload-file-name">{file.name}</span>
+                  <span className="kt-upload-file-name" title={file.name}>
+                    {file.name}
+                  </span>
                   <span className="kt-upload-file-size">
                     {formatBytes(file.size)}
                   </span>
@@ -1688,15 +1693,34 @@ export function FileUpload({
                 </span>
                 {onCancel && active && (
                   <IconButton
+                    ref={(node) => {
+                      if (node) cancelRefs.current.set(file.id, node);
+                      else cancelRefs.current.delete(file.id);
+                    }}
                     size="sm"
                     label={`Cancel upload of ${file.name}`}
                     disabled={disabled}
-                    onClick={() => onCancel(file)}
+                    onClick={() => {
+                      const trigger = cancelRefs.current.get(file.id);
+                      onCancel(file);
+                      window.setTimeout(() => {
+                        if (trigger?.isConnected) return;
+                        const remove = removeRefs.current.get(file.id);
+                        const fallback = chooseRef.current;
+                        (remove?.isConnected ? remove : fallback)?.focus({
+                          preventScroll: true,
+                        });
+                      }, 0);
+                    }}
                   >
-                    <CircleAlert aria-hidden="true" />
+                    <CircleX aria-hidden="true" />
                   </IconButton>
                 )}
                 <IconButton
+                  ref={(node) => {
+                    if (node) removeRefs.current.set(file.id, node);
+                    else removeRefs.current.delete(file.id);
+                  }}
                   size="sm"
                   label={`Remove ${file.name}`}
                   disabled={disabled}
@@ -2237,6 +2261,7 @@ export function ResourcePicker({
           type="search"
           className="kt-input"
           aria-label={`Search ${label}`}
+          aria-controls={filtered.length > 0 ? `${base}-list` : undefined}
           placeholder={searchPlaceholder}
           value={currentQuery}
           disabled={disabled}
@@ -2260,7 +2285,7 @@ export function ResourcePicker({
           <CircleAlert size={15} aria-hidden="true" />
           <span>{error}</span>
           {onRetry && (
-            <Button size="sm" onClick={onRetry}>
+            <Button size="sm" disabled={disabled} onClick={onRetry}>
               {retryLabel}
             </Button>
           )}

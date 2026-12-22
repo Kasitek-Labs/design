@@ -191,9 +191,9 @@ export function useModalDialog(
       else dialog.setAttribute("open", "");
     }
     const unlock = lockPageScroll();
-    const target =
-      initialFocusRef.current() ?? getFocusable(dialog)[0] ?? dialog;
-    target.focus({ preventScroll: true });
+    if (!focusElement(initialFocusRef.current())) {
+      focusElement(getFocusable(dialog)[0] ?? dialog);
+    }
     return () => {
       if (dialog.open) {
         if (typeof dialog.close === "function") dialog.close();
@@ -274,14 +274,15 @@ export function useDismiss(options: {
       }
       if (layerStack[layerStack.length - 1] !== entry) return;
       event.preventDefault();
+      event.stopPropagation();
       entry.dismissRef.current("escape");
     }
 
     document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
       const index = layerStack.indexOf(entry);
       if (index >= 0) layerStack.splice(index, 1);
     };

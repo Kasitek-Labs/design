@@ -978,7 +978,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
     status: "Implemented",
     exportPath: "@kasitek-labs/design/shell",
     summary:
-      "Controlled settings tabs with roving focus, horizontal scrolling and accessible tab panels.",
+      "Controlled settings tabs with roving focus, responsive wrapping and accessible tab panels.",
     previews: [
       {
         name: "Settings layout",
