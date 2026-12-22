@@ -7,6 +7,9 @@ const sizes = [
   ["contentSize", "Content"],
   ["codeSize", "Code"],
 ] as const;
+
+type ChoiceKey = "mode" | "accent" | "density" | "contrast" | "motion";
+
 export interface AppearanceSettingsProps {
   value: Appearance;
   onChange: (value: Appearance) => void;
@@ -18,22 +21,27 @@ export function AppearanceSettings({
   resetTo = defaults,
 }: AppearanceSettingsProps) {
   const id = useId();
-  function choice<K extends "mode" | "density" | "accent">(
+  const current = <K extends ChoiceKey>(key: K) =>
+    (value[key] ?? defaults[key]) as NonNullable<Appearance[K]>;
+  function choice<K extends ChoiceKey>(
     key: K,
     label: string,
-    options: readonly Appearance[K][],
+    options: readonly NonNullable<Appearance[K]>[],
+    labels?: Partial<Record<string, string>>,
   ) {
     const labelId = `${id}-${key}-label`;
     const choices = options.map((option) => ({
       value: option,
-      label: option[0].toUpperCase() + option.slice(1),
+      label:
+        labels?.[option as string] ??
+        (option as string)[0].toUpperCase() + (option as string).slice(1),
     }));
     return (
-      <div className="kt-preference">
+      <div className="kt-preference" key={key}>
         <span id={labelId}>{label}</span>
         <Select
           aria-labelledby={labelId}
-          value={value[key]}
+          value={current(key)}
           options={choices}
           onChange={(next) => onChange({ ...value, [key]: next })}
         />
@@ -45,6 +53,8 @@ export function AppearanceSettings({
       {choice("mode", "Colour mode", ["system", "light", "dark"])}
       {choice("accent", "Accent", accents)}
       {choice("density", "Density", ["comfortable", "compact"])}
+      {choice("contrast", "Contrast", ["system", "normal", "high"])}
+      {choice("motion", "Motion", ["system", "reduce"], { reduce: "Reduced" })}
       <fieldset>
         <legend>Text size</legend>
         {sizes.map(([key, label]) => (
@@ -74,7 +84,7 @@ export function AppearanceSettings({
           </div>
         ))}
       </fieldset>
-      <Button size="sm" onClick={() => onChange({ ...resetTo })}>
+      <Button size="sm" onClick={() => onChange({ ...defaults, ...resetTo })}>
         Reset to defaults
       </Button>
     </div>

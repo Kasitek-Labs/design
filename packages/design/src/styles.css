@@ -22,23 +22,48 @@
   --kt-muted: light-dark(#616773, #aaaab4);
   --kt-green: light-dark(#006f5b, #47d5b2);
   --kt-red: light-dark(#b02a22, #f39891);
+  --kt-warning: light-dark(#875000, #edb865);
+  --kt-info: light-dark(#275ca8, #8dbfff);
   --kt-on-accent: light-dark(#fff, #141416);
   --kt-accent: var(--kt-green);
+  --kt-font-sans: KTGeist, system-ui, sans-serif;
+  --kt-mono: KTMono, ui-monospace, monospace;
+  --kt-font-mono: var(--kt-mono);
   --kt-sm: max(0.6875rem, calc(var(--kt-ui) * 0.92857));
   --kt-caption: max(0.6875rem, calc(var(--kt-ui) * 0.85714));
+  --kt-heading-1: calc(var(--kt-ui) * 1.62);
+  --kt-heading-2: calc(var(--kt-ui) * 1.32);
+  --kt-heading-3: calc(var(--kt-ui) * 1.14);
   --kt-control: calc(var(--kt-ui) * 2.57);
   --kt-inset: 12px;
   --kt-pad: 16px;
   --kt-radius: 7px;
+  --kt-space-1: 0.25rem;
+  --kt-space-2: 0.5rem;
+  --kt-space-3: 0.75rem;
+  --kt-space-4: 1rem;
+  --kt-shadow-1: 0 1px 2px #00000014;
+  --kt-shadow-2: 0 8px 24px #0000001f;
+  --kt-shadow-3: 0 16px 50px #00000033;
+  --kt-motion-fast: 120ms;
+  --kt-motion-base: 160ms;
+  --kt-motion-slow: 240ms;
+  --kt-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kt-focus-width: 2px;
+  --kt-focus-offset: 2px;
+  --kt-target-min: 1.5rem;
+  --kt-breakpoint-sm: 40rem;
+  --kt-breakpoint-md: 48rem;
+  --kt-breakpoint-lg: 64rem;
+  --kt-breakpoint-xl: 80rem;
   --kt-soft: color-mix(in srgb, var(--kt-accent) 10%, transparent);
-  --kt-mono: KTMono, ui-monospace, monospace;
-  font:
-    400 var(--kt-ui)/1.5 KTGeist,
-    system-ui,
-    sans-serif;
+  font: 400 var(--kt-ui)/1.5 var(--kt-font-sans);
   color: var(--kt-ink);
   background: var(--kt-canvas);
   accent-color: var(--kt-accent);
+  min-width: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .kt-design[data-mode="dark"] {
   color-scheme: dark;
@@ -63,6 +88,54 @@
   --kt-inset: 8px;
   --kt-pad: 12px;
 }
+.kt-design[data-contrast="high"] {
+  --kt-bg: light-dark(#e9ebee, #0b0b0d);
+  --kt-canvas: light-dark(#fff, #121214);
+  --kt-surface: light-dark(#fff, #17171a);
+  --kt-hover: light-dark(#dde1e7, #323238);
+  --kt-line: light-dark(#717884, #868692);
+  --kt-strong: light-dark(#2f343d, #c7c9d3);
+  --kt-ink: light-dark(#000, #fff);
+  --kt-muted: light-dark(#383d47, #e2e2ea);
+  --kt-green: light-dark(#00513f, #7bf0cf);
+  --kt-red: light-dark(#8c120d, #ffb8b3);
+  --kt-warning: light-dark(#6a3b00, #ffd486);
+  --kt-info: light-dark(#0f4a8f, #a8d2ff);
+  --kt-soft: color-mix(in srgb, var(--kt-accent) 16%, transparent);
+  --kt-focus-width: 3px;
+}
+.kt-design[data-contrast="high"] :focus-visible {
+  outline-width: 3px !important;
+}
+@media (prefers-contrast: more) {
+  .kt-design:not([data-contrast="normal"]) {
+    --kt-bg: light-dark(#e9ebee, #0b0b0d);
+    --kt-canvas: light-dark(#fff, #121214);
+    --kt-surface: light-dark(#fff, #17171a);
+    --kt-hover: light-dark(#dde1e7, #323238);
+    --kt-line: light-dark(#717884, #868692);
+    --kt-strong: light-dark(#2f343d, #c7c9d3);
+    --kt-ink: light-dark(#000, #fff);
+    --kt-muted: light-dark(#383d47, #e2e2ea);
+    --kt-green: light-dark(#00513f, #7bf0cf);
+    --kt-red: light-dark(#8c120d, #ffb8b3);
+    --kt-warning: light-dark(#6a3b00, #ffd486);
+    --kt-info: light-dark(#0f4a8f, #a8d2ff);
+    --kt-soft: color-mix(in srgb, var(--kt-accent) 16%, transparent);
+    --kt-focus-width: 3px;
+  }
+  .kt-design:not([data-contrast="normal"]) :focus-visible {
+    outline-width: 3px !important;
+  }
+}
+.kt-design[data-motion="reduce"],
+.kt-design[data-motion="reduce"] *,
+.kt-design[data-motion="reduce"] *:before,
+.kt-design[data-motion="reduce"] *:after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
+}
 .kt-design,
 .kt-design *,
 .kt-design *:before,
@@ -72,8 +145,8 @@
   scrollbar-color: var(--kt-strong) transparent;
 }
 .kt-design :focus-visible {
-  outline: 2px solid var(--kt-accent);
-  outline-offset: 2px;
+  outline: var(--kt-focus-width) solid var(--kt-accent);
+  outline-offset: var(--kt-focus-offset);
 }
 /* Text entry signals focus with a single accent border, not a second outline. */
 .kt-design
@@ -147,11 +220,14 @@
   align-items: center;
   justify-content: center;
   gap: 0.55em;
+  max-width: 100%;
   font-weight: 520;
   font-size: var(--kt-sm);
   cursor: pointer;
   text-align: center;
   line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .kt-btn svg,
 .kt-table button svg {
@@ -309,10 +385,10 @@ textarea.kt-input {
   --tone: var(--kt-red);
 }
 .kt-design [data-tone="warning"] {
-  --tone: light-dark(#875000, #edb865);
+  --tone: var(--kt-warning);
 }
 .kt-design [data-tone="info"] {
-  --tone: light-dark(#275ca8, #8dbfff);
+  --tone: var(--kt-info);
 }
 .kt-badge {
   display: inline-flex;
@@ -338,7 +414,7 @@ textarea.kt-input {
   padding: 0;
   max-height: 90dvh;
   overflow: auto;
-  box-shadow: 0 16px 50px #0003;
+  box-shadow: var(--kt-shadow-3);
 }
 .kt-dialog::backdrop {
   background: #080a1066;
@@ -451,6 +527,13 @@ textarea.kt-input {
   max-width: 100%;
   font-size: inherit;
 }
+.kt-preference > .kt-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.kt-preference .kt-select-trigger {
+  max-width: 100%;
+}
 .kt-preferences fieldset {
   border: 0;
   padding: 0;
@@ -477,4 +560,35 @@ textarea.kt-input {
   font-size: 1.15em;
   min-width: var(--kt-control);
   padding: 0.12em;
+}
+.kt-scroll {
+  max-width: 100%;
+  overscroll-behavior: contain;
+}
+@media (max-width: 40rem) {
+  .kt-dialog {
+    width: min(28rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+  }
+  .kt-modal {
+    padding: var(--kt-inset);
+    gap: var(--kt-inset);
+  }
+  .kt-preference > .kt-select {
+    flex: 1 1 9rem;
+  }
+  .kt-preference .kt-select-trigger {
+    width: 100%;
+  }
+  .kt-modal > header,
+  .kt-modal > footer,
+  .kt-tools {
+    align-items: flex-start;
+  }
+}
+@media (forced-colors: active) {
+  .kt-design :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

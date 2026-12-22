@@ -4,16 +4,187 @@ import {
   Badge,
   Button,
   Card,
+  DesignProvider,
   Input,
+  Modal,
+  Select,
   Text,
   accents,
   type Accent,
   type Appearance,
+  type Contrast,
+  type Motion,
+  type TenantBrand,
 } from "@kasitek-labs/design";
 import { DataTable } from "@kasitek-labs/design/table";
 import { ProductMark, productBrands } from "@kasitek-labs/design/brand";
 import * as Icons from "@kasitek-labs/design/icons";
 import { ChatDemo, ProjectsDemo } from "../examples";
+
+const validTenantBrand: TenantBrand = {
+  accent: { light: "#0f5f8f", dark: "#8fd3ff" },
+};
+const invalidTenantBrand: TenantBrand = {
+  accent: { light: "#ffff00", dark: "#050505" },
+};
+
+function TenantPreview({ prefs }: { prefs: Appearance }) {
+  const [hex, setHex] = useState("#0f5f8f");
+  const [tenantBrand, setTenantBrand] = useState<TenantBrand | undefined>();
+  const [contrast, setContrast] = useState<Contrast>("system");
+  const [motion, setMotion] = useState<Motion>("system");
+  const [mode, setMode] = useState<"light" | "dark">("light");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  return (
+    <Card className="stack">
+      <div className="row">
+        <h2>Vessel tenant preview</h2>
+        <Badge tone="info">Constrained white-label</Badge>
+      </div>
+      <Text variant="muted">
+        Only the accent is brandable, and only for Vessel. Low-contrast
+        candidates fall back per colour mode; focus, status tones and typography
+        stay fixed.
+      </Text>
+      <DesignProvider
+        data-demo="tenant-preview"
+        mode={mode}
+        accent="vessel"
+        density={prefs.density}
+        uiSize={prefs.uiSize}
+        contentSize={prefs.contentSize}
+        codeSize={prefs.codeSize}
+        contrast={contrast}
+        motion={motion}
+        tenantBrand={tenantBrand}
+        className="kt-card stack"
+      >
+        <div className="row start">
+          <div className="search-wrap">
+            <Input
+              aria-label="Tenant brand hex"
+              value={hex}
+              placeholder="#0f5f8f"
+              onChange={(event) => setHex(event.target.value)}
+            />
+          </div>
+          <Button size="sm" onClick={() => setTenantBrand({ accent: hex })}>
+            Apply tenant hex
+          </Button>
+          <Button size="sm" onClick={() => setTenantBrand(validTenantBrand)}>
+            Apply valid tenant brand
+          </Button>
+          <Button size="sm" onClick={() => setTenantBrand(invalidTenantBrand)}>
+            Apply invalid tenant brand
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setTenantBrand(undefined);
+              setHex("#0f5f8f");
+            }}
+          >
+            Clear tenant brand
+          </Button>
+        </div>
+        <div className="row start">
+          <div style={{ flex: "1 1 10rem", maxWidth: "15rem", minWidth: 0 }}>
+            <Select
+              label="Preview scheme"
+              value={mode}
+              options={[
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+              onChange={(next) => setMode(next)}
+            />
+          </div>
+          <div style={{ flex: "1 1 10rem", maxWidth: "15rem", minWidth: 0 }}>
+            <Select
+              label="Preview rendering"
+              value={contrast}
+              options={[
+                { value: "system", label: "System" },
+                { value: "normal", label: "Normal" },
+                { value: "high", label: "High" },
+              ]}
+              onChange={(next) => setContrast(next)}
+            />
+          </div>
+          <div style={{ flex: "1 1 10rem", maxWidth: "15rem", minWidth: 0 }}>
+            <Select
+              label="Preview animation"
+              value={motion}
+              options={[
+                { value: "system", label: "System" },
+                { value: "reduce", label: "Reduced" },
+              ]}
+              onChange={(next) => setMotion(next)}
+            />
+          </div>
+        </div>
+        <div className="row start">
+          <Button variant="primary">Save changes</Button>
+          <Button>Cancel</Button>
+          <Button loading>Saving</Button>
+        </div>
+        <div className="row start">
+          <Badge tone="success">Success</Badge>
+          <Badge tone="warning">Warning</Badge>
+          <Badge tone="danger">Danger stays red</Badge>
+        </div>
+        <Input
+          aria-label="Preview workspace name"
+          defaultValue="Vessel workspace"
+        />
+        <div className="row start">
+          <div style={{ flex: "1 1 10rem", maxWidth: "16rem", minWidth: 0 }}>
+            <Select
+              label="Preview role"
+              defaultValue="editor"
+              options={[
+                { value: "viewer", label: "Viewer" },
+                { value: "editor", label: "Editor" },
+                { value: "admin", label: "Admin" },
+              ]}
+            />
+          </div>
+          <Button
+            size="sm"
+            onClick={() => setDialogOpen(true)}
+            aria-haspopup="dialog"
+          >
+            Open tenant dialog
+          </Button>
+        </div>
+        <Text variant="content">
+          Content uses {prefs.contentSize} px while interface chrome uses{" "}
+          {prefs.uiSize} px and code uses {prefs.codeSize} px.
+        </Text>
+        <pre style={{ margin: 0, overflowX: "auto" }}>
+          <Text variant="code">
+            vessel --ui={prefs.uiSize} --code={prefs.codeSize}
+          </Text>
+        </pre>
+        <Modal
+          open={dialogOpen}
+          title="Tenant dialog"
+          onClose={() => setDialogOpen(false)}
+        >
+          <Input
+            data-autofocus
+            aria-label="Dialog note"
+            defaultValue="Inherits the preview provider"
+          />
+          <Button onClick={() => setDialogOpen(false)}>
+            Close preview dialog
+          </Button>
+        </Modal>
+      </DesignProvider>
+    </Card>
+  );
+}
 
 export function AppearancePage({
   prefs,
@@ -25,19 +196,22 @@ export function AppearancePage({
   resetTo: Appearance;
 }) {
   return (
-    <div className="layout">
-      <Card className="stack">
-        <h2>Preferences</h2>
-        <AppearanceSettings
-          value={prefs}
-          onChange={setPrefs}
-          resetTo={resetTo}
-        />
-      </Card>
-      <div className="stack">
-        <ChatDemo />
-        <ProjectsDemo />
+    <div className="stack">
+      <div className="layout">
+        <Card className="stack">
+          <h2>Preferences</h2>
+          <AppearanceSettings
+            value={prefs}
+            onChange={setPrefs}
+            resetTo={resetTo}
+          />
+        </Card>
+        <div className="stack">
+          <ChatDemo />
+          <ProjectsDemo />
+        </div>
       </div>
+      <TenantPreview prefs={prefs} />
     </div>
   );
 }
