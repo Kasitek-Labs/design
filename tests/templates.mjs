@@ -492,6 +492,49 @@ try {
     }
   });
 
+  await test("authentication keeps all preview controls visible and preserves drafts", async () => {
+    const { context, page, problems } = await openPage(browser);
+    try {
+      const view = await openTemplate(page, "Authentication");
+      const email = view.getByLabel("Work email", { exact: true });
+      await email.fill("draft@example.com");
+      const toolbar = page.locator(".tpl-toolbar");
+      for (const name of [
+        "Spectra",
+        "Comfortable",
+        "Light",
+        "Reduced",
+        "Mobile",
+      ]) {
+        const control = toolbar.getByRole("button", { name, exact: true });
+        assert(await control.isVisible(), name);
+        await control.click();
+        assert.equal(await control.getAttribute("aria-pressed"), "true");
+      }
+      assert.equal(
+        await view.locator(".tpl-auth h2").innerText(),
+        "Sign in to Spectra",
+      );
+      const provider = view.locator(".tpl-provider");
+      assert.equal(await provider.getAttribute("data-density"), "comfortable");
+      assert.equal(await provider.getAttribute("data-mode"), "light");
+      assert.equal(
+        await view.locator(".tpl-frame").getAttribute("data-motion"),
+        "reduced",
+      );
+      assert.equal(
+        await view.locator(".tpl-frame").getAttribute("data-viewport"),
+        "mobile",
+      );
+      assert.equal(await email.inputValue(), "draft@example.com");
+      await toolbar.getByRole("button", { name: "Reset preview" }).click();
+      assert.equal(await email.inputValue(), "draft@example.com");
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("authentication template validates, reveals passwords and completes each flow", async () => {
     const { context, page, problems } = await openPage(browser);
     try {

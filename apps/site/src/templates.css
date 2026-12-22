@@ -25,15 +25,6 @@
 .tpl-page p {
   margin: 0;
 }
-.tpl-preview-settings > summary {
-  cursor: pointer;
-  color: var(--kt-muted);
-  font-size: var(--kt-sm);
-  width: fit-content;
-}
-.tpl-preview-settings[open] > summary {
-  margin-bottom: 10px;
-}
 .tpl-tags,
 .tpl-res-stats {
   display: flex;

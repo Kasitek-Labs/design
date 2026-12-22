@@ -2793,25 +2793,14 @@ export function TemplatesPage() {
 
   return (
     <div className="tpl-page" data-motion={preview.motion}>
-      <details
-        className="tpl-preview-settings"
-        key={active === "auth" ? "auth" : "workspace"}
-        open={active !== "auth"}
-      >
-        <summary>
-          Preview settings ·{" "}
-          {productBrands.find((brand) => brand.id === preview.product)?.name} ·{" "}
-          {preview.mode}
-        </summary>
-        <PreviewControls
-          value={preview}
-          onChange={setPreview}
-          onReset={() => {
-            setPreview(defaultPreview);
-            setWorkspaceId("northstar");
-          }}
-        />
-      </details>
+      <PreviewControls
+        value={preview}
+        onChange={setPreview}
+        onReset={() => {
+          setPreview(defaultPreview);
+          setWorkspaceId("northstar");
+        }}
+      />
       <Tabs
         label="Page template"
         className="tpl-tabs"
