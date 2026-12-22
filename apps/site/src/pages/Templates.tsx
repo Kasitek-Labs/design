@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useMemo,
   useState,
   type FormEvent,
@@ -72,7 +73,6 @@ import {
   Boxes,
   Building2,
   ChartNoAxesColumn,
-  Check,
   FileText,
   GitBranch,
   Globe,
@@ -191,27 +191,6 @@ const templates: Array<{
     icon: ChartNoAxesColumn,
   },
 ];
-
-const productCopy: Record<Product, { blurb: string; aside: string }> = {
-  nexus: {
-    blurb: "Run agents, approve tool calls and keep local servers in sync.",
-    aside:
-      "Run agents, approve tool calls and keep your local servers in sync.",
-  },
-  spectra: {
-    blurb: "Review evaluations, compare score deltas and catch regressions.",
-    aside:
-      "Review evaluations, compare score deltas and catch regressions early.",
-  },
-  ripple: {
-    blurb: "Plan campaigns, review drafts and track audience reach.",
-    aside: "Plan campaigns, review drafts and keep audience reach in view.",
-  },
-  vessel: {
-    blurb: "Manage client workspaces, deliverables and white-label access.",
-    aside: "Manage client workspaces, deliverables and white-label access.",
-  },
-};
 
 const templateBody: Record<TemplateId, { title: string; icon: ReactNode }> = {
   auth: { title: "Sign in", icon: <LogIn size={15} aria-hidden /> },
@@ -508,7 +487,12 @@ function AuthTemplate({ product }: { product: Product }) {
     text: string;
   } | null>(null);
   const busy = pending !== null;
-  const copy = productCopy[product];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+  useEffect(() => {
+    if (focusHeading.current) heading.current?.focus({ preventScroll: true });
+    focusHeading.current = false;
+  }, [mode]);
   const productName =
     productBrands.find((brand) => brand.id === product)?.name ?? product;
 
@@ -530,6 +514,7 @@ function AuthTemplate({ product }: { product: Product }) {
   }, [pending]);
 
   function switchMode(next: AuthMode) {
+    focusHeading.current = true;
     setMode(next);
     setErrors({});
     setResult(null);
@@ -567,89 +552,17 @@ function AuthTemplate({ product }: { product: Product }) {
 
   return (
     <div className="tpl-auth">
-      <div className="tpl-auth-aside">
-        <div className="tpl-brandline">
-          <ProductMark product={product} size={24} />
-          <span>
-            {productName} <span className="tpl-brand-sub">by KasiTek</span>
-          </span>
+      <div className="tpl-auth-body">
+        <div className="tpl-auth-title">
+          <ProductMark product={product} size={36} />
+          <h2 ref={heading} tabIndex={-1}>
+            {mode === "signin"
+              ? "Sign in to " + productName
+              : mode === "signup"
+                ? "Create your account"
+                : "Reset your password"}
+          </h2>
         </div>
-        <div className="tpl-auth-copy">
-          <p className="tpl-auth-kicker">Quiet workspace access</p>
-          <h2>Sign in to {productName}</h2>
-          <p>{copy.aside}</p>
-        </div>
-        <ul className="tpl-auth-points">
-          <li>
-            <Check size={14} aria-hidden />
-            Keyboard-first controls with visible focus
-          </li>
-          <li>
-            <Check size={14} aria-hidden />
-            Dense data without visual noise
-          </li>
-          <li>
-            <Check size={14} aria-hidden />
-            Light, dark and reduced-motion ready
-          </li>
-        </ul>
-        <span className="tpl-auth-foot">
-          <span className="tpl-live-dot" aria-hidden="true" />
-          Local preview · nothing leaves this page
-        </span>
-      </div>
-
-      <Card className="tpl-auth-card">
-        <div className="tpl-auth-card-head">
-          <div>
-            <h2>
-              {mode === "signin"
-                ? "Welcome back"
-                : mode === "signup"
-                  ? "Create your account"
-                  : "Reset your password"}
-            </h2>
-            <Text variant="muted">
-              {mode === "signin"
-                ? "Use the workspace credentials for this preview."
-                : mode === "signup"
-                  ? "Start a synthetic workspace in a few fields."
-                  : "We will prepare a preview reset link."}
-            </Text>
-          </div>
-        </div>
-
-        <div
-          className="tpl-auth-switch"
-          role="group"
-          aria-label="Account action"
-        >
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-pressed={mode === "signin"}
-            onClick={() => switchMode("signin")}
-          >
-            Sign in
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-pressed={mode === "signup"}
-            onClick={() => switchMode("signup")}
-          >
-            Create account
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-pressed={mode === "reset"}
-            onClick={() => switchMode("reset")}
-          >
-            Reset password
-          </Button>
-        </div>
-
         <form className="tpl-auth-form" noValidate onSubmit={submit}>
           {mode === "signup" ? (
             <TextField
@@ -691,6 +604,7 @@ function AuthTemplate({ product }: { product: Product }) {
           ) : null}
           {mode !== "reset" ? (
             <PasswordField
+              key={mode}
               label="Password"
               autoComplete={
                 mode === "signup" ? "new-password" : "current-password"
@@ -708,7 +622,7 @@ function AuthTemplate({ product }: { product: Product }) {
           {mode === "signin" ? (
             <div className="tpl-auth-options">
               <Switch
-                label="Keep me signed in"
+                label="Stay signed in"
                 checked={keep}
                 disabled={busy}
                 onChange={(event) => setKeep(event.target.checked)}
@@ -716,6 +630,8 @@ function AuthTemplate({ product }: { product: Product }) {
               <Button
                 size="sm"
                 variant="ghost"
+                className="tpl-auth-recover"
+                disabled={busy}
                 onClick={() => switchMode("reset")}
               >
                 Forgot password?
@@ -738,9 +654,9 @@ function AuthTemplate({ product }: { product: Product }) {
             className="tpl-auth-submit"
           >
             {mode === "signin"
-              ? "Continue to workspace"
+              ? "Sign in"
               : mode === "signup"
-                ? "Create my account"
+                ? "Create account"
                 : "Send reset link"}
           </Button>
 
@@ -764,26 +680,23 @@ function AuthTemplate({ product }: { product: Product }) {
                 }
               >
                 <ShieldCheck size={15} aria-hidden />
-                Continue with single sign-on
+                Continue with SSO
               </Button>
             </>
           ) : null}
-          {mode === "reset" ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => switchMode("signin")}
-            >
-              Back to sign in
-            </Button>
-          ) : null}
-
-          <p className="tpl-auth-note">
-            Synthetic demo data only. No requests are sent and no credentials
-            are stored.
-          </p>
         </form>
-      </Card>
+        <div className="tpl-auth-footer">
+          {mode === "signin" && <span>New to {productName}?</span>}
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
+          >
+            {mode === "signin" ? "Create account" : "Back to sign in"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -2819,17 +2732,19 @@ export function TemplatesPage() {
       ),
       content: (
         <div className="tpl-panel" data-template={template.id}>
-          <div className="tpl-panel-lead">
-            <div className="tpl-panel-heading">
-              <h2>{template.name}</h2>
-              <Text variant="muted">{template.description}</Text>
+          {template.id !== "auth" && (
+            <div className="tpl-panel-lead">
+              <div className="tpl-panel-heading">
+                <h2>{template.name}</h2>
+                <Text variant="muted">{template.description}</Text>
+              </div>
+              <div className="tpl-tags">
+                {template.tags.map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))}
+              </div>
             </div>
-            <div className="tpl-tags">
-              {template.tags.map((tag) => (
-                <Badge key={tag}>{tag}</Badge>
-              ))}
-            </div>
-          </div>
+          )}
 
           <div className="tpl-stage" data-viewport={preview.viewport}>
             <div className="tpl-viewport">
@@ -2839,15 +2754,17 @@ export function TemplatesPage() {
                 data-motion={preview.motion}
                 data-template={template.id}
               >
-                <div className="tpl-chrome" aria-hidden="true">
-                  <span className="tpl-chrome-dots">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="tpl-chrome-url">{url}</span>
-                  <span className="tpl-chrome-tag">{preview.viewport}</span>
-                </div>
+                {template.id !== "auth" && (
+                  <div className="tpl-chrome" aria-hidden="true">
+                    <span className="tpl-chrome-dots">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="tpl-chrome-url">{url}</span>
+                    <span className="tpl-chrome-tag">{preview.viewport}</span>
+                  </div>
+                )}
                 <DesignProvider
                   mode={preview.mode}
                   accent={preview.product}
@@ -2876,32 +2793,25 @@ export function TemplatesPage() {
 
   return (
     <div className="tpl-page" data-motion={preview.motion}>
-      <div className="tpl-lead">
-        <div className="tpl-lead-copy">
-          <h2>Realistic pages, assembled from public exports</h2>
-          <Text variant="muted">
-            Six editable templates built with the shared package and synthetic
-            data. Change the product, density, appearance, motion or viewport
-            and keep editing — every field, table, chart and conversation is
-            live.
-          </Text>
-        </div>
-        <div className="tpl-lead-badges">
-          <Badge tone="success">Synthetic data</Badge>
-          <Badge>Works offline</Badge>
-          <Badge tone="info">6 templates</Badge>
-        </div>
-      </div>
-
-      <PreviewControls
-        value={preview}
-        onChange={setPreview}
-        onReset={() => {
-          setPreview(defaultPreview);
-          setWorkspaceId("northstar");
-        }}
-      />
-
+      <details
+        className="tpl-preview-settings"
+        key={active === "auth" ? "auth" : "workspace"}
+        open={active !== "auth"}
+      >
+        <summary>
+          Preview settings ·{" "}
+          {productBrands.find((brand) => brand.id === preview.product)?.name} ·{" "}
+          {preview.mode}
+        </summary>
+        <PreviewControls
+          value={preview}
+          onChange={setPreview}
+          onReset={() => {
+            setPreview(defaultPreview);
+            setWorkspaceId("northstar");
+          }}
+        />
+      </details>
       <Tabs
         label="Page template"
         className="tpl-tabs"

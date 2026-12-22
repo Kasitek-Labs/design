@@ -497,6 +497,57 @@ try {
     try {
       const view = await openTemplate(page, "Authentication");
       assert.equal(await view.locator(".tpl-auth").count(), 1);
+      assert.equal(await view.locator("aside, .tpl-auth-aside").count(), 0);
+      assert.equal(
+        await view.locator(".tpl-auth-switch, [role='tablist']").count(),
+        0,
+      );
+      assert.equal(await view.getByRole("tab").count(), 0);
+
+      async function expectHeading(text, { focus = true } = {}) {
+        await page.waitForFunction(
+          ({ expected, requireFocus }) => {
+            const auth = document.querySelector(
+              ".tpl-tabs > .kt-tabpanel:not([hidden]) .tpl-auth",
+            );
+            if (!auth) return false;
+            const headings = auth.querySelectorAll("h1, h2, h3, h4, h5, h6");
+            const h2 = auth.querySelector("h2");
+            if (headings.length !== 1 || h2?.textContent?.trim() !== expected)
+              return false;
+            return !requireFocus || document.activeElement === h2;
+          },
+          { expected: text, requireFocus: focus },
+        );
+        assert.equal(
+          await view
+            .locator(
+              ".tpl-auth h1, .tpl-auth h2, .tpl-auth h3, .tpl-auth h4, .tpl-auth h5, .tpl-auth h6",
+            )
+            .count(),
+          1,
+        );
+        assert.equal(
+          await view.locator(".tpl-auth h2").count(),
+          1,
+          `expected one h2 inside .tpl-auth for "${text}"`,
+        );
+        assert.equal(
+          (await view.locator(".tpl-auth h2").textContent()).trim(),
+          text,
+        );
+        if (focus) {
+          assert.equal(
+            await view
+              .locator(".tpl-auth h2")
+              .evaluate((el) => document.activeElement === el),
+            true,
+            `focus should move to "${text}"`,
+          );
+        }
+      }
+
+      await expectHeading("Sign in to Nexus", { focus: false });
       assert.equal(
         await view.getByLabel("Work email", { exact: true }).inputValue(),
         "alex@northstar.example",
@@ -512,10 +563,10 @@ try {
         "password",
       );
 
-      await view.getByRole("button", { name: "Continue to workspace" }).click();
+      await view.getByRole("button", { name: "Sign in", exact: true }).click();
       assert.equal(
         await view
-          .getByRole("button", { name: "Continue to workspace" })
+          .getByRole("button", { name: "Sign in", exact: true })
           .getAttribute("aria-busy"),
         "true",
       );
@@ -525,19 +576,24 @@ try {
         .waitFor();
 
       await view
-        .getByRole("button", { name: "Continue with single sign-on" })
+        .getByRole("button", { name: "Continue with SSO", exact: true })
         .click();
       await view
         .getByRole("status")
         .filter({ hasText: "Single sign-on is simulated in this preview." })
         .waitFor();
 
-      // Create account validation and success.
-      await view.getByRole("button", { name: "Create account" }).click();
+      // The footer Create account link stays a button and moves focus to the heading.
+      await view
+        .getByRole("button", { name: "Create account", exact: true })
+        .click();
+      await expectHeading("Create your account");
       await view.getByLabel("Full name", { exact: true }).fill("");
       await view.getByLabel("Work email", { exact: true }).fill("not-an-email");
       await view.getByLabel("Workspace name", { exact: true }).fill("");
-      await view.getByRole("button", { name: "Create my account" }).click();
+      await view
+        .getByRole("button", { name: "Create account", exact: true })
+        .click();
       const authErrors = await view.locator(".kt-error").allInnerTexts();
       assert(authErrors.includes("Enter your full name."));
       assert(authErrors.includes("Enter a valid work email."));
@@ -551,7 +607,9 @@ try {
       await view
         .getByLabel("Workspace name", { exact: true })
         .fill("Sandbox Studio");
-      await view.getByRole("button", { name: "Create my account" }).click();
+      await view
+        .getByRole("button", { name: "Create account", exact: true })
+        .click();
       await view
         .getByRole("status")
         .filter({
@@ -560,8 +618,15 @@ try {
         })
         .waitFor();
 
-      // Reset flow validation and success.
-      await view.getByRole("button", { name: "Reset password" }).click();
+      // Reset starts from signup via Back to sign in, then Forgot password?.
+      await view
+        .getByRole("button", { name: "Back to sign in", exact: true })
+        .click();
+      await expectHeading("Sign in to Nexus");
+      await view
+        .getByRole("button", { name: "Forgot password?", exact: true })
+        .click();
+      await expectHeading("Reset your password");
       await view.getByLabel("Work email", { exact: true }).fill("bad");
       await view.getByRole("button", { name: "Send reset link" }).click();
       assert.deepEqual(await view.locator(".kt-error").allInnerTexts(), [
@@ -577,10 +642,13 @@ try {
           hasText: "Reset link ready for ops@northstar.example (preview).",
         })
         .waitFor();
-      await view.getByRole("button", { name: "Back to sign in" }).click();
+      await view
+        .getByRole("button", { name: "Back to sign in", exact: true })
+        .click();
+      await expectHeading("Sign in to Nexus");
       assert.equal(
         await view
-          .getByRole("button", { name: "Continue to workspace" })
+          .getByRole("button", { name: "Sign in", exact: true })
           .count(),
         1,
       );
