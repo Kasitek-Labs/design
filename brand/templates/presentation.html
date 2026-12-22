@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{deck_title}} — KasiTek Labs</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f4f5f6, #141416);
+        --canvas: light-dark(#ffffff, #1c1c1f);
+        --surface: light-dark(#ffffff, #212124);
+        --line: light-dark(#e1e3e6, #35353a);
+        --ink: light-dark(#202228, #f2f2f4);
+        --muted: light-dark(#616773, #aaaab4);
+        --accent: light-dark(#006f5b, #47d5b2);
+        --radius: 12px;
+        font-family: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.55; }
+      main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; }
+      .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+      .bar img { width: 32px; height: 32px; display: block; }
+      .bar p { margin: 0; color: var(--muted); font-size: 13px; }
+      .slide {
+        display: none;
+        background: var(--canvas);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: clamp(18px, 5vw, 48px);
+        min-height: min(62vh, 520px);
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+      }
+      .slide.active { display: flex; }
+      .slide h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -0.03em; }
+      .slide h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 2rem); line-height: 1.25; letter-spacing: -0.02em; }
+      .slide p, .slide li { max-width: 68ch; color: var(--muted); }
+      .slide ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+      .slide code { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+      .kicker { color: var(--accent); font-weight: 600; font-size: 13px; margin: 0; }
+      .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+      button { font: inherit; font-size: 14px; min-height: 38px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+      button:hover { border-color: var(--accent); }
+      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .progress { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+      @media print {
+        body { background: #fff; color: #202228; }
+        .bar p, .controls { display: none; }
+        .slide { display: flex !important; break-after: page; min-height: 80vh; border-color: #e1e3e6; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="bar">
+        <img src="{{MARK_DATA_URI}}" alt="KasiTek Labs" width="32" height="32" />
+        <p>{{deck_title}} · {{deck_date}}</p>
+      </div>
+
+      <section class="slide active" aria-label="Slide 1 of 6">
+        <p class="kicker">KasiTek Labs</p>
+        <h1>{{deck_title}}</h1>
+        <p>{{one_line_promise}}</p>
+        <p><code>{{command}}</code></p>
+      </section>
+
+      <section class="slide" aria-label="Slide 2 of 6" hidden>
+        <p class="kicker">Context</p>
+        <h2>{{problem_headline}}</h2>
+        <ul>
+          <li>{{problem_point_one}}</li>
+          <li>{{problem_point_two}}</li>
+          <li>{{problem_point_three}}</li>
+        </ul>
+      </section>
+
+      <section class="slide" aria-label="Slide 3 of 6" hidden>
+        <p class="kicker">{{product_name}}</p>
+        <h2>{{solution_headline}}</h2>
+        <ul>
+          <li>{{capability_one}}</li>
+          <li>{{capability_two}}</li>
+          <li>{{capability_three}}</li>
+        </ul>
+      </section>
+
+      <section class="slide" aria-label="Slide 4 of 6" hidden>
+        <p class="kicker">Demo</p>
+        <h2>{{demo_headline}}</h2>
+        <p>{{demo_description}}</p>
+        <p>Use synthetic fixtures only; label local vs hosted steps.</p>
+      </section>
+
+      <section class="slide" aria-label="Slide 5 of 6" hidden>
+        <p class="kicker">Evidence</p>
+        <h2>{{evidence_headline}}</h2>
+        <ul>
+          <li>{{evidence_point_one}}</li>
+          <li>{{evidence_point_two}}</li>
+          <li>{{limitation_or_risk}}</li>
+        </ul>
+      </section>
+
+      <section class="slide" aria-label="Slide 6 of 6" hidden>
+        <p class="kicker">Next step</p>
+        <h2>{{cta_headline}}</h2>
+        <p><code>{{command}}</code></p>
+        <p>{{docs_url}}</p>
+      </section>
+
+      <div class="controls">
+        <button type="button" id="prev">Previous</button>
+        <p class="progress" id="progress" aria-live="polite">Slide 1 of 6</p>
+        <button type="button" id="next">Next</button>
+      </div>
+    </main>
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      const progress = document.getElementById("progress");
+      let index = 0;
+      function show(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === index);
+          slide.hidden = i !== index;
+        });
+        progress.textContent = `Slide ${index + 1} of ${slides.length}`;
+        document.getElementById("prev").disabled = index === 0;
+        document.getElementById("next").disabled = index === slides.length - 1;
+      }
+      document.getElementById("prev").addEventListener("click", () => show(index - 1));
+      document.getElementById("next").addEventListener("click", () => show(index + 1));
+      document.addEventListener("keydown", (event) => {
+        if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); show(index + 1); }
+        if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); show(index - 1); }
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+      show(0);
+    </script>
+  </body>
+</html>

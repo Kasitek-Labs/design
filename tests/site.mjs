@@ -655,6 +655,19 @@ try {
       (await page.locator(".social-pkg").textContent()).includes("memory"),
     );
 
+    for (const name of ["Email", "Presentation"]) {
+      await page
+        .getByRole("group", { name: "Template category" })
+        .getByRole("button", { name, exact: true })
+        .click();
+      const pending = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download template" }).click();
+      const download = await pending;
+      const html = readFileSync(await download.path(), "utf8");
+      assert.match(html, /data:image\/png;base64,/);
+      assert(!html.includes("{{MARK_DATA_URI}}"));
+    }
+
     await page.goto(`${url}#/standards/principles`);
     await page.waitForFunction(
       () => document.querySelector("h1")?.textContent === "Principles & rubric",

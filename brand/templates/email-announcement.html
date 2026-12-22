@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{{email_subject}}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f4f5f6;color:#202228;font-family:Geist,system-ui,-apple-system,'Segoe UI',sans-serif;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{preheader_text}}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f6;">
+      <tr>
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #e1e3e6;border-radius:12px;">
+            <tr>
+              <td style="padding:28px 28px 12px;">
+                <img src="{{MARK_DATA_URI}}" width="40" height="40" alt="KasiTek Labs" style="display:block;border:0;width:40px;height:40px;" />
+                <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#006f5b;font-weight:600;">{{product_name}} · KasiTek Labs</p>
+                <h1 style="margin:8px 0 0;font-size:26px;line-height:1.25;letter-spacing:-0.02em;color:#202228;">{{headline}}</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 28px 0;font-size:15px;line-height:1.6;color:#202228;">
+                <p style="margin:0 0 14px;">{{intro_sentence}}</p>
+                <p style="margin:0 0 14px;">{{value_sentence}}</p>
+                <ul style="margin:0 0 18px;padding-left:20px;">
+                  <li style="margin-bottom:6px;">{{highlight_one}}</li>
+                  <li style="margin-bottom:6px;">{{highlight_two}}</li>
+                  <li style="margin-bottom:6px;">{{highlight_three}}</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 28px 24px;">
+                <a href="{{cta_url}}" style="display:inline-block;background:#202228;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 18px;border-radius:7px;">{{cta_label}}</a>
+                <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#616773;">Or use <code style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;">{{command}}</code></p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px 26px;border-top:1px solid #e1e3e6;font-size:12px;line-height:1.5;color:#616773;">
+                <p style="margin:0 0 6px;">You are receiving this because {{subscription_reason}}. <a href="{{preferences_url}}" style="color:#006f5b;">Manage preferences</a>.</p>
+                <p style="margin:0;">{{company_legal_name}} · {{company_address}}</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

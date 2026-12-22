@@ -1,0 +1,130 @@
+.brand-type-sample {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--kt-line);
+  border-radius: 8px;
+  background: var(--kt-bg);
+  min-width: 0;
+}
+.brand-type-sample p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.brand-type-heading {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.brand-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.brand-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--kt-caption);
+  color: var(--kt-muted);
+}
+.brand-swatch i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--kt-line);
+  display: inline-block;
+  flex: none;
+}
+.brand-favicon-row {
+  align-items: center;
+  gap: 12px;
+}
+.brand-favicon-row > .kt-muted {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+.brand-favicon-preview {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--kt-line);
+}
+.brand-favicon-preview img {
+  width: 32px;
+  height: 32px;
+}
+.brand-download-grid {
+  gap: 8px;
+}
+a.brand-download {
+  text-decoration: none;
+  color: var(--kt-ink);
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+}
+.brand-inventory-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.brand-inventory-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--kt-line);
+  min-width: 0;
+}
+.brand-inventory-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.brand-inventory-copy {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.brand-inventory-copy strong,
+.brand-inventory-copy .kt-muted {
+  overflow-wrap: anywhere;
+}
+.brand-doc-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.brand-doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--kt-line);
+  min-width: 0;
+}
+.brand-doc-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.brand-doc-row > .stack-xs {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+.brand-doc-row strong,
+.brand-doc-row .kt-code {
+  overflow-wrap: anywhere;
+}
+.brand-template-actions {
+  gap: 8px;
+}
+.hub pre.brand-template-preview {
+  max-height: 22em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

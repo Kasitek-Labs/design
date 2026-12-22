@@ -2,11 +2,11 @@
 
 Local evidence for the [master checklist](https://github.com/Kasitek-Labs/design/issues/1). The initial library and site are in commit `35bb303`. The last recorded verification at that checkpoint was 97 passing checks across nine suites. This ledger tracks implementation separately from approval and issue closure.
 
-| Issues | Evidence at checkpoint | Remaining verification or work |
+| Issues | Local evidence | Remaining verification or work |
 | --- | --- | --- |
 | #2, #3 | Existing hub and product sources | Record workflows, active consumers, duplicate code and migration risks |
 | #4, #5, #35, #36 | [Direction and review examples](design-direction.md), Standards and Voice pages | Comparative fixtures, scores and product review |
-| #6, #8, #39 | Product marks, Lucide exports, integration marks and notices | Masters, usage rights, release process and downloads |
+| #6, #8, #39 | [Brand kit](../brand/README.md), mark inventory, deterministic exports and versioning. Seven kit checks passed | Confirm provenance, rights and approval. Parent source remains raster |
 | #7, #11 | Private alpha, local tarball and external React consumer test | Compatibility, distribution decision and bundle evidence |
 | #9, #10, #37 | Runtime themes, independent sizes and density | Tenant fallback, scoped overlays, zoom and contrast coverage |
 | #12, #13, #14 | Primitives, forms, dates, feedback and overlays | Layout, advanced fields and keyboard review |
@@ -16,7 +16,7 @@ Local evidence for the [master checklist](https://github.com/Kasitek-Labs/design
 | #22, #23 | Hub guidance for agents | Reusable skill and assessment of optional catalogue |
 | #24, #25, #38 | Local browser suites and governance page | CI, compliance diagnostics, accessibility review and release gates |
 | #26–#31 | No product migrations | Verify Nexus and Spectra on one artifact before wider adoption |
-| #32, #33 | Social preview and README examples | Communication templates, approved assets and eventual rollout |
+| #32, #33 | Nine [template categories](../brand/templates), five repositories in two themes. Email and slide downloads verified in development and offline | Brand review and rollout to consumer channels |
 | #34 | Local pack and install | Stable rehearsal after pilot and API review |
 
 Use the [issue index](../IMPLEMENTATION_PLAN.md#implementation-index) for prerequisites. A local commit alone does not establish remote availability or satisfy a product pilot.

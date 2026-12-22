@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "generator": "brand/export.mjs",
+  "packageVersion": "0.1.0-alpha.0",
+  "approval": "not-recorded",
+  "notice": "Generated from existing repository masters. No owner approval, trademark licence or release approval is recorded by this manifest.",
+  "sources": {
+    "apps/site/src/kasitek.png": "5200df47dac5bf0fd804ebd2b38819fe298476e4c564f980b4867d28d76517c7",
+    "packages/design/src/brand.tsx": "bc73a9f72e2d9a344ba649d6f2205ce2f9de03a62c08059f328033c0f2c16f4d"
+  },
+  "files": [
+    {
+      "path": "parent/apple-touch-icon.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 180,
+      "height": 180,
+      "sha256": "7f732558c0966401d073bec19b071bbd87d08ec0739c187e4e7e624bb8bc3b8d"
+    },
+    {
+      "path": "parent/favicon-16.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 16,
+      "height": 16,
+      "sha256": "bca2bdfc2ae1a18ef037dc668bd93b3604599786ae04360c6a81b3beafa1d8ce"
+    },
+    {
+      "path": "parent/favicon-32.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 32,
+      "height": 32,
+      "sha256": "874fb8d04759be07271347a9f251bd778f9365c9408ae212175ca8a848015730"
+    },
+    {
+      "path": "parent/favicon-48.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 48,
+      "height": 48,
+      "sha256": "2ee89234a02820138a11e12ad79c8293400bd9b0b543b54d33004cd091120119"
+    },
+    {
+      "path": "parent/favicon.ico",
+      "kind": "favicon",
+      "format": "ICO",
+      "sizes": [
+        16,
+        32,
+        48
+      ],
+      "sha256": "c98dfa6225dcd70b287484f29c30e6afbc104dcaa07267e48a6cc885fe51aa42"
+    },
+    {
+      "path": "parent/favicon.svg",
+      "kind": "favicon",
+      "format": "SVG",
+      "width": 500,
+      "height": 500,
+      "sha256": "76ad020b65b8a2a87ca5981f8255be791ee45b74bb92d4fddf5d525473154371"
+    },
+    {
+      "path": "parent/icon-192.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 192,
+      "height": 192,
+      "sha256": "fefa58fc6bb259b9ffa0375e05d6f7f9d75f549ef346e0abe63f7f5084cfab4f"
+    },
+    {
+      "path": "parent/icon-512.png",
+      "kind": "favicon",
+      "format": "PNG",
+      "width": 512,
+      "height": 512,
+      "sha256": "c5d8936f300f4edcfc9460a82fec43f2b32e91a61a8956a6e859e9c17ad2b7bb"
+    },
+    {
+      "path": "parent/kasitek-mark-500.png",
+      "kind": "parent-mark",
+      "format": "PNG",
+      "width": 500,
+      "height": 500,
+      "sha256": "5200df47dac5bf0fd804ebd2b38819fe298476e4c564f980b4867d28d76517c7"
+    },
+    {
+      "path": "products/nexus-mark-mono-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "nexus",
+      "surface": "mono-light",
+      "sha256": "56df0ab2600d11e93a1ee788aeb6c1ee035ef496b87e8e4d891df1839ef059a3"
+    },
+    {
+      "path": "products/nexus-mark-mono-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "nexus",
+      "surface": "mono-dark",
+      "sha256": "7f9f2e1da648096a00f0e8b06235793cdcd91558470c0bca1df7a16cdf25ffae"
+    },
+    {
+      "path": "products/nexus-mark-on-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "nexus",
+      "surface": "dark",
+      "sha256": "dd648f1ab8c883e9631842750a8a9a6407c7826083bba24bb0ac9b32a90ae9ef"
+    },
+    {
+      "path": "products/nexus-mark-on-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "nexus",
+      "surface": "light",
+      "sha256": "bad36e292f1e9ecd8ba67744f07489a6ce6565f6abcbab24d80b6a99f3f7abb2"
+    },
+    {
+      "path": "products/ripple-mark-mono-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "ripple",
+      "surface": "mono-light",
+      "sha256": "e1ce6861a0e94673553f24599c7cf6ecd6ffda96090fa52cc40e82e72de4cd40"
+    },
+    {
+      "path": "products/ripple-mark-mono-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "ripple",
+      "surface": "mono-dark",
+      "sha256": "4e06660e3a0b3ed730c21dd267db912edf8ec8a3bded88808be43c605beb7c43"
+    },
+    {
+      "path": "products/ripple-mark-on-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "ripple",
+      "surface": "dark",
+      "sha256": "a3e5af21758a3b9ec388c84565671930a4130b617fbbdd31d994bed02db68960"
+    },
+    {
+      "path": "products/ripple-mark-on-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "ripple",
+      "surface": "light",
+      "sha256": "76f7674c35e38f219ed4cf7224d2eb47d9d667aa608df91a01c5f1c61d8faff8"
+    },
+    {
+      "path": "products/spectra-mark-mono-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "spectra",
+      "surface": "mono-light",
+      "sha256": "a91675d5803958dba109272befc0343b44e7754fd3dd10f56d277f807cc0c813"
+    },
+    {
+      "path": "products/spectra-mark-mono-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "spectra",
+      "surface": "mono-dark",
+      "sha256": "e5ebe46df3b19e58575947a158547304bdeb41e88666d160829a1cf40f9d2509"
+    },
+    {
+      "path": "products/spectra-mark-on-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "spectra",
+      "surface": "dark",
+      "sha256": "06660d97621d988aa58864bc371d19e76923b368095055d127e5e3ec74682296"
+    },
+    {
+      "path": "products/spectra-mark-on-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "spectra",
+      "surface": "light",
+      "sha256": "9065b0339a8be22673a75291fdd4d8c354a69532fe00b6db2067a599f693e3a7"
+    },
+    {
+      "path": "products/vessel-mark-mono-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "vessel",
+      "surface": "mono-light",
+      "sha256": "b643f77921bcb32304f8a430c471ca94c0701afdd6ef7e6e0a7031c17ea21a07"
+    },
+    {
+      "path": "products/vessel-mark-mono-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "vessel",
+      "surface": "mono-dark",
+      "sha256": "f14e83a25fcff7da49236b5704c917e5196c098f232119d022990bb28a777e96"
+    },
+    {
+      "path": "products/vessel-mark-on-dark.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "vessel",
+      "surface": "dark",
+      "sha256": "1be5fa5f1ad2967956849a04b57048edef5475b6082fbdf968be5e80c51a6491"
+    },
+    {
+      "path": "products/vessel-mark-on-light.svg",
+      "kind": "product-mark",
+      "format": "SVG",
+      "product": "vessel",
+      "surface": "light",
+      "sha256": "d48fc9d416436aa140626e7c4b19b63f6aa62bab9c8e99e89aea9326517fe847"
+    },
+    {
+      "path": "social/agents-social-dark.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "dark",
+      "repo": "agents",
+      "sha256": "00965ad01a2a601789c447101b7311f4323c40eec77b11d02051829ebc1edbbc"
+    },
+    {
+      "path": "social/agents-social-light.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "light",
+      "repo": "agents",
+      "sha256": "6f1342190bab831cbdea5f6b2bea753dd54817289e817d0f03277002d4e57d62"
+    },
+    {
+      "path": "social/evals-social-dark.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "dark",
+      "repo": "evals",
+      "sha256": "00a94c5f123de285204305e7f317a923e27c9dacc1f4d17f7de8c64cd2c455d8"
+    },
+    {
+      "path": "social/evals-social-light.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "light",
+      "repo": "evals",
+      "sha256": "3beda77d82699d8b18625bc68b21a51f7d15c2b5becbeb0d4ff3de4c394073f3"
+    },
+    {
+      "path": "social/execution-social-dark.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "dark",
+      "repo": "execution",
+      "sha256": "295d0951a5b8fe5c0101330bebe5721d81f8cc29a186cae8f8c645c365e2dbbd"
+    },
+    {
+      "path": "social/execution-social-light.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "light",
+      "repo": "execution",
+      "sha256": "d37e53507f3dd9f9c692b9633dc8bf238c91bac586dc7d40db8b63a70978bc90"
+    },
+    {
+      "path": "social/memory-social-dark.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "dark",
+      "repo": "memory",
+      "sha256": "3459bfb1a79ea260939973d84da88a2702b2fa394ff038e9e444dbd873e89439"
+    },
+    {
+      "path": "social/memory-social-light.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "light",
+      "repo": "memory",
+      "sha256": "ee3bf884c0fd56b6b1b218feb255493c6386d6f94edd3b252aabb975e5b2752a"
+    },
+    {
+      "path": "social/runtime-social-dark.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "dark",
+      "repo": "runtime",
+      "sha256": "afd2f7e96da62312a9e5973324c4d1a6d21b5f7c6b57ee3772e516d6b8bb015d"
+    },
+    {
+      "path": "social/runtime-social-light.svg",
+      "kind": "social-preview",
+      "format": "SVG",
+      "width": 1280,
+      "height": 640,
+      "surface": "light",
+      "repo": "runtime",
+      "sha256": "d0cac0ae48bc462bcf0888d4a564527553a828c58260003dcdd21797cdd4b66d"
+    }
+  ]
+}
