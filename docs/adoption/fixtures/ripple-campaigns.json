@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "fixtureVersion": 1,
+    "synthetic": true,
+    "containsRealData": false,
+    "containsSecrets": false,
+    "secretsIncluded": false,
+    "externalCallsRequired": false,
+    "product": "Ripple",
+    "pilotIssue": 29,
+    "owner": "design-system",
+    "createdAt": "2026-12-22",
+    "purpose": "Deterministic synthetic acceptance fixture for Ripple campaign-workflow migration #29. Use with local fixture servers or mocked responses only.",
+    "sourceEvidence": [
+      "kastek/products/growth/web/src/app/(dashboard)/campaigns/page.tsx",
+      "kastek/products/growth/web/src/components/dashboard/campaigns/campaign-create-form.tsx",
+      "kastek/products/growth/web/src/components/dashboard/campaigns/campaign-detail-page-client.tsx",
+      "kastek/products/growth/web/playwright.campaigns.config.ts"
+    ],
+    "requiredMatrices": {
+      "viewports": [1320, 768, 640, 390, 320],
+      "modes": ["light", "dark"],
+      "densities": ["comfortable", "compact"],
+      "zoom": [100, 200],
+      "sizes": {
+        "ui": [14, 16],
+        "content": [15, 18],
+        "code": [13, 14]
+      }
+    },
+    "blockingGaps": [
+      "#28 stable API review",
+      "#25 automated accessibility/visual/package regression checks",
+      "coexistence policy for @kasitek-labs/ui/theme.css and design styles.css",
+      "preference mapping for existing kasitek-* storage keys"
+    ]
+  },
+  "data": {
+    "workspace": {
+      "id": "ws_synth_ripple_01",
+      "name": "Synthetic Growth Studio",
+      "role": "owner"
+    },
+    "user": {
+      "id": "user_synth_ripple_owner",
+      "displayName": "Jordan Example",
+      "email": "jordan@example.test"
+    },
+    "contacts": [
+      {
+        "id": "contact_synth_001",
+        "name": "Example Contact One",
+        "email": "contact.one@example.test",
+        "phone": "+10000000001",
+        "tags": ["synthetic", "newsletter"],
+        "status": "subscribed",
+        "createdAt": "2026-12-01T09:00:00.000Z"
+      },
+      {
+        "id": "contact_synth_002",
+        "name": "Example Contact Two",
+        "email": "contact.two@example.test",
+        "phone": "+10000000002",
+        "tags": ["synthetic", "vip"],
+        "status": "subscribed",
+        "createdAt": "2026-12-02T09:00:00.000Z"
+      },
+      {
+        "id": "contact_synth_003",
+        "name": "Example Contact Three",
+        "email": "contact.three@example.test",
+        "phone": "+10000000003",
+        "tags": ["synthetic"],
+        "status": "unsubscribed",
+        "createdAt": "2026-12-03T09:00:00.000Z"
+      }
+    ],
+    "templates": [
+      {
+        "id": "template_synth_001",
+        "name": "Synthetic welcome template",
+        "channel": "email",
+        "subject": "Welcome to the synthetic studio",
+        "body": "Hello Example Contact, this is a synthetic template body."
+      },
+      {
+        "id": "template_synth_002",
+        "name": "Synthetic reminder template",
+        "channel": "sms",
+        "subject": null,
+        "body": "Synthetic reminder for Example Contact."
+      }
+    ],
+    "campaigns": [
+      {
+        "id": "campaign_synth_draft",
+        "name": "Synthetic December Newsletter",
+        "status": "draft",
+        "channel": "email",
+        "audience": { "type": "tags", "tags": ["synthetic", "newsletter"] },
+        "templateId": "template_synth_001",
+        "scheduledAt": null,
+        "sentCount": 0,
+        "deliveredCount": 0,
+        "failedCount": 0,
+        "createdAt": "2026-12-20T09:00:00.000Z",
+        "updatedAt": "2026-12-22T08:00:00.000Z"
+      },
+      {
+        "id": "campaign_synth_scheduled",
+        "name": "Synthetic VIP Reminder",
+        "status": "scheduled",
+        "channel": "sms",
+        "audience": { "type": "tags", "tags": ["synthetic", "vip"] },
+        "templateId": "template_synth_002",
+        "scheduledAt": "2026-12-24T09:00:00.000Z",
+        "sentCount": 0,
+        "deliveredCount": 0,
+        "failedCount": 0,
+        "createdAt": "2026-12-21T09:00:00.000Z",
+        "updatedAt": "2026-12-21T09:00:00.000Z"
+      },
+      {
+        "id": "campaign_synth_active",
+        "name": "Synthetic Launch Campaign",
+        "status": "active",
+        "channel": "email",
+        "audience": { "type": "allSubscribed" },
+        "templateId": "template_synth_001",
+        "scheduledAt": "2026-12-22T09:00:00.000Z",
+        "sentCount": 2,
+        "deliveredCount": 1,
+        "failedCount": 1,
+        "createdAt": "2026-12-18T09:00:00.000Z",
+        "updatedAt": "2026-12-22T09:05:00.000Z"
+      }
+    ],
+    "campaignAnalytics": {
+      "campaign_synth_active": {
+        "audienceCount": 2,
+        "sent": 2,
+        "delivered": 1,
+        "failed": 1,
+        "opened": 1,
+        "clicked": 0,
+        "unsubscribed": 0,
+        "note": "Synthetic counts for display only; no real delivery occurred."
+      }
+    },
+    "contentPosts": [
+      {
+        "id": "post_synth_001",
+        "title": "Synthetic launch announcement",
+        "status": "published",
+        "channel": "blog",
+        "body": "Synthetic content body with **bold** text and a [safe link](https://example.test/synthetic).",
+        "publishedAt": "2026-12-19T10:00:00.000Z"
+      },
+      {
+        "id": "post_synth_002",
+        "title": "Synthetic draft note",
+        "status": "draft",
+        "channel": "social",
+        "body": "Synthetic draft body for acceptance checks.",
+        "publishedAt": null
+      }
+    ],
+    "inbox": [
+      {
+        "id": "conversation_synth_001",
+        "contactId": "contact_synth_001",
+        "channel": "email",
+        "status": "open",
+        "subject": "Synthetic question",
+        "messages": [
+          { "id": "message_synth_001", "from": "contact", "text": "Synthetic question about the campaign." },
+          { "id": "message_synth_002", "from": "agent", "text": "Synthetic reply for acceptance." }
+        ]
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "RP-CAMPAIGN-01",
+      "title": "Campaign list, search, filters and route contract",
+      "route": "/campaigns",
+      "dependsOn": ["#28", "#15", "#25"],
+      "preconditions": ["Local fixture/mocked API returns synthetic campaigns; feature flag enabled for pilot surface."],
+      "steps": [
+        {
+          "action": "Open /campaigns with the synthetic workspace.",
+          "target": "campaigns list",
+          "expect": "All three synthetic campaigns appear with text status, channel, schedule/sent counts and timestamps; active route/canonical path remains unchanged."
+        },
+        {
+          "action": "Search for 'Newsletter' and filter by scheduled/active status.",
+          "target": "list controls",
+          "expect": "Only matching synthetic campaigns remain; clearing restores all; filtered empty state is announced and offers clear."
+        },
+        {
+          "action": "Simulate loading, empty and error responses.",
+          "target": "fixture states",
+          "expect": "Distinct loading, empty and error/retry states render; no fabricated campaigns appear."
+        },
+        {
+          "action": "Navigate with keyboard and view at 320px.",
+          "target": "list accessibility",
+          "expect": "Links/buttons reachable with visible focus; table/list scroll containment works; no page horizontal scroll."
+        }
+      ],
+      "evidence": [
+        "Screenshots of populated, filtered, empty, error and 320px states in light/dark.",
+        "Assertions for canonical route, filters, status text and keyboard access."
+      ],
+      "rollbackTrigger": "Route contract breaks, filters lost, fabricated rows, or inaccessible controls."
+    },
+    {
+      "id": "RP-CAMPAIGN-02",
+      "title": "Campaign create validation, scheduling and confirmation",
+      "route": "/campaigns/create",
+      "dependsOn": ["#28", "#13", "#25"],
+      "preconditions": ["Fixture adapter handles submit locally and never sends email/SMS."],
+      "steps": [
+        {
+          "action": "Open create form and submit empty/invalid values.",
+          "target": "create form",
+          "expect": "Inline validation errors are associated with fields and announced; submit is blocked; focus moves to first invalid field or error summary."
+        },
+        {
+          "action": "Fill synthetic name, choose email template_synth_001, audience tags ['synthetic','newsletter'] and schedule 2026-12-24T09:00.",
+          "target": "create form fields",
+          "expect": "Selected audience/template/schedule are summarised; invalid/unsafe values are rejected; no real recipient lookup occurs."
+        },
+        {
+          "action": "Attempt to navigate away with unsaved changes; cancel first, then confirm.",
+          "target": "dirty-edit guard",
+          "expect": "Accessible confirmation preserves or discards only on explicit choice."
+        },
+        {
+          "action": "Submit, simulate loading then success; repeat with server error.",
+          "target": "submit/feedback",
+          "expect": "Button busy/disabled during submit; success state appears only after response; error preserves form values with retry; no duplicate submission."
+        }
+      ],
+      "evidence": [
+        "Screenshots of validation errors, populated form, confirmation and success/error states.",
+        "Assertions for field error association, dirty guard, no duplicate submit and no external sends."
+      ],
+      "rollbackTrigger": "Form silently loses edits, duplicate submit possible, validation errors inaccessible, or external delivery triggered."
+    },
+    {
+      "id": "RP-CAMPAIGN-03",
+      "title": "Campaign detail, analytics and missing-data labeling",
+      "route": "/campaigns/campaign_synth_active",
+      "dependsOn": ["#28", "#17", "#25"],
+      "preconditions": ["Fixture adapter returns campaign detail and synthetic analytics."],
+      "steps": [
+        {
+          "action": "Open campaign_synth_active detail.",
+          "target": "campaign detail",
+          "expect": "Status active, audience count 2, sent 2, delivered 1, failed 1, opened 1, clicked 0 are shown with units and synthetic labeling."
+        },
+        {
+          "action": "Open campaign_synth_draft detail with missing analytics.",
+          "target": "campaign detail",
+          "expect": "Missing analytics show unavailable/not sent rather than zero/fabricated values; no chart implies delivery occurred."
+        },
+        {
+          "action": "Navigate back to list after filtering.",
+          "target": "back navigation",
+          "expect": "List filters/scroll state restore where supported; no console errors."
+        },
+        {
+          "action": "View detail at 390px/320px and 200% zoom.",
+          "target": "responsive detail",
+          "expect": "Metrics stack/wrap legibly, actions reachable, charts/tables scroll within containers, status not color-only."
+        }
+      ],
+      "evidence": [
+        "Screenshots of active/draft detail and small viewport.",
+        "Assertions for metric values/units, missing-data labeling and back-navigation state."
+      ],
+      "rollbackTrigger": "Fabricated zero metrics, color-only status, unreachable actions or lost filters."
+    },
+    {
+      "id": "RP-CONTACTS-01",
+      "title": "Contacts list/detail supporting slice",
+      "route": "/contacts",
+      "dependsOn": ["#28", "#15", "#25"],
+      "preconditions": ["Fixture adapter returns three synthetic contacts."],
+      "steps": [
+        {
+          "action": "Open /contacts and search 'Contact Two'.",
+          "target": "contacts list",
+          "expect": "Only Example Contact Two remains; email shown as test domain; status/tags are text labels."
+        },
+        {
+          "action": "Open contact_synth_001 detail.",
+          "target": "contact detail",
+          "expect": "Synthetic fields, tags and status render; no real personal data or external calls."
+        },
+        {
+          "action": "Simulate empty/error state and mobile layout.",
+          "target": "fixture states",
+          "expect": "Distinct states render and controls remain reachable at 320px."
+        }
+      ],
+      "evidence": [
+        "Screenshots of list/filter/detail/empty and mobile states.",
+        "Assertions for test-domain data only and no external requests."
+      ],
+      "rollbackTrigger": "Real-looking personal data appears, or list/detail states break."
+    },
+    {
+      "id": "RP-CONTENT-01",
+      "title": "Content list/post supporting slice",
+      "route": "/content",
+      "dependsOn": ["#28", "#18", "#25"],
+      "preconditions": ["Fixture adapter returns two synthetic posts; local Markdown rendering only."],
+      "steps": [
+        {
+          "action": "Open /content and select post_synth_001.",
+          "target": "content list/detail",
+          "expect": "Published/draft statuses and synthetic body render; safe link opens only if protocol allowed; no external image fetch."
+        },
+        {
+          "action": "Inspect draft post and editor/preview behavior.",
+          "target": "post detail",
+          "expect": "Draft is not shown as published; editor/preview keeps text; validation/empty states work."
+        },
+        {
+          "action": "Check 320px/200% zoom and Markdown safety.",
+          "target": "responsive/security",
+          "expect": "Code/blocks scroll within content; raw HTML/unsafe links not executed; no external requests."
+        }
+      ],
+      "evidence": [
+        "Screenshots of list, published/draft detail and mobile view.",
+        "Assertions for safe Markdown and no external fetch."
+      ],
+      "rollbackTrigger": "Unsafe Markdown behavior, draft shown published, or external image/request."
+    },
+    {
+      "id": "RP-SHELL-01",
+      "title": "Ripple shell coexistence, preferences and theme mapping",
+      "route": "/campaigns",
+      "dependsOn": ["#28", "#16", "#25"],
+      "preconditions": ["Existing @kasitek-labs/ui theme and Tailwind styles remain loaded; design pilot flag scoped to campaign/contact/content routes."],
+      "steps": [
+        {
+          "action": "Navigate between campaign pilot routes and a non-pilot route (e.g. /workspace/settings).",
+          "target": "shell/navigation",
+          "expect": "Non-pilot route retains existing Tailwind/@kasitek-labs/ui appearance; pilot routes render design components without CSS leaking across routes."
+        },
+        {
+          "action": "Set a legacy preference (theme/accent/density), enable pilot flag and reload.",
+          "target": "preference bridge",
+          "expect": "Valid legacy preference is preserved/mapped without deleting old storage keys; toggling flag off restores original appearance."
+        },
+        {
+          "action": "Check modal/dialog/toast stacking and focus return from a pilot dialog.",
+          "target": "overlays",
+          "expect": "Overlay appears above content, traps focus while open, Escape closes and returns focus; no duplicate toast regions."
+        },
+        {
+          "action": "Inspect network/console at 320px and 200% zoom.",
+          "target": "shell matrix",
+          "expect": "No console/page errors, no external requests, actions reachable and focus visible."
+        }
+      ],
+      "evidence": [
+        "Screenshots of pilot vs non-pilot routes in light/dark.",
+        "Assertions for preference preservation, CSS containment, overlay focus and zero external requests."
+      ],
+      "rollbackTrigger": "CSS leaks into non-pilot screens, user preferences reset, overlay focus broken, or external requests."
+    }
+  ]
+}

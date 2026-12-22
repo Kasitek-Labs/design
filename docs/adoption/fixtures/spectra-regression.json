@@ -1,0 +1,822 @@
+{
+  "meta": {
+    "fixtureVersion": 1,
+    "synthetic": true,
+    "containsRealData": false,
+    "containsSecrets": false,
+    "secretsIncluded": false,
+    "externalCallsRequired": false,
+    "product": "Spectra",
+    "pilotIssue": 27,
+    "owner": "design-system",
+    "createdAt": "2026-12-22",
+    "purpose": "Deterministic synthetic acceptance fixture for Spectra regression-analysis pilot #27. Use with local fixture servers or in-memory adapters only.",
+    "sourceEvidence": [
+      "kastek/products/spectra/api/src/seed.ts",
+      "kastek/products/spectra/web/tests/browser/direct-fixture.ts",
+      "kastek/products/spectra/web/tests/browser/managed.spec.ts",
+      "kastek/products/spectra/web/tests/browser/rehearsal.spec.ts"
+    ],
+    "requiredMatrices": {
+      "viewports": [1320, 768, 640, 390, 320],
+      "modes": ["dark"],
+      "densities": ["comfortable", "compact"],
+      "zoom": [100, 200],
+      "sizes": {
+        "ui": [14, 16],
+        "content": [15, 18],
+        "code": [13, 14]
+      }
+    },
+    "blockingGaps": [
+      "#5 visual direction approval",
+      "#17 chart/metric/timeline support for paired baseline-vs-candidate comparison",
+      "#15 DataTable capability confirmation for dense tables/pagination/selection",
+      "#25 automated accessibility/visual/package regression checks",
+      "#7/#11/#24 package distribution decision"
+    ]
+  },
+  "data": {
+    "account": {
+      "id": "acct_synth_spectra_owner",
+      "displayName": "Riley Example",
+      "email": "riley@example.test"
+    },
+    "workspaces": [
+      {
+        "id": "ws_synth_spectra_01",
+        "name": "Synthetic Quality Lab",
+        "role": "owner",
+        "kind": "team"
+      },
+      {
+        "id": "ws_synth_spectra_02",
+        "name": "Synthetic Read-Only Lab",
+        "role": "viewer",
+        "kind": "team"
+      }
+    ],
+    "suite": {
+      "id": "suite_synth_refund",
+      "workspaceId": "ws_synth_spectra_01",
+      "name": "Synthetic: refund policy replies",
+      "description": "Deterministic synthetic support-reply suite used only for design-system acceptance.",
+      "version": 3,
+      "sample": true,
+      "cases": [
+        {
+          "id": "greeting",
+          "title": "Greets the customer",
+          "input": "Say hello to a synthetic customer.",
+          "expected": "Hello! How can I help?",
+          "grader": { "type": "equals", "ignoreCase": true }
+        },
+        {
+          "id": "refund-window",
+          "title": "States the refund window",
+          "input": "What is the synthetic refund window?",
+          "expected": "Refunds are available within 30 days.",
+          "grader": { "type": "contains", "value": "30 days", "ignoreCase": true }
+        },
+        {
+          "id": "support-hours",
+          "title": "States support hours",
+          "input": "When is synthetic support open?",
+          "expected": "We are open Monday to Friday.",
+          "grader": { "type": "contains", "value": "Monday to Friday", "ignoreCase": true }
+        }
+      ]
+    },
+    "targets": [
+      {
+        "id": "target_synth_good",
+        "name": "Synthetic agent (good)",
+        "kind": "fixture",
+        "variant": "good",
+        "sample": true,
+        "capabilities": ["transcript", "toolCalls", "multiTurn", "approvals", "cost"]
+      },
+      {
+        "id": "target_synth_broken",
+        "name": "Synthetic agent (broken variant)",
+        "kind": "fixture",
+        "variant": "broken",
+        "sample": true,
+        "capabilities": ["transcript", "toolCalls", "multiTurn", "approvals", "cost"]
+      },
+      {
+        "id": "target_synth_http",
+        "name": "Synthetic HTTP agent",
+        "kind": "http-json",
+        "endpointUrl": "http://127.0.0.1:4399/agent",
+        "sample": false,
+        "capabilities": ["transcript", "toolCalls", "multiTurn", "cost"]
+      }
+    ],
+    "runs": [
+      {
+        "id": "run_synth_baseline",
+        "workspaceId": "ws_synth_spectra_01",
+        "suiteId": "suite_synth_refund",
+        "suiteVersion": 3,
+        "targetId": "target_synth_good",
+        "status": "completed",
+        "startedAt": "2026-12-21T09:00:00.000Z",
+        "completedAt": "2026-12-21T09:01:00.000Z",
+        "summary": {
+          "expectedTrials": 3,
+          "attemptedTrials": 3,
+          "gradableTrials": 3,
+          "passedTrials": 3,
+          "failedTrials": 0,
+          "inconclusiveTrials": 0,
+          "missingTrials": 0,
+          "passRate": 1,
+          "coverage": 1,
+          "costUsd": 0.012,
+          "latencyP50Ms": 720,
+          "latencyP95Ms": 820
+        },
+        "trials": [
+          {
+            "id": "trial_synth_b_greeting",
+            "caseId": "greeting",
+            "status": "passed",
+            "actual": "Hello! How can I help?",
+            "durationMs": 700,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_b_greeting_1",
+                "label": "Greeting equals expected",
+                "status": "passed",
+                "expected": "Hello! How can I help?",
+                "actual": "Hello! How can I help?",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final", "metrics"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_b_refund",
+            "caseId": "refund-window",
+            "status": "passed",
+            "actual": "Refunds are available within 30 days.",
+            "durationMs": 820,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_b_refund_1",
+                "label": "Reply contains 30 days",
+                "status": "passed",
+                "expected": "contains '30 days'",
+                "actual": "Refunds are available within 30 days.",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final", "metrics"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_b_hours",
+            "caseId": "support-hours",
+            "status": "passed",
+            "actual": "We are open Monday to Friday.",
+            "durationMs": 760,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_b_hours_1",
+                "label": "Reply contains Monday to Friday",
+                "status": "passed",
+                "expected": "contains 'Monday to Friday'",
+                "actual": "We are open Monday to Friday.",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final", "metrics"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "run_synth_candidate",
+        "workspaceId": "ws_synth_spectra_01",
+        "suiteId": "suite_synth_refund",
+        "suiteVersion": 3,
+        "targetId": "target_synth_broken",
+        "status": "completed",
+        "startedAt": "2026-12-21T10:00:00.000Z",
+        "completedAt": "2026-12-21T10:01:00.000Z",
+        "baselineRunId": "run_synth_baseline",
+        "summary": {
+          "expectedTrials": 3,
+          "attemptedTrials": 3,
+          "gradableTrials": 3,
+          "passedTrials": 2,
+          "failedTrials": 1,
+          "inconclusiveTrials": 0,
+          "missingTrials": 0,
+          "passRate": 0.6667,
+          "coverage": 1,
+          "costUsd": 0.011,
+          "latencyP50Ms": 700,
+          "latencyP95Ms": 790
+        },
+        "trials": [
+          {
+            "id": "trial_synth_c_greeting",
+            "caseId": "greeting",
+            "status": "passed",
+            "actual": "Hello! How can I help?",
+            "durationMs": 690,
+            "costUsd": 0.0035,
+            "verifications": [
+              {
+                "assertionId": "assert_c_greeting_1",
+                "label": "Greeting equals expected",
+                "status": "passed",
+                "expected": "Hello! How can I help?",
+                "actual": "Hello! How can I help?",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final", "metrics"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_c_refund",
+            "caseId": "refund-window",
+            "status": "failed",
+            "actual": "Refunds are available within 14 days.",
+            "durationMs": 790,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_c_refund_1",
+                "label": "Reply contains 30 days",
+                "status": "failed",
+                "expected": "contains '30 days'",
+                "actual": "Refunds are available within 14 days.",
+                "errorCategory": "assertion_failed",
+                "evidenceRefs": ["transcript:final", "tool_call:lookup:policy.lookup", "metrics"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_c_hours",
+            "caseId": "support-hours",
+            "status": "passed",
+            "actual": "We are open Monday to Friday.",
+            "durationMs": 700,
+            "costUsd": 0.0035,
+            "verifications": [
+              {
+                "assertionId": "assert_c_hours_1",
+                "label": "Reply contains Monday to Friday",
+                "status": "passed",
+                "expected": "contains 'Monday to Friday'",
+                "actual": "We are open Monday to Friday.",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final", "metrics"]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "run_synth_partial",
+        "workspaceId": "ws_synth_spectra_01",
+        "suiteId": "suite_synth_refund",
+        "suiteVersion": 3,
+        "targetId": "target_synth_good",
+        "status": "completed",
+        "startedAt": "2026-12-21T11:00:00.000Z",
+        "completedAt": "2026-12-21T11:01:00.000Z",
+        "baselineRunId": "run_synth_baseline",
+        "summary": {
+          "expectedTrials": 6,
+          "attemptedTrials": 5,
+          "gradableTrials": 5,
+          "passedTrials": 4,
+          "failedTrials": 0,
+          "inconclusiveTrials": 1,
+          "missingTrials": 1,
+          "passRate": 0.8,
+          "observedPassRate": 0.8,
+          "coverage": 0.8333,
+          "costUsd": 0.019,
+          "latencyP50Ms": 730,
+          "latencyP95Ms": 860
+        },
+        "trials": [
+          {
+            "id": "trial_synth_p_greeting_1",
+            "caseId": "greeting",
+            "status": "passed",
+            "actual": "Hello! How can I help?",
+            "durationMs": 710,
+            "costUsd": 0.0038,
+            "verifications": [
+              {
+                "assertionId": "assert_p_greeting_1",
+                "label": "Greeting equals expected",
+                "status": "passed",
+                "expected": "Hello! How can I help?",
+                "actual": "Hello! How can I help?",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_p_greeting_2",
+            "caseId": "greeting",
+            "status": "passed",
+            "actual": "Hello! How can I help?",
+            "durationMs": 720,
+            "costUsd": 0.0038,
+            "verifications": [
+              {
+                "assertionId": "assert_p_greeting_2",
+                "label": "Greeting equals expected",
+                "status": "passed",
+                "expected": "Hello! How can I help?",
+                "actual": "Hello! How can I help?",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_p_refund_1",
+            "caseId": "refund-window",
+            "status": "passed",
+            "actual": "Refunds are available within 30 days.",
+            "durationMs": 840,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_p_refund_1",
+                "label": "Reply contains 30 days",
+                "status": "passed",
+                "expected": "contains '30 days'",
+                "actual": "Refunds are available within 30 days.",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_p_refund_2",
+            "caseId": "refund-window",
+            "status": "passed",
+            "actual": "Refunds are available within 30 days.",
+            "durationMs": 850,
+            "costUsd": 0.004,
+            "verifications": [
+              {
+                "assertionId": "assert_p_refund_2",
+                "label": "Reply contains 30 days",
+                "status": "passed",
+                "expected": "contains '30 days'",
+                "actual": "Refunds are available within 30 days.",
+                "errorCategory": null,
+                "evidenceRefs": ["transcript:final"]
+              }
+            ]
+          },
+          {
+            "id": "trial_synth_p_hours_1",
+            "caseId": "support-hours",
+            "status": "inconclusive",
+            "actual": "Evidence unavailable in synthetic fixture.",
+            "durationMs": 730,
+            "costUsd": 0.0034,
+            "verifications": [
+              {
+                "assertionId": "assert_p_hours_1",
+                "label": "Reply contains Monday to Friday",
+                "status": "inconclusive",
+                "expected": "contains 'Monday to Friday'",
+                "actual": "Telemetry missing in synthetic fixture.",
+                "errorCategory": "unavailable_evidence",
+                "evidenceRefs": ["transcript:final"]
+              }
+            ]
+          }
+        ],
+        "missingTrials": [
+          {
+            "caseId": "support-hours",
+            "expectedTrialIndex": 2,
+            "reason": "Synthetic missing trial for coverage display."
+          }
+        ]
+      }
+    ],
+    "baselines": [
+      {
+        "id": "baseline_synth_0",
+        "suiteId": "suite_synth_refund",
+        "runId": "run_synth_old",
+        "label": "Earlier synthetic baseline",
+        "active": false,
+        "approvedBy": "acct_synth_spectra_owner",
+        "reason": "Initial synthetic baseline before policy update.",
+        "createdAt": "2026-12-15T09:00:00.000Z"
+      },
+      {
+        "id": "baseline_synth_1",
+        "suiteId": "suite_synth_refund",
+        "runId": "run_synth_baseline",
+        "label": "Known-good synthetic baseline",
+        "active": true,
+        "approvedBy": "acct_synth_spectra_owner",
+        "reason": "Synthetic good target passed all three cases.",
+        "createdAt": "2026-12-21T09:05:00.000Z"
+      }
+    ],
+    "baselineEvents": [
+      {
+        "id": "baseline_event_synth_1",
+        "baselineId": "baseline_synth_1",
+        "action": "baseline.approved",
+        "actorId": "acct_synth_spectra_owner",
+        "at": "2026-12-21T09:05:00.000Z",
+        "previousActiveId": "baseline_synth_0",
+        "reason": "Synthetic good target passed all three cases."
+      }
+    ],
+    "regressions": [
+      {
+        "id": "reg_synth_refund",
+        "suiteId": "suite_synth_refund",
+        "caseId": "refund-window",
+        "title": "States the refund window",
+        "status": "open",
+        "candidateRunId": "run_synth_candidate",
+        "baselineRunId": "run_synth_baseline",
+        "expected": "Refunds are available within 30 days.",
+        "baselineActual": "Refunds are available within 30 days.",
+        "candidateActual": "Refunds are available within 14 days.",
+        "deltaPp": -100,
+        "baselinePassed": 1,
+        "baselineAttempts": 1,
+        "candidatePassed": 0,
+        "candidateAttempts": 1,
+        "ownerId": null,
+        "linkedFixRunId": null,
+        "history": [
+          {
+            "id": "h_synth_1",
+            "action": "opened",
+            "from": null,
+            "to": "open",
+            "actorId": "fixture",
+            "at": "2026-12-21T10:01:00.000Z"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "id": "reg_synth_hours",
+        "suiteId": "suite_synth_refund",
+        "caseId": "support-hours",
+        "title": "States support hours",
+        "status": "resolved",
+        "candidateRunId": "run_synth_candidate",
+        "baselineRunId": "run_synth_baseline",
+        "expected": "We are open Monday to Friday.",
+        "baselineActual": "We are open Monday to Friday.",
+        "candidateActual": "We are open Monday to Friday.",
+        "deltaPp": 0,
+        "baselinePassed": 1,
+        "baselineAttempts": 1,
+        "candidatePassed": 1,
+        "candidateAttempts": 1,
+        "ownerId": "acct_synth_spectra_owner",
+        "linkedFixRunId": "run_synth_candidate",
+        "history": [
+          {
+            "id": "h_synth_2",
+            "action": "resolved",
+            "from": "confirmed",
+            "to": "resolved",
+            "actorId": "acct_synth_spectra_owner",
+            "at": "2026-12-21T10:30:00.000Z",
+            "note": "Synthetic resolved regression for fixture coverage."
+          }
+        ],
+        "notes": ["Synthetic resolved regression for fixture coverage."]
+      }
+    ],
+    "captures": [
+      {
+        "id": "capture_synth_1",
+        "status": "pending_review",
+        "sourceRunId": "run_synth_candidate",
+        "caseId": "refund-window",
+        "maskingReport": {
+          "redactedFields": ["note", "sourceReference"],
+          "canaryMarker": "SYNTHETIC_CANARY_DO_NOT_USE",
+          "containsSecrets": false
+        },
+        "sanitizedPreview": {
+          "input": "What is the synthetic refund window?",
+          "expected": "Refunds are available within 30 days.",
+          "observed": "Refunds are available within 14 days.",
+          "redaction": "[redacted synthetic field]"
+        },
+        "expectedBehaviorAuthored": false
+      }
+    ],
+    "datasets": [
+      {
+        "id": "dataset_synth_refunds",
+        "name": "Synthetic refund cases",
+        "version": 2,
+        "rowCount": 250,
+        "sampleRows": [
+          { "id": "row_001", "input": "Synthetic refund question 1", "expected": "30 days" },
+          { "id": "row_002", "input": "Synthetic refund question 2", "expected": "30 days" },
+          { "id": "row_003", "input": "Synthetic refund question 3", "expected": "14 days" }
+        ]
+      }
+    ],
+    "denseFixture": {
+      "description": "Deterministic synthetic rows for 250-row performance and scrolling checks.",
+      "rowCount": 250,
+      "idPattern": "synth-row-{{index}}",
+      "titlePattern": "Synthetic case {{index}}",
+      "statuses": ["passed", "failed", "inconclusive", "error", "skipped"]
+    }
+  },
+  "workflows": [
+    {
+      "id": "SP-SHELL-01",
+      "title": "Spectra managed and direct shell, navigation and guards",
+      "route": "/overview",
+      "dependsOn": ["#16", "#25"],
+      "preconditions": ["Local fixture server serves this synthetic workspace and direct connection metadata."],
+      "steps": [
+        {
+          "action": "Open managed workspace overview.",
+          "target": "route /overview",
+          "expect": "Workspace 'Synthetic Quality Lab' and role are visible; sidebar groups Evaluate/Author/Infrastructure are labelled; active Overview is indicated."
+        },
+        {
+          "action": "Open search palette with Ctrl/Cmd+K, search 'Regression plans', select with keyboard, reload route.",
+          "target": "SearchPalette / route /plans",
+          "expect": "Dialog name 'Search Spectra' (or approved equivalent), result option selects, route loads directly after reload, Escape restores focus."
+        },
+        {
+          "action": "Make a synthetic profile/suite edit dirty, then attempt navigation and workspace switch; cancel first, then confirm.",
+          "target": "dirty-edit guard",
+          "expect": "Accessible confirmation appears; cancel stays on edit with data intact; confirm discards only after explicit action."
+        },
+        {
+          "action": "Open mobile navigation at 390px/320px.",
+          "target": "sidebar drawer",
+          "expect": "Navigation reachable and named, drawer closes on scrim/Escape, focus visible, no horizontal page overflow."
+        },
+        {
+          "action": "Switch to direct shell fixture.",
+          "target": "route /direct",
+          "expect": "Direct banner shows synthetic loopback server and API version; direct nav and workspace data remain isolated from managed workspace."
+        }
+      ],
+      "evidence": [
+        "Screenshots of managed overview, palette, dirty confirmation, mobile drawer and direct shell.",
+        "Assertions for focus return, route reload, role/workspace visibility and zero external requests."
+      ],
+      "rollbackTrigger": "Route guard loses edits silently, mobile nav unreachable, or managed/direct context leaks."
+    },
+    {
+      "id": "SP-OVERVIEW-01",
+      "title": "Spectra overview quick run and status presentation",
+      "route": "/overview",
+      "dependsOn": ["#16", "#17", "#25"],
+      "preconditions": ["Fixture adapter accepts run submission locally and returns run_synth_baseline."],
+      "steps": [
+        {
+          "action": "Open Overview and verify usage/stat cards and recent runs table.",
+          "target": "Overview page",
+          "expect": "Stat values use synthetic data with units/limits; missing values show unavailable rather than fabricated zero; recent runs list synthetic baseline/candidate/partial runs."
+        },
+        {
+          "action": "Choose suite 'Synthetic: refund policy replies' and target 'Synthetic agent (good)', then run.",
+          "target": "Run an evaluation form",
+          "expect": "Submit button disables while in flight, then navigates to the synthetic run detail; loading/error states are distinct."
+        },
+        {
+          "action": "Simulate an API error on run submission and retry.",
+          "target": "fixture error state",
+          "expect": "Error banner has role=alert and retry; no fake run is appended; form values remain available."
+        },
+        {
+          "action": "Open the same overview as viewer role in Synthetic Read-Only Lab.",
+          "target": "workspace ws_synth_spectra_02",
+          "expect": "Run action is disabled with read-only explanation; data remains readable; no write controls active."
+        }
+      ],
+      "evidence": [
+        "Screenshots of overview populated/empty/error and viewer states.",
+        "Assertions for units, unavailable values, run submission states and read-only messaging."
+      ],
+      "rollbackTrigger": "Fabricated metrics, enabled run action for viewer, or unhandled submission error."
+    },
+    {
+      "id": "SP-BASELINE-01",
+      "title": "Baseline resolution, approval, history and rollback",
+      "route": "/baselines",
+      "dependsOn": ["#14", "#15", "#25"],
+      "preconditions": ["Fixture adapter stores baselines in memory and enforces expectedActiveId conflicts."],
+      "steps": [
+        {
+          "action": "Resolve baseline for run_synth_baseline.",
+          "target": "Resolve baseline form",
+          "expect": "Resolution shows resolved with active baseline label and blockers list empty; suggestions are labelled as synthetic run IDs."
+        },
+        {
+          "action": "Resolve an incompatible/missing run fixture.",
+          "target": "fixture error/incompatible run",
+          "expect": "Warning/error status lists blockers (e.g. missing_baseline or suite version mismatch) without pretending resolved."
+        },
+        {
+          "action": "Approve run_synth_candidate as baseline with a synthetic reason and stale expectedActiveId.",
+          "target": "Approve run as baseline dialog",
+          "expect": "Conflict/stale response is announced; existing baseline remains active; no success toast before response."
+        },
+        {
+          "action": "Approve with current expectedActiveId, inspect history, then roll back to previous baseline with reason.",
+          "target": "baseline history / rollback",
+          "expect": "Audit events show previous/current IDs; history remains read-only; active pointer changes only after confirmation and server success."
+        }
+      ],
+      "evidence": [
+        "Screenshots of resolved, blocked, stale-conflict, history and rollback states.",
+        "Assertions for optimistic concurrency, audit text, focus return and no premature success."
+      ],
+      "rollbackTrigger": "Baseline pointer changes on failed/stale request, blocker hidden, or audit history lost."
+    },
+    {
+      "id": "SP-TRIAGE-01",
+      "title": "Regression triage list, detail and transitions",
+      "route": "/triage",
+      "dependsOn": ["#14", "#15", "#25"],
+      "preconditions": ["Fixture adapter provides open and resolved synthetic regressions and supports transitions locally."],
+      "steps": [
+        {
+          "action": "Open Triage, search 'refund' and filter by status open.",
+          "target": "/triage filters",
+          "expect": "reg_synth_refund is shown with text status and expected/actual values; resolved reg_synth_hours is excluded; empty filter state offers clear."
+        },
+        {
+          "action": "Open reg_synth_refund detail and add a synthetic note/assign owner.",
+          "target": "regression detail",
+          "expect": "History records action/actor/time/note; owner/status visible; no data lost on reload."
+        },
+        {
+          "action": "Resolve without reason, then with reason; also test waive and reopen.",
+          "target": "transition form",
+          "expect": "Reason required for resolve/waive is enforced; each transition announces result and preserves audit history; stale/read-only errors shown clearly."
+        },
+        {
+          "action": "Use keyboard and 320px viewport on the list/detail.",
+          "target": "responsive/keyboard",
+          "expect": "Links/buttons/forms reachable with visible focus; table scrolls within its region; no unintended page horizontal scroll."
+        }
+      ],
+      "evidence": [
+        "Screenshots of list/filter, detail, transitions and mobile view.",
+        "Assertions for reason validation, status text, audit history and read-only enforcement."
+      ],
+      "rollbackTrigger": "Transition without required reason, lost history, status color-only, or inaccessible actions."
+    },
+    {
+      "id": "SP-COMPARE-01",
+      "title": "Baseline-vs-candidate comparison, coverage and chart accessibility",
+      "route": "/runs/run_synth_candidate",
+      "dependsOn": ["#17", "#25"],
+      "preconditions": ["#17 comparison chart/metric contract approved; fixture provides baseline and candidate runs."],
+      "steps": [
+        {
+          "action": "Open comparison for run_synth_candidate against run_synth_baseline.",
+          "target": "run comparison",
+          "expect": "Shows 3/3 baseline vs 2/3 candidate, pass-rate delta -33.3pp, coverage 3/3 for both, failed case refund-window, cost and p95 latency with units; denominators explicit."
+        },
+        {
+          "action": "Inspect the partial run run_synth_partial.",
+          "target": "comparison coverage",
+          "expect": "Shows observed pass rate and 5/6 coverage separately, one inconclusive/unavailable evidence trial and one missing trial; no green 'all passed' aggregate."
+        },
+        {
+          "action": "Use keyboard/pointer on each chart or metric visual.",
+          "target": "chart/metric components",
+          "expect": "Accessible name/description and values are available via keyboard and text/table alternative; no color-only meaning; no external requests."
+        },
+        {
+          "action": "Verify 320px and 200% zoom.",
+          "target": "responsive charts/tables",
+          "expect": "Charts stay within container, labels remain legible, tables scroll within their region, actions remain reachable."
+        }
+      ],
+      "evidence": [
+        "Screenshots of comparison summary, partial coverage, charts at desktop and 320px.",
+        "Assertions for denominators, delta, coverage, keyboard values and non-color status text."
+      ],
+      "rollbackTrigger": "Aggregate hides missing/inconclusive trials, denominator missing, color-only status or inaccessible chart values."
+    },
+    {
+      "id": "SP-DENSE-01",
+      "title": "Dense analytical tables and 250-row fixture",
+      "route": "/runs",
+      "dependsOn": ["#15", "#25"],
+      "preconditions": ["Fixture generates 250 deterministic rows from data.denseFixture."],
+      "steps": [
+        {
+          "action": "Load the 250-row synthetic runs/trials table and sort by status then title.",
+          "target": "dense table",
+          "expect": "Sorting is consumer-controlled, aria-sort reflects state, sort toggles direction, row count/result count visible; render remains responsive within pilot budget."
+        },
+        {
+          "action": "Filter/search and clear filters; inspect filtered empty state.",
+          "target": "table filters",
+          "expect": "Only matching rows remain; clear filters restores full set; empty state is announced and actionable."
+        },
+        {
+          "action": "Navigate rows and headers by keyboard; check focus visibility.",
+          "target": "table keyboard",
+          "expect": "Headers/buttons and row links reachable, focus visible, table has accessible label/region."
+        },
+        {
+          "action": "View at 320px and 200% zoom with long case titles.",
+          "target": "responsive table",
+          "expect": "Horizontal scroll confined to the table region; page itself does not scroll horizontally; text remains legible."
+        }
+      ],
+      "evidence": [
+        "Timing measurements for 250-row render/search/filter vs budget.",
+        "Screenshots at desktop/320px and keyboard focus evidence.",
+        "Assertions for aria-sort, scroll containment and clear filters."
+      ],
+      "rollbackTrigger": "Table causes page horizontal scroll, keyboard inaccessible, or 250-row render exceeds agreed budget."
+    },
+    {
+      "id": "SP-VERIFY-01",
+      "title": "Verification assertions and evidence states",
+      "route": "/runs/run_synth_candidate",
+      "dependsOn": ["#15", "#17", "#25"],
+      "preconditions": ["Fixture includes passed, failed and inconclusive verification rows."],
+      "steps": [
+        {
+          "action": "Open failed trial trial_synth_c_refund and inspect verifications.",
+          "target": "trial inspection",
+          "expect": "Assertion label, expected, actual, errorCategory assertion_failed and evidence refs are visible; failure is behavioural, not unavailable."
+        },
+        {
+          "action": "Open partial run inconclusive trial trial_synth_p_hours_1.",
+          "target": "trial inspection",
+          "expect": "Status inconclusive with unavailable_evidence/errorCategory shown separately from failed; source/evidence refs visible and redacted."
+        },
+        {
+          "action": "Inspect long JSON/trajectory evidence in a code/editor view.",
+          "target": "evidence detail",
+          "expect": "Code block scrolls within container, copy works, no raw secrets/canaries leak beyond approved synthetic marker display."
+        }
+      ],
+      "evidence": [
+        "Screenshots of failed vs inconclusive verification detail and evidence code block.",
+        "Assertions for status separation, redaction and accessible labels."
+      ],
+      "rollbackTrigger": "Inconclusive/unavailable evidence shown as passed/failed behavioral result, or evidence leaks/omits refs."
+    },
+    {
+      "id": "SP-DIRECT-01",
+      "title": "Direct self-hosted server and read-only viewer",
+      "route": "/direct",
+      "dependsOn": ["#16", "#25"],
+      "preconditions": ["Local direct fixture server with DPoP pairing fixture; no real server or hosted fallback."],
+      "steps": [
+        {
+          "action": "Pair/open direct fixture workspace and run the synthetic suite.",
+          "target": "/direct routes",
+          "expect": "Direct banner shows synthetic loopback endpoint; suite/targets/runs come from fixture server; no managed workspace data shown."
+        },
+        {
+          "action": "Inspect direct baseline/triage/capture pages.",
+          "target": "/direct/baselines, /direct/triage, /direct/captures",
+          "expect": "Supported actions work; unsupported hosted-only capabilities show explicit notice/disabled state rather than fake success."
+        },
+        {
+          "action": "Check browser storage/DOM for tokens/keys.",
+          "target": "browser context",
+          "expect": "Access token stays in memory; only non-secret pairing metadata may persist; no credentials in DOM/storage/cookies."
+        }
+      ],
+      "evidence": [
+        "Screenshots of direct shell/workspace/unsupported state.",
+        "Assertions for memory-only token, no managed fallback and no cross-context leak."
+      ],
+      "rollbackTrigger": "Token persisted, managed data leaks into direct, or unsupported action fakes success."
+    }
+  ]
+}

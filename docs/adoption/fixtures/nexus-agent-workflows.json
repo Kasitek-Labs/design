@@ -1,0 +1,588 @@
+{
+  "meta": {
+    "fixtureVersion": 1,
+    "synthetic": true,
+    "containsRealData": false,
+    "containsSecrets": false,
+    "secretsIncluded": false,
+    "externalCallsRequired": false,
+    "product": "Nexus",
+    "pilotIssue": 26,
+    "owner": "design-system",
+    "createdAt": "2026-12-22",
+    "purpose": "Deterministic synthetic acceptance fixture for Nexus agent-workflow pilot #26. Use with local fixture servers or in-memory adapters only.",
+    "sourceEvidence": [
+      "kastek/products/cloud/web/src/app/CloudApp.tsx",
+      "kastek/products/cloud/web/src/nexus-ui/routes.tsx",
+      "kastek/products/cloud/web/tests/fixtures/chat/main.tsx",
+      "kastek/products/cloud/web/tests/browser/chat.browser.test.mjs"
+    ],
+    "requiredMatrices": {
+      "viewports": [1320, 768, 640, 390, 320],
+      "modes": ["light", "dark"],
+      "densities": ["comfortable", "compact"],
+      "zoom": [100, 200],
+      "sizes": {
+        "ui": [14, 16],
+        "content": [15, 18],
+        "code": [13, 14]
+      }
+    },
+    "blockingGaps": [
+      "#5 visual direction approval",
+      "#25 automated accessibility/visual/package regression checks",
+      "#15 DataTable capability confirmation for activity/approvals lists",
+      "#7/#11/#24 package distribution decision"
+    ]
+  },
+  "data": {
+    "account": {
+      "id": "acct_synth_owner",
+      "displayName": "Avery Example",
+      "email": "avery@example.test"
+    },
+    "workspaces": [
+      {
+        "id": "ws_synth_nexus_01",
+        "name": "Synthetic Operations",
+        "role": "owner",
+        "kind": "team"
+      },
+      {
+        "id": "ws_synth_nexus_02",
+        "name": "Synthetic Sandbox",
+        "role": "member",
+        "kind": "team"
+      }
+    ],
+    "hosts": [
+      {
+        "id": "host_synth_local",
+        "workspaceId": "ws_synth_nexus_01",
+        "name": "Synthetic Local Server",
+        "endpointUrl": "http://127.0.0.1:4301",
+        "kind": "self-hosted",
+        "status": "online",
+        "pairingState": "paired"
+      },
+      {
+        "id": "host_synth_remote",
+        "workspaceId": "ws_synth_nexus_01",
+        "name": "Synthetic Remote Server",
+        "endpointUrl": "http://127.0.0.1:4302",
+        "kind": "self-hosted",
+        "status": "online",
+        "pairingState": "paired"
+      }
+    ],
+    "agents": [
+      {
+        "id": "nx_agent_dispatch",
+        "workspaceId": "ws_synth_nexus_01",
+        "name": "Dispatch Assistant",
+        "project": "Synthetic Support",
+        "source": "Console",
+        "status": "live",
+        "liveVersion": 2,
+        "draftVersion": 3,
+        "draftChanges": ["instructions", "model"],
+        "model": "openai/fixture-mini",
+        "connectionRef": "fixture://provider-connection/openai-1",
+        "updatedAt": "2026-12-22T08:00:00.000Z",
+        "capabilities": ["chat", "tools", "knowledge"],
+        "can": {
+          "read": true,
+          "author": true,
+          "test": true,
+          "deploy": true,
+          "invoke": true
+        }
+      },
+      {
+        "id": "nx_agent_support",
+        "workspaceId": "ws_synth_nexus_01",
+        "name": "Support Concierge",
+        "project": "Synthetic Support",
+        "source": "API",
+        "status": "draft",
+        "liveVersion": 0,
+        "draftVersion": 1,
+        "draftChanges": [],
+        "model": "openai/fixture-mini",
+        "connectionRef": "fixture://provider-connection/openai-1",
+        "updatedAt": "2026-12-21T15:30:00.000Z",
+        "capabilities": ["chat", "knowledge"],
+        "can": {
+          "read": true,
+          "author": true,
+          "test": true,
+          "deploy": false,
+          "invoke": false
+        }
+      },
+      {
+        "id": "nx_agent_other_workspace",
+        "workspaceId": "ws_synth_nexus_02",
+        "name": "Sandbox Only Agent",
+        "project": "Sandbox",
+        "source": "Console",
+        "status": "draft",
+        "liveVersion": 0,
+        "draftVersion": 1,
+        "draftChanges": [],
+        "model": "openai/fixture-mini",
+        "connectionRef": "fixture://provider-connection/openai-2",
+        "updatedAt": "2026-12-20T10:00:00.000Z",
+        "capabilities": ["chat"],
+        "can": {
+          "read": true,
+          "author": true,
+          "test": false,
+          "deploy": false,
+          "invoke": false
+        }
+      }
+    ],
+    "modelCatalog": [
+      {
+        "id": "openai/fixture-mini",
+        "provider": "openai",
+        "label": "Fixture Mini",
+        "context": 32000,
+        "free": true,
+        "connectionRef": "fixture://provider-connection/openai-1"
+      },
+      {
+        "id": "synthetic/fixture-reasoner",
+        "provider": "fixture",
+        "label": "Fixture Reasoner",
+        "context": 128000,
+        "free": false,
+        "connectionRef": "fixture://provider-connection/synthetic-1"
+      }
+    ],
+    "connections": [
+      {
+        "id": "conn_synth_openai",
+        "provider": "openai",
+        "label": "Synthetic OpenAI Account",
+        "status": "connected",
+        "credentialRef": "fixture://provider-connection/openai-1"
+      },
+      {
+        "id": "conn_synth_fixture",
+        "provider": "fixture",
+        "label": "Synthetic Fixture Provider",
+        "status": "connected",
+        "credentialRef": "fixture://provider-connection/synthetic-1"
+      }
+    ],
+    "chats": [
+      {
+        "id": "chat_synth_001",
+        "agentId": "nx_agent_dispatch",
+        "title": "Synthetic refund policy check",
+        "mode": "draft",
+        "model": "openai/fixture-mini",
+        "updatedAt": "2026-12-22T08:15:00.000Z",
+        "messages": [
+          {
+            "id": "msg_synth_001",
+            "role": "user",
+            "content": "Summarize the synthetic refund policy."
+          },
+          {
+            "id": "msg_synth_002",
+            "role": "assistant",
+            "content": "Synthetic policy: refunds are available within 30 days.\n\n| Case | Expected |\n| --- | --- |\n| refund-window | 30 days |\n\n```json\n{\"synthetic\":true}\n```",
+            "tools": [
+              {
+                "id": "tool_synth_001",
+                "name": "policy.lookup",
+                "status": "done",
+                "detail": "Synthetic lookup returned 1 synthetic policy record."
+              }
+            ]
+          }
+        ],
+        "approvalRef": "apr_synth_001"
+      },
+      {
+        "id": "chat_synth_002",
+        "agentId": "nx_agent_dispatch",
+        "title": "Synthetic booking test",
+        "mode": "live",
+        "model": "synthetic/fixture-reasoner",
+        "updatedAt": "2026-12-21T12:00:00.000Z",
+        "messages": [
+          {
+            "id": "msg_synth_003",
+            "role": "user",
+            "content": "Book one synthetic appointment for Example Customer."
+          },
+          {
+            "id": "msg_synth_004",
+            "role": "assistant",
+            "content": "Waiting for approval to create one synthetic appointment.",
+            "approvalRef": "apr_synth_001"
+          }
+        ]
+      }
+    ],
+    "longTranscript": {
+      "chatId": "chat_synth_003",
+      "agentId": "nx_agent_dispatch",
+      "messageCount": 60,
+      "pattern": "Synthetic history message {{index}} for scroll and pagination checks.",
+      "expectedOldest": "Synthetic history message 1 for scroll and pagination checks."
+    },
+    "approvals": [
+      {
+        "id": "apr_synth_001",
+        "status": "pending",
+        "kind": "workflow-step",
+        "title": "Create synthetic appointment",
+        "requestedBy": "Dispatch Assistant",
+        "runId": "run_synth_001",
+        "expiresAt": "2026-12-23T08:00:00.000Z",
+        "actionSummary": "Create one appointment for Example Customer on 2026-12-24.",
+        "detail": {
+          "calendar": "Synthetic Calendar",
+          "start": "2026-12-24T09:00:00.000Z",
+          "durationMinutes": 30
+        },
+        "canDecide": true
+      },
+      {
+        "id": "apr_synth_002",
+        "status": "approved",
+        "kind": "human-input",
+        "title": "Confirm synthetic contact preference",
+        "requestedBy": "Support Concierge",
+        "runId": "run_synth_002",
+        "expiresAt": "2026-12-23T09:00:00.000Z",
+        "actionSummary": "Use email for synthetic follow-up.",
+        "detail": {
+          "preferredChannel": "email"
+        },
+        "canDecide": false
+      }
+    ],
+    "runs": [
+      {
+        "id": "run_synth_001",
+        "agentId": "nx_agent_dispatch",
+        "title": "Synthetic booking run",
+        "status": "failed",
+        "startedAt": "2026-12-22T07:50:00.000Z",
+        "durationMs": 1840,
+        "summary": "Synthetic run stopped after an approval wait and a failed tool step.",
+        "timeline": [
+          {
+            "id": "tl_synth_001",
+            "at": "2026-12-22T07:50:00.000Z",
+            "kind": "message",
+            "title": "User message",
+            "detail": "Book one synthetic appointment."
+          },
+          {
+            "id": "tl_synth_002",
+            "at": "2026-12-22T07:50:01.000Z",
+            "kind": "approval",
+            "title": "Approval wait",
+            "detail": "Waiting for approval apr_synth_001.",
+            "status": "pending"
+          },
+          {
+            "id": "tl_synth_003",
+            "at": "2026-12-22T07:50:02.000Z",
+            "kind": "tool",
+            "title": "calendar.create",
+            "detail": "Synthetic tool failure: fixture conflict.",
+            "status": "error"
+          }
+        ],
+        "redactedPayload": {
+          "tool": "calendar.create",
+          "arguments": {
+            "calendar": "Synthetic Calendar",
+            "note": "[redacted synthetic payload]"
+          }
+        },
+        "recovery": "Review the synthetic approval and retry the fixture run after resolving the conflict."
+      },
+      {
+        "id": "run_synth_002",
+        "agentId": "nx_agent_support",
+        "title": "Synthetic support reply",
+        "status": "completed",
+        "startedAt": "2026-12-21T14:00:00.000Z",
+        "durationMs": 920,
+        "summary": "Synthetic support reply completed.",
+        "timeline": [
+          {
+            "id": "tl_synth_004",
+            "at": "2026-12-21T14:00:00.000Z",
+            "kind": "message",
+            "title": "User message",
+            "detail": "When are you open?"
+          },
+          {
+            "id": "tl_synth_005",
+            "at": "2026-12-21T14:00:01.000Z",
+            "kind": "result",
+            "title": "Reply sent",
+            "detail": "We are open Monday to Friday."
+          }
+        ],
+        "redactedPayload": null,
+        "recovery": null
+      }
+    ],
+    "productLinks": [
+      { "id": "nexus", "name": "Nexus", "active": true },
+      { "id": "spectra", "name": "Spectra", "active": false },
+      { "id": "ripple", "name": "Ripple", "active": false },
+      { "id": "vessel", "name": "Vessel", "active": false }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "NX-SHELL-01",
+      "title": "Nexus shell, navigation and context switching",
+      "route": "/overview",
+      "dependsOn": ["#16", "#25"],
+      "preconditions": [
+        "Local fixture server serves data from this fixture; no hosted API.",
+        "Feature flag enabled for the pilot surface only."
+      ],
+      "steps": [
+        {
+          "action": "Open the workspace overview with the fixture account.",
+          "target": "route /overview",
+          "expect": "Single h1/heading, workspace name 'Synthetic Operations', navigation groups and active Overview item are exposed; no page or console errors."
+        },
+        {
+          "action": "Open the command palette and search for 'Connections'.",
+          "target": "keyboard Ctrl/Cmd+K",
+          "expect": "Dialog has an accessible name and search field; ArrowDown/Enter selects the matching destination; Escape closes and returns focus to the trigger."
+        },
+        {
+          "action": "Switch workspace from Synthetic Operations to Synthetic Sandbox and back.",
+          "target": "workspace switcher",
+          "expect": "Selected workspace is visibly announced; incompatible server/agent selection clears; no agent from the other workspace is shown after switching."
+        },
+        {
+          "action": "Switch the active server from Synthetic Local Server to Synthetic Remote Server.",
+          "target": "server switcher",
+          "expect": "Server context updates and route remains valid; private resource IDs are not carried across servers."
+        },
+        {
+          "action": "Collapse and expand the sidebar; open the mobile drawer at 390px and 320px.",
+          "target": "sidebar controls / mobile viewport",
+          "expect": "Navigation remains reachable, focus stays visible, drawer closes on Escape/scrim, and no unintended horizontal scroll exists."
+        },
+        {
+          "action": "Toggle light/dark, compact/comfortable density and change UI size independently from content and code sizes.",
+          "target": "appearance controls",
+          "expect": "Only the selected dimension changes; actions remain reachable; saved preference survives reload; no external requests."
+        }
+      ],
+      "evidence": [
+        "Screenshots of overview, open palette, switched workspace, mobile drawer in light/dark at 1320/390/320.",
+        "Assertions for focus return, active route, workspace isolation and horizontal overflow.",
+        "Console/network log showing zero page errors, console errors or external requests."
+      ],
+      "rollbackTrigger": "Any focus trap/return regression, workspace/server data leak, unreachable control at 320px/200% zoom, or external request."
+    },
+    {
+      "id": "NX-CHAT-01",
+      "title": "Persistent agent chat, streaming, history and safe Markdown",
+      "route": "/settings/connections/host_synth_local/workspace/agents/nx_agent_dispatch/chat",
+      "dependsOn": ["#18", "#25"],
+      "preconditions": [
+        "Fixture chat adapter simulates streaming locally with deterministic events.",
+        "No real model/provider call or credential is used."
+      ],
+      "steps": [
+        {
+          "action": "Open the Dispatch Assistant chat with synthetic history.",
+          "target": "agent workspace Chat tab",
+          "expect": "Synthetic chat history lists 'Synthetic refund policy check' and 'Synthetic booking test'; Draft/Live mode is clearly labelled."
+        },
+        {
+          "action": "Create a new chat, send 'Synthetic refund policy check', and let the fixture stream the reply.",
+          "target": "New chat / composer / Send",
+          "expect": "User message appears once, assistant reply streams, Stop is available while streaming, and completion leaves a single assistant message."
+        },
+        {
+          "action": "Reload while a fixture stream is mid-response, then reconnect.",
+          "target": "browser reload / fixture SSE",
+          "expect": "No duplicate user message, stream resumes from last cursor, final reply renders once; errors offer Retry without duplicating text."
+        },
+        {
+          "action": "Rename, archive, restore and delete a synthetic chat; attempt delete cancel first.",
+          "target": "chat history actions",
+          "expect": "Confirmation is accessible, cancel leaves state unchanged, confirmed actions update history and persist after reload."
+        },
+        {
+          "action": "Render the fixture Markdown reply containing a table, code block and synthetic click-to-load image reference.",
+          "target": "assistant message",
+          "expect": "Table and code scroll inside their own containers at 320px; raw HTML is not executed; image does not load automatically; unsafe URLs are rejected."
+        },
+        {
+          "action": "Scroll a 60-message synthetic transcript to the top and back to latest.",
+          "target": "chat transcript",
+          "expect": "Jump to latest appears while reading history; new streaming output does not yank the reader; oldest synthetic message is reachable."
+        },
+        {
+          "action": "Switch Draft/Live mode and verify thread isolation.",
+          "target": "Chat mode segmented control",
+          "expect": "Draft and Live transcripts remain separate; mode label is visible; switching does not send a message."
+        }
+      ],
+      "evidence": [
+        "Screenshots of populated chat, streaming state, history actions, Markdown table/code at 320px and mobile drawer.",
+        "Assertions for message counts, reconnect dedupe, safe Markdown and scroll preservation.",
+        "No secrets in storage/DOM; zero external requests."
+      ],
+      "rollbackTrigger": "Duplicate messages after reconnect, XSS/unsafe Markdown behavior, loss of draft/live separation, focus loss or streaming regression."
+    },
+    {
+      "id": "NX-CHAT-02",
+      "title": "Per-chat model picker and small-viewport bounds",
+      "route": "/settings/connections/host_synth_local/workspace/agents/nx_agent_dispatch/chat",
+      "dependsOn": ["#18", "#25"],
+      "preconditions": ["Fixture model catalog from this fixture."],
+      "steps": [
+        {
+          "action": "Open the model picker from the chat composer.",
+          "target": "model picker trigger",
+          "expect": "Picker lists 'Fixture Mini' and 'Fixture Reasoner' grouped by provider with synthetic connection labels; search filters; keyboard selects and Escape closes."
+        },
+        {
+          "action": "Select Fixture Reasoner in chat A, then open chat B.",
+          "target": "two synthetic chats",
+          "expect": "Chat A keeps Fixture Reasoner; chat B retains its own model; new chat starts from the agent default."
+        },
+        {
+          "action": "Open the picker at 320px dark mode.",
+          "target": "small viewport",
+          "expect": "Picker stays inside viewport bounds, remains scrollable and all options are reachable by keyboard."
+        },
+        {
+          "action": "Reset the chat model to the deployed/default model.",
+          "target": "reset action",
+          "expect": "Model returns to agent default without changing stored agent configuration."
+        }
+      ],
+      "evidence": [
+        "Screenshots of picker at 1320px and 320px dark mode.",
+        "Assertions for per-chat isolation, search, pagination/keyboard and reset."
+      ],
+      "rollbackTrigger": "Picker clipped off-screen, model override leaks between chats, or agent configuration changes unexpectedly."
+    },
+    {
+      "id": "NX-APPROVAL-01",
+      "title": "Approvals queue, inspection and decision states",
+      "route": "/settings/connections/host_synth_local/workspace/approvals",
+      "dependsOn": ["#14", "#15", "#25"],
+      "preconditions": ["Fixture approvals adapter; approve/deny updates local fixture state only."],
+      "steps": [
+        {
+          "action": "Open Approvals and filter by pending/all.",
+          "target": "Approvals page filter",
+          "expect": "Pending synthetic approval apr_synth_001 is listed with requester, action summary, expiry and text status; approved apr_synth_002 is read-only."
+        },
+        {
+          "action": "Open apr_synth_001 and choose Deny, then cancel the confirmation.",
+          "target": "approval detail + confirmation dialog",
+          "expect": "Confirmation explains impact; cancel leaves status pending and returns focus to the trigger."
+        },
+        {
+          "action": "Approve apr_synth_001 with a synthetic reason/confirmation.",
+          "target": "approval detail",
+          "expect": "Only after fixture response succeeds, status changes to Approved with persistent text/status update and focus moves to result; no double-submit."
+        },
+        {
+          "action": "Simulate a stale/already-decided response and a read-only user.",
+          "target": "fixture error/role state",
+          "expect": "Stale state is announced with refresh/recovery; read-only user sees no decision controls and an explanation."
+        }
+      ],
+      "evidence": [
+        "Screenshots of pending list, detail/confirmation, approved result and stale/read-only states.",
+        "Assertions for focus return, status announcement and no premature success state."
+      ],
+      "rollbackTrigger": "Approval action appears before server confirmation, focus trap failure, or privileged controls shown to read-only user."
+    },
+    {
+      "id": "NX-ACTIVITY-01",
+      "title": "Activity filters, run inspector and recovery presentation",
+      "route": "/settings/connections/host_synth_local/workspace/activity/run_synth_001",
+      "dependsOn": ["#15", "#17", "#25"],
+      "preconditions": ["Fixture run/activity adapter."],
+      "steps": [
+        {
+          "action": "Open Activity and filter by failed status and agent Dispatch Assistant.",
+          "target": "Activity filters",
+          "expect": "run_synth_001 is listed with failed text/status; completed run_synth_002 is excluded; filtered empty state offers a clear-filters action."
+        },
+        {
+          "action": "Open run_synth_001 inspector.",
+          "target": "run inspector route",
+          "expect": "Timeline shows user message, approval wait and failed tool step; redacted payload is clearly labelled and contains no secrets; recovery text is visible."
+        },
+        {
+          "action": "Use keyboard to inspect timeline items and copy redacted details.",
+          "target": "timeline/copy controls",
+          "expect": "Items are reachable/focusable with visible focus; copy announces result; no hidden payload values appear."
+        },
+        {
+          "action": "Simulate loading, empty and error states for activity.",
+          "target": "fixture state controls",
+          "expect": "Distinct loading, empty and error states render with retry where appropriate; no fabricated run rows."
+        }
+      ],
+      "evidence": [
+        "Screenshots of filtered list, inspector timeline/recovery, empty and error states.",
+        "Assertions for redaction, filter persistence on back navigation and keyboard access."
+      ],
+      "rollbackTrigger": "Redacted data leaks, filters lost on back navigation, or timeline controls unreachable."
+    },
+    {
+      "id": "NX-DEPLOY-01",
+      "title": "Draft/live status and deploy/rollback confirmation presentation",
+      "route": "/settings/connections/host_synth_local/workspace/agents/nx_agent_dispatch/overview",
+      "dependsOn": ["#12", "#14", "#25"],
+      "preconditions": ["Fixture deploy adapter updates local state only; no deployment call."],
+      "steps": [
+        {
+          "action": "Open Dispatch Assistant overview.",
+          "target": "agent overview",
+          "expect": "Live v2 and Draft v3 with draft changes are clearly labelled; pending changes are not presented as live."
+        },
+        {
+          "action": "Open deploy review and cancel.",
+          "target": "deploy review dialog",
+          "expect": "Dialog lists candidate version, changed fields and impact; cancel changes nothing and returns focus."
+        },
+        {
+          "action": "Confirm synthetic deploy, then simulate rollback confirmation.",
+          "target": "fixture deploy/rollback",
+          "expect": "Status updates only after fixture success; old version remains available for rollback; confirmation explains impact."
+        },
+        {
+          "action": "Simulate blocked/stale deploy response.",
+          "target": "fixture error state",
+          "expect": "Blockers are listed in text with remedy; live status remains unchanged."
+        }
+      ],
+      "evidence": [
+        "Screenshots of draft/live status, deploy review, success and blocked states.",
+        "Assertions that no real deployment request is made and live state is not optimistically advanced on error."
+      ],
+      "rollbackTrigger": "Draft shown as live, success shown before response, or rollback path hidden/broken."
+    }
+  ]
+}

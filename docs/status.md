@@ -4,7 +4,7 @@ Local evidence for the [master checklist](https://github.com/Kasitek-Labs/design
 
 | Issues | Local evidence | Remaining verification or work |
 | --- | --- | --- |
-| #2, #3 | Existing hub and product sources | Record workflows, active consumers, duplicate code and migration risks |
+| #2, #3 | [Source inventory, workflows and 18 risks](adoption/README.md) | Capture baseline screenshots and run product checks before migration |
 | #4, #5, #35, #36 | [Direction and review examples](design-direction.md), Standards and Voice pages | Comparative fixtures, scores and product review |
 | #6, #8, #39 | [Brand kit](../brand/README.md), mark inventory, deterministic exports and versioning. Seven kit checks passed | Confirm provenance, rights and approval. Parent source remains raster |
 | #7, #11 | Private alpha, local tarball and external React consumer test | Compatibility, distribution decision and bundle evidence |
@@ -15,7 +15,7 @@ Local evidence for the [master checklist](https://github.com/Kasitek-Labs/design
 | #20, #21 | React gallery, live examples, API notes and playground | Page templates, editable scenarios and hosting decision |
 | #22, #23 | Hub guidance for agents | Reusable skill and assessment of optional catalogue |
 | #24, #25, #38 | Local browser suites and governance page | CI, compliance diagnostics, accessibility review and release gates |
-| #26–#31 | No product migrations | Verify Nexus and Spectra on one artifact before wider adoption |
+| #26–#31 | [Pilot plans and 31 synthetic workflows](adoption/fixtures/README.md), nine fixture checks passed | Verify Nexus and Spectra on one artifact before wider adoption |
 | #32, #33 | Nine [template categories](../brand/templates), five repositories in two themes. Email and slide downloads verified in development and offline | Brand review and rollout to consumer channels |
 | #34 | Local pack and install | Stable rehearsal after pilot and API review |
 

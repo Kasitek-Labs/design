@@ -1,0 +1,446 @@
+{
+  "meta": {
+    "fixtureVersion": 1,
+    "synthetic": true,
+    "containsRealData": false,
+    "containsSecrets": false,
+    "secretsIncluded": false,
+    "externalCallsRequired": false,
+    "product": "Console, Admin, Labs, Docs and remaining consumers",
+    "pilotIssue": 31,
+    "owner": "design-system",
+    "createdAt": "2026-12-22",
+    "purpose": "Deterministic synthetic acceptance fixture for Console/Admin/remaining-consumer migration #31. Use with local demo/mock data only.",
+    "sourceEvidence": [
+      "kastek/apps/console/src/console/ConsoleApp.tsx",
+      "kastek/apps/console/src/demo/DemoApp.tsx",
+      "kastek/apps/console/test/e2e.mjs",
+      "kastek/apps/admin-site/src/app/(dashboard)/layout.tsx",
+      "kastek/products/agents/web/src/main.tsx",
+      "kastek/apps/labs-site/src/app/layout.tsx",
+      "kastek/apps/docs/astro.config.mjs"
+    ],
+    "requiredMatrices": {
+      "viewports": [1320, 768, 640, 390, 320],
+      "modes": ["light", "dark"],
+      "densities": ["comfortable", "compact"],
+      "zoom": [100, 200],
+      "sizes": {
+        "ui": [14, 16],
+        "content": [15, 18],
+        "code": [13, 14]
+      }
+    },
+    "blockingGaps": [
+      "#28/#29/#30 outcomes",
+      "#25 automated accessibility/visual/package regression checks",
+      "Console CI/artifact/deployment coverage",
+      "design-vs-@kasitek-labs/ui/agent boundary for Agents interface"
+    ]
+  },
+  "data": {
+    "console": {
+      "organisation": {
+        "id": "org_synth_001",
+        "name": "Synthetic Organisation",
+        "plan": "synthetic"
+      },
+      "currentUser": {
+        "id": "person_synth_owner",
+        "name": "Alex Example",
+        "email": "alex@example.test",
+        "role": "Owner"
+      },
+      "people": [
+        {
+          "id": "person_synth_owner",
+          "name": "Alex Example",
+          "email": "alex@example.test",
+          "role": "Owner",
+          "status": "active"
+        },
+        {
+          "id": "person_synth_admin",
+          "name": "Blair Example",
+          "email": "blair@example.test",
+          "role": "Admin",
+          "status": "active"
+        },
+        {
+          "id": "person_synth_member",
+          "name": "Casey Example",
+          "email": "casey@example.test",
+          "role": "Member",
+          "status": "active"
+        },
+        {
+          "id": "person_synth_invited",
+          "name": "Drew Example",
+          "email": "drew@example.test",
+          "role": "Member",
+          "status": "invited"
+        }
+      ],
+      "products": [
+        {
+          "id": "nexus",
+          "name": "Nexus",
+          "description": "Synthetic Nexus access",
+          "memberIds": ["person_synth_owner", "person_synth_admin", "person_synth_member"],
+          "destination": "fixture://product/nexus"
+        },
+        {
+          "id": "ripple",
+          "name": "Ripple",
+          "description": "Synthetic Ripple access",
+          "memberIds": ["person_synth_owner", "person_synth_member"],
+          "destination": "fixture://product/ripple"
+        },
+        {
+          "id": "vessel",
+          "name": "Vessel",
+          "description": "Synthetic Vessel access",
+          "memberIds": ["person_synth_owner"],
+          "destination": "fixture://product/vessel"
+        }
+      ],
+      "connectedServers": [
+        {
+          "id": "server_synth_001",
+          "name": "Synthetic Connected Server",
+          "endpointUrl": "http://127.0.0.1:4301",
+          "status": "online"
+        }
+      ],
+      "apiKeys": [
+        {
+          "id": "key_synth_001",
+          "label": "Synthetic read key",
+          "prefix": "synth_read_",
+          "scopes": ["read"],
+          "createdAt": "2026-12-10T09:00:00.000Z",
+          "lastUsedAt": "2026-12-21T09:00:00.000Z",
+          "revoked": false
+        },
+        {
+          "id": "key_synth_002",
+          "label": "Synthetic write key",
+          "prefix": "synth_write_",
+          "scopes": ["read", "write"],
+          "createdAt": "2026-12-11T09:00:00.000Z",
+          "lastUsedAt": null,
+          "revoked": false
+        }
+      ],
+      "subscriptions": [
+        {
+          "id": "sub_synth_001",
+          "product": "nexus",
+          "plan": "Synthetic Team",
+          "status": "active",
+          "renewsAt": "2027-01-01T00:00:00.000Z"
+        }
+      ],
+      "usage": [
+        {
+          "product": "nexus",
+          "metric": "synthetic_runs",
+          "used": 12,
+          "limit": 100,
+          "unit": "runs",
+          "period": "2026-12"
+        },
+        {
+          "product": "ripple",
+          "metric": "synthetic_contacts",
+          "used": 3,
+          "limit": 50,
+          "unit": "contacts",
+          "period": "2026-12"
+        }
+      ],
+      "invoices": [
+        {
+          "id": "inv_synth_001",
+          "number": "SYNTH-0001",
+          "status": "paid",
+          "amount": 0,
+          "currency": "USD",
+          "issuedAt": "2026-12-01T00:00:00.000Z"
+        }
+      ],
+      "sessions": [
+        {
+          "id": "session_synth_001",
+          "device": "Synthetic Browser",
+          "location": "Synthetic Location",
+          "current": true,
+          "createdAt": "2026-12-22T08:00:00.000Z"
+        }
+      ],
+      "auditEvents": [
+        {
+          "id": "event_synth_001",
+          "type": "product_access_updated",
+          "actorId": "person_synth_owner",
+          "summary": "Synthetic access update",
+          "at": "2026-12-21T09:00:00.000Z"
+        },
+        {
+          "id": "event_synth_002",
+          "type": "invite_sent",
+          "actorId": "person_synth_admin",
+          "summary": "Synthetic invitation created",
+          "at": "2026-12-21T10:00:00.000Z"
+        }
+      ]
+    },
+    "admin": {
+      "agencies": [
+        {
+          "id": "agency_synth_001",
+          "name": "Synthetic Agency One",
+          "status": "active",
+          "clients": 2
+        }
+      ],
+      "customers": [
+        {
+          "id": "customer_synth_001",
+          "product": "nexus",
+          "name": "Synthetic Customer",
+          "email": "customer@example.test",
+          "status": "active"
+        }
+      ],
+      "leads": [
+        {
+          "id": "lead_synth_001",
+          "name": "Synthetic Admin Lead",
+          "email": "admin.lead@example.test",
+          "status": "new"
+        }
+      ],
+      "reports": [
+        {
+          "id": "report_synth_001",
+          "title": "Synthetic monthly report",
+          "status": "draft"
+        }
+      ]
+    },
+    "agents": {
+      "workspace": {
+        "id": "ws_synth_agents_01",
+        "name": "Synthetic Agents Workspace"
+      },
+      "agent": {
+        "id": "agent_synth_001",
+        "name": "Synthetic Support Agent",
+        "status": "live"
+      },
+      "conversation": {
+        "id": "conversation_synth_001",
+        "messages": [
+          { "id": "msg_agents_001", "role": "user", "content": "Synthetic agents question." },
+          { "id": "msg_agents_002", "role": "assistant", "content": "Synthetic agents answer." }
+        ]
+      }
+    },
+    "brandSurfaces": {
+      "labs": {
+        "routes": ["/", "/about", "/products/nexus", "/products/spectra", "/get-quote"],
+        "brandMarks": ["nexus", "spectra", "ripple", "vessel"]
+      },
+      "docs": {
+        "routes": ["/nexus/", "/spectra/", "/ripple/", "/vessel/", "/platform/"],
+        "brandMarks": ["nexus", "spectra", "ripple", "vessel"]
+      }
+    }
+  },
+  "workflows": [
+    {
+      "id": "CS-CONSOLE-01",
+      "title": "Console demo access management and persistence",
+      "route": "console demo mode",
+      "dependsOn": ["#28", "#29", "#30", "#25"],
+      "preconditions": ["Run Vite in --mode demo with local synthetic state; feature flag enabled for pilot."],
+      "steps": [
+        {
+          "action": "Open demo console and verify Local demo label and sample data.",
+          "target": "demo shell",
+          "expect": "Local demo label visible; 3 synthetic product cards and member counts render; no real data/API calls."
+        },
+        {
+          "action": "Open manage access for Nexus, remove/add a synthetic member, then inspect By member matrix.",
+          "target": "Products & access / dialogs",
+          "expect": "Dialog is accessible with focus trap/return; owner remains locked to every product; matrix updates consistently; success feedback appears."
+        },
+        {
+          "action": "Invite a synthetic email, try duplicate/invalid emails, and assign role.",
+          "target": "Invite dialog",
+          "expect": "Validation errors announced and associated; duplicate prevented; pending member appears; no email is sent."
+        },
+        {
+          "action": "Rename organisation invalid then valid; open reset demo confirmation and cancel/confirm; search pages/members.",
+          "target": "General/search/dialogs",
+          "expect": "Validation and confirmation work with focus management; reset restores sample state; search filters results; no native dialogs/injection sinks."
+        },
+        {
+          "action": "Reload, check persistence, then view at 390px/320px.",
+          "target": "storage/responsive",
+          "expect": "Demo edits persist under documented demo key; navigation/dialogs remain reachable; no external requests/console errors."
+        }
+      ],
+      "evidence": [
+        "Screenshots of product cards, dialogs, matrix, validation errors, mobile drawer.",
+        "Assertions for persistence key, focus trap/return, locked owner access and no external calls."
+      ],
+      "rollbackTrigger": "Demo data leaks into production build, native dialog/injection, inaccessible dialog, or state corruption."
+    },
+    {
+      "id": "CS-CONSOLE-02",
+      "title": "Console production fail-closed gate and no sample data",
+      "route": "console production preview",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Build/preview without VITE_OIDC_* config and a configured local OIDC fixture for gate checks."],
+      "steps": [
+        {
+          "action": "Open production preview with no OIDC configuration.",
+          "target": "production build",
+          "expect": "Shows sign-in unavailable with missing configuration names; no sample people/products/events loaded; no console data calls."
+        },
+        {
+          "action": "Inspect built assets/network for demo chunk or synthetic data.",
+          "target": "build output/network",
+          "expect": "Demo chunk/sample data not emitted or requested; zero external requests."
+        },
+        {
+          "action": "Use local OIDC fixture to sign in, then inspect post-login state.",
+          "target": "configured OIDC gate",
+          "expect": "Signed-in session shows Console data unavailable (no console API) rather than fabricated records; callback/logout errors fail closed."
+        }
+      ],
+      "evidence": [
+        "Screenshots of unavailable and signed-in unavailable states.",
+        "Build/network assertions that demo data/chunk are absent in production."
+      ],
+      "rollbackTrigger": "Sample data emitted in production, sign-in fails open, or fabricated records shown."
+    },
+    {
+      "id": "CS-ADMIN-01",
+      "title": "Admin dashboard shell and representative screens",
+      "route": "admin dashboard",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Local synthetic admin fixture/session; no real admin API or production auth."],
+      "steps": [
+        {
+          "action": "Open admin dashboard layout with synthetic session.",
+          "target": "dashboard layout",
+          "expect": "Sidebar/header/nav render with active route; skip/navigation landmarks and focus visible; theme matches approved tokens."
+        },
+        {
+          "action": "Open representative agencies/customers/leads lists with synthetic data.",
+          "target": "dashboard pages",
+          "expect": "Tables/cards show synthetic values, statuses and empty/loading/error states; filters/navigation work; no fabricated records on error."
+        },
+        {
+          "action": "Test a form/dialog flow with validation and cancel/confirm.",
+          "target": "admin interaction",
+          "expect": "Errors associated/announced, focus trapped/returned, success only after local fixture response."
+        },
+        {
+          "action": "Check 320px/200% zoom and Next.js build boundary.",
+          "target": "responsive/build",
+          "expect": "Layout remains usable; server/client boundaries and API route handlers unchanged."
+        }
+      ],
+      "evidence": [
+        "Screenshots of shell/list/form/mobile states.",
+        "Assertions for existing admin tests and no auth/API route changes."
+      ],
+      "rollbackTrigger": "Auth/API route regression, inaccessible navigation/form, or fabricated data."
+    },
+    {
+      "id": "CS-AGENTS-01",
+      "title": "Agents interface shared shell/controls boundary",
+      "route": "/app/overview",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Local synthetic Agents fixture; keep @kasitek-labs/ui/agent unless #28 approves replacement; flag scoped to pilot shell/controls."],
+      "steps": [
+        {
+          "action": "Open Agents overview and navigation with synthetic fixture.",
+          "target": "/app/overview",
+          "expect": "Shared shell/controls render consistently; existing navigation/workspace/sidebar behavior preserved; no product API changes."
+        },
+        {
+          "action": "Open a synthetic agent chat/conversation surface.",
+          "target": "agent surface",
+          "expect": "Existing shared conversation/execution behavior remains correct per #28 boundary; no duplicate agent execution implementation."
+        },
+        {
+          "action": "Run existing Agents browser fixture smoke (if available locally) and mobile check.",
+          "target": "fixture/browser",
+          "expect": "Existing fixture specs pass unchanged; mobile navigation/focus accessible; no external calls."
+        }
+      ],
+      "evidence": [
+        "Screenshots of overview/chat/mobile states.",
+        "Existing Agents fixture test output and boundary note from #28."
+      ],
+      "rollbackTrigger": "Existing agent browser fixtures fail or agent execution semantics change."
+    },
+    {
+      "id": "CS-LABS-DOCS-01",
+      "title": "Labs and Docs brand-only surface checks",
+      "route": "Labs and Docs local builds",
+      "dependsOn": ["#6", "#8", "#28", "#39"],
+      "preconditions": ["Approved brand masters/exports; local static builds; no live deployment or public rollout."],
+      "steps": [
+        {
+          "action": "Open Labs representative routes and verify brand marks/typography/tokens.",
+          "target": "Labs routes from fixture",
+          "expect": "Approved marks render crisply on light/dark surfaces with correct alt/aria; layout/navigation unchanged; no missing assets."
+        },
+        {
+          "action": "Open Docs Nexus/Spectra/Ripple/Vessel sections and verify header/sidebar/favicon/brand.",
+          "target": "Docs routes from fixture",
+          "expect": "Starlight chrome renders approved brand assets; search/sidebar/redirects/in-app help still work; no external requests beyond approved none."
+        },
+        {
+          "action": "Check mobile/320px and build output.",
+          "target": "responsive/build",
+          "expect": "No layout break; asset sizes/licenses recorded; no public deployment performed."
+        }
+      ],
+      "evidence": [
+        "Screenshots of Labs/Docs brand surfaces.",
+        "Existing Labs navigation test and Docs verify output; asset/license list."
+      ],
+      "rollbackTrigger": "Broken links/search/navigation, missing/invalid brand asset, or unauthorized public rollout."
+    },
+    {
+      "id": "CS-EXEC-BENCH-01",
+      "title": "Deferred developer tools recorded unchanged",
+      "route": "execution /ui and kasitek-bench-lab ui",
+      "dependsOn": [],
+      "preconditions": ["No edits in #31."],
+      "steps": [
+        {
+          "action": "Confirm Execution run inspector and Bench Lab cockpit remain outside #31 scope.",
+          "target": "execution/crates/kasitek-execution-server/ui; kasitek-bench-lab/ui",
+          "expect": "Recorded as deferred developer tools with owner/decision; no design adoption claimed or required in #31."
+        },
+        {
+          "action": "Record the deferred decision in the #31 evidence bundle and risk register.",
+          "target": "docs/adoption/pilots/31-console-remaining.md",
+          "expect": "Decision, owner and follow-up trigger are documented without modifying either developer tool."
+        }
+      ],
+      "evidence": [
+        "Decision note in #31 evidence; no code changes."
+      ],
+      "rollbackTrigger": "Not applicable; deferred."
+    }
+  ]
+}

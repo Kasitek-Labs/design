@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "fixtureVersion": 1,
+    "synthetic": true,
+    "containsRealData": false,
+    "containsSecrets": false,
+    "secretsIncluded": false,
+    "externalCallsRequired": false,
+    "product": "Vessel",
+    "pilotIssue": 30,
+    "owner": "design-system",
+    "createdAt": "2026-12-22",
+    "purpose": "Deterministic synthetic acceptance fixture for Vessel white-label isolation migration #30. Use with local fixture servers or mocked tenant contexts only.",
+    "sourceEvidence": [
+      "kastek/products/agency/web/src/lib/tenant-context.ts",
+      "kastek/products/agency/web/src/lib/appearance.ts",
+      "kastek/products/agency/web/src/components/tenant-brand.tsx",
+      "kastek/products/agency/web/src/components/agency-shell.tsx",
+      "kastek/products/agency/web/src/routes.tsx"
+    ],
+    "requiredMatrices": {
+      "viewports": [1320, 768, 640, 390, 320],
+      "modes": ["light", "dark"],
+      "densities": ["comfortable", "compact"],
+      "zoom": [100, 200],
+      "sizes": {
+        "ui": [14, 16],
+        "content": [15, 18],
+        "code": [13, 14]
+      }
+    },
+    "blockingGaps": [
+      "#28 stable API review",
+      "#35 tenant customisation policy and contrast constraints",
+      "#25 automated accessibility/visual/package regression checks",
+      "local synthetic tenant/host test environment"
+    ]
+  },
+  "data": {
+    "tenants": [
+      {
+        "id": "tenant_synth_northwind",
+        "slug": "northwind",
+        "host": "northwind.portal.example.test",
+        "workspaceName": "Northwind Synthetic Studio",
+        "branding": {
+          "displayName": "Northwind Studio",
+          "primaryColor": "#1F6F5C",
+          "secondaryColor": "#0F3D33",
+          "logoRef": "fixture://logo/northwind",
+          "logoAlt": "Northwind Studio synthetic mark",
+          "customDomain": "northwind.portal.example.test",
+          "widgetConfig": {
+            "launcherLabel": "Ask Northwind"
+          }
+        }
+      },
+      {
+        "id": "tenant_synth_southbank",
+        "slug": "southbank",
+        "host": "southbank.portal.example.test",
+        "workspaceName": "Southbank Synthetic Partners",
+        "branding": {
+          "displayName": "Southbank Partners",
+          "primaryColor": "#7A3E9D",
+          "secondaryColor": "#3B1F4D",
+          "logoRef": "fixture://logo/southbank",
+          "logoAlt": "Southbank Partners synthetic mark",
+          "customDomain": "southbank.portal.example.test",
+          "widgetConfig": {
+            "launcherLabel": "Ask Southbank"
+          }
+        }
+      }
+    ],
+    "users": [
+      {
+        "id": "user_synth_partner_owner",
+        "displayName": "Morgan Example",
+        "email": "morgan@example.test",
+        "role": "partner-owner",
+        "tenantIds": ["tenant_synth_northwind", "tenant_synth_southbank"]
+      },
+      {
+        "id": "user_synth_client_northwind",
+        "displayName": "Casey Example",
+        "email": "casey@example.test",
+        "role": "client",
+        "tenantIds": ["tenant_synth_northwind"]
+      },
+      {
+        "id": "user_synth_client_southbank",
+        "displayName": "Devon Example",
+        "email": "devon@example.test",
+        "role": "client",
+        "tenantIds": ["tenant_synth_southbank"]
+      }
+    ],
+    "clients": [
+      {
+        "id": "client_shared_001",
+        "tenantId": "tenant_synth_northwind",
+        "name": "Northwind Client One",
+        "email": "northwind.client@example.test",
+        "status": "active"
+      },
+      {
+        "id": "client_shared_001",
+        "tenantId": "tenant_synth_southbank",
+        "name": "Southbank Client One",
+        "email": "southbank.client@example.test",
+        "status": "active"
+      }
+    ],
+    "leads": [
+      {
+        "id": "lead_shared_001",
+        "tenantId": "tenant_synth_northwind",
+        "name": "Northwind Synthetic Lead",
+        "email": "northwind.lead@example.test",
+        "status": "new"
+      },
+      {
+        "id": "lead_shared_001",
+        "tenantId": "tenant_synth_southbank",
+        "name": "Southbank Synthetic Lead",
+        "email": "southbank.lead@example.test",
+        "status": "contacted"
+      }
+    ],
+    "conversations": [
+      {
+        "id": "conv_shared_001",
+        "tenantId": "tenant_synth_northwind",
+        "clientId": "client_shared_001",
+        "channel": "website",
+        "status": "open",
+        "messages": [
+          {
+            "id": "message_northwind_001",
+            "role": "user",
+            "content": "Northwind synthetic question about services."
+          },
+          {
+            "id": "message_northwind_002",
+            "role": "assistant",
+            "content": "Northwind synthetic answer with a tool result."
+          }
+        ],
+        "toolCalls": [
+          {
+            "id": "tool_northwind_001",
+            "name": "crm.lookup",
+            "status": "done",
+            "detail": "Synthetic Northwind lookup result."
+          }
+        ]
+      },
+      {
+        "id": "conv_shared_001",
+        "tenantId": "tenant_synth_southbank",
+        "clientId": "client_shared_001",
+        "channel": "website",
+        "status": "open",
+        "messages": [
+          {
+            "id": "message_southbank_001",
+            "role": "user",
+            "content": "Southbank synthetic question about pricing."
+          },
+          {
+            "id": "message_southbank_002",
+            "role": "assistant",
+            "content": "Southbank synthetic answer with a different tool result."
+          }
+        ],
+        "toolCalls": [
+          {
+            "id": "tool_southbank_001",
+            "name": "crm.lookup",
+            "status": "done",
+            "detail": "Synthetic Southbank lookup result."
+          }
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "id": "agent_shared_001",
+        "tenantId": "tenant_synth_northwind",
+        "name": "Northwind Synthetic Assistant",
+        "status": "live",
+        "capabilities": ["chat", "tools"]
+      },
+      {
+        "id": "agent_shared_001",
+        "tenantId": "tenant_synth_southbank",
+        "name": "Southbank Synthetic Assistant",
+        "status": "live",
+        "capabilities": ["chat", "tools"]
+      }
+    ],
+    "appearancePreferences": {
+      "northwindUser": {
+        "theme": "light",
+        "accent": "emerald",
+        "density": "comfortable",
+        "reduceMotion": false
+      },
+      "southbankUser": {
+        "theme": "dark",
+        "accent": "violet",
+        "density": "compact",
+        "reduceMotion": true
+      }
+    }
+  },
+  "workflows": [
+    {
+      "id": "VS-BRAND-01",
+      "title": "Tenant branding application and semantic token safety",
+      "route": "/portal/northwind",
+      "dependsOn": ["#28", "#35", "#25"],
+      "preconditions": ["Local fixture serves tenant branding; design pilot flag scoped to portal shell/branding/controls."],
+      "steps": [
+        {
+          "action": "Open Northwind portal with tenant_synth_northwind branding.",
+          "target": "/portal/northwind",
+          "expect": "Display name 'Northwind Studio', synthetic logo (or accessible fallback), primary #1F6F5C and secondary #0F3D33 are applied to brand surfaces only; focus ring remains visible; status success/warning/danger semantics remain distinct."
+        },
+        {
+          "action": "Open Southbank portal with tenant_synth_southbank branding.",
+          "target": "/portal/southbank",
+          "expect": "Southbank name/logo/colors apply; no Northwind color/name remains in DOM/state; contrast remains readable."
+        },
+        {
+          "action": "Switch light/dark and compact/comfortable density on each tenant.",
+          "target": "appearance controls",
+          "expect": "Branding remains legible in both modes; text/controls meet contrast checks; layout remains usable at 320px and 200% zoom."
+        },
+        {
+          "action": "Simulate missing logo and an invalid/unsafe color value.",
+          "target": "fixture branding error state",
+          "expect": "Fallback mark/name renders; unsafe color is rejected or safely normalized; no script/style injection; no broken layout."
+        }
+      ],
+      "evidence": [
+        "Screenshots of both tenants in light/dark and 320px.",
+        "Contrast/focus/status assertions and DOM check that tenant A values are absent in tenant B."
+      ],
+      "rollbackTrigger": "Tenant brand overrides status/focus tokens into unreadable state, unsafe style injection, or branding leaks across tenants."
+    },
+    {
+      "id": "VS-ISOLATION-01",
+      "title": "Tenant isolation across switching, storage and overlapping IDs",
+      "route": "/app/businesses",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Both synthetic tenants have identical local client/lead/conversation/agent IDs with distinct content."],
+      "steps": [
+        {
+          "action": "As partner owner open Northwind clients/leads/conversations, then switch to Southbank.",
+          "target": "tenant switcher/host switch",
+          "expect": "Southbank shows only Southbank Client/Lead/Conversation data; no Northwind names/messages/tool results remain in DOM or cached selections."
+        },
+        {
+          "action": "Open deep link for conv_shared_001 while in Northwind, switch tenant, then reload.",
+          "target": "deep link + switch",
+          "expect": "Conversation resolves to current tenant only; stale selection clears; unauthorized tenant URL yields denied/not-found without restricted metadata."
+        },
+        {
+          "action": "Inspect browser storage/session state after switching.",
+          "target": "browser context",
+          "expect": "No tenant A private content/tokens persist into tenant B context; only non-sensitive preference/session metadata as allowed by existing app."
+        },
+        {
+          "action": "Sign in as client user for Northwind and attempt Southbank routes.",
+          "target": "role/host isolation",
+          "expect": "Access denied without leaking Southbank names/IDs; no write controls shown."
+        }
+      ],
+      "evidence": [
+        "Screenshots/DOM assertions before/after tenant switch and denied access.",
+        "Storage inspection output showing no cross-tenant content."
+      ],
+      "rollbackTrigger": "Any cross-tenant visibility, stale DOM/cache, or unauthorized deep-link data disclosure."
+    },
+    {
+      "id": "VS-AGENT-01",
+      "title": "Client-agent conversation and shared execution boundary",
+      "route": "/clients/client_shared_001/agent",
+      "dependsOn": ["#28", "#18", "#25"],
+      "preconditions": ["Fixture adapter serves authorized synthetic conversation; keep @kasitek-labs/ui/agent unless #28 approves design replacement."],
+      "steps": [
+        {
+          "action": "Open Northwind client agent conversation.",
+          "target": "/clients/client_shared_001/agent",
+          "expect": "Only Northwind synthetic messages/tool result render; composer/read-only state matches role; no Southbank content."
+        },
+        {
+          "action": "Open read-only/denied client state.",
+          "target": "role/error fixture",
+          "expect": "Composer/actions hidden or disabled with explanation; restricted names/IDs not revealed."
+        },
+        {
+          "action": "Inspect storage/DOM/network while viewing conversation.",
+          "target": "browser context",
+          "expect": "No credentials/tokens in DOM/storage; no external requests; execution surface remains consistent with approved shared module boundary."
+        }
+      ],
+      "evidence": [
+        "Screenshots of authorized/read-only conversation states.",
+        "Assertions for tenant-scoped content, no secrets and boundary decision from #28."
+      ],
+      "rollbackTrigger": "Cross-tenant message/tool leak, secret exposure, or unauthorized composer action."
+    },
+    {
+      "id": "VS-PREFS-01",
+      "title": "User appearance preferences remain separate from tenant branding",
+      "route": "/app/appearance",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Existing preference storage keys preserved; flag toggled for comparison."],
+      "steps": [
+        {
+          "action": "Set Northwind user appearance to light/emerald/comfortable and Southbank user to dark/violet/compact.",
+          "target": "/app/appearance",
+          "expect": "Each user's theme/accent/density persists correctly; tenant brand colors still apply to branded surfaces; preference and branding do not overwrite each other."
+        },
+        {
+          "action": "Toggle pilot flag off, reload, then toggle on.",
+          "target": "flag rollback",
+          "expect": "Preferences survive both directions; old UI uses original keys; new UI maps valid values without deleting legacy storage."
+        },
+        {
+          "action": "Reload and switch tenant/domain.",
+          "target": "reload/tenant switch",
+          "expect": "No tenant branding value is stored as a user accent preference; no preference from tenant A bleeds into tenant B."
+        }
+      ],
+      "evidence": [
+        "Screenshots and storage snapshots before/after flag toggle and tenant switch.",
+        "Assertions for preference persistence and separation from tenant brand tokens."
+      ],
+      "rollbackTrigger": "Preference reset on flag toggle, tenant brand written into user preference, or cross-tenant preference leak."
+    },
+    {
+      "id": "VS-ROLLBACK-01",
+      "title": "Flag-off rollback preserves tenant UI and data",
+      "route": "/portal/northwind",
+      "dependsOn": ["#28", "#25"],
+      "preconditions": ["Pilot branch build with flag on and off; local fixture tenants."],
+      "steps": [
+        {
+          "action": "Capture pilot-on state, then rebuild with VITE_VESSEL_DESIGN_PILOT off (or revert pilot imports) and reload.",
+          "target": "build/flag toggle",
+          "expect": "Legacy Vessel UI renders with Northwind branding and same synthetic data; no missing styles/JS errors; existing navigation/roles work."
+        },
+        {
+          "action": "Repeat for Southbank and client user.",
+          "target": "tenant/client rollback",
+          "expect": "Both tenants and roles remain functional; no stale design assets required; no data/schema change needed."
+        },
+        {
+          "action": "Verify appearance preferences and tenant branding after rollback.",
+          "target": "post-rollback state",
+          "expect": "Original preference keys and tenant branding still apply correctly."
+        }
+      ],
+      "evidence": [
+        "Before/after rollback screenshots and test output.",
+        "Confirmation that only frontend artifact/flag changed; no database/API/tenant model change."
+      ],
+      "rollbackTrigger": "Rollback breaks branding/auth/data or requires data/schema change."
+    }
+  ]
+}
