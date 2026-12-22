@@ -11,7 +11,7 @@ function classes(...values: (string | undefined | false)[]) {
 }
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   loading?: boolean;
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -39,6 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           "kt-btn",
           "kt-" + variant,
           size === "sm" && "kt-sm",
+          size === "lg" && "kt-lg",
           className,
         )}
       >
@@ -71,10 +72,11 @@ export const Input = forwardRef<
     <input {...props} className={classes("kt-input", className)} ref={ref} />
   );
 });
-export const Select = forwardRef<
+/** Native operating-system picker; the styled Select lives in controls. */
+export const NativeSelect = forwardRef<
   HTMLSelectElement,
   ComponentPropsWithoutRef<"select">
->(function Select({ className, ...props }, ref) {
+>(function NativeSelect({ className, ...props }, ref) {
   return (
     <select {...props} className={classes("kt-input", className)} ref={ref} />
   );

@@ -1,5 +1,6 @@
 import { type Appearance, accents, defaults } from "./provider.js";
-import { Select, Button } from "./primitives.js";
+import { Button } from "./primitives.js";
+import { Select } from "./controls.js";
 import { useId } from "react";
 const sizes = [
   ["uiSize", "Interface"],
@@ -22,20 +23,21 @@ export function AppearanceSettings({
     label: string,
     options: readonly Appearance[K][],
   ) {
+    const labelId = `${id}-${key}-label`;
+    const choices = options.map((option) => ({
+      value: option,
+      label: option[0].toUpperCase() + option.slice(1),
+    }));
     return (
-      <label className="kt-preference">
-        <span>{label}</span>
+      <div className="kt-preference">
+        <span id={labelId}>{label}</span>
         <Select
+          aria-labelledby={labelId}
           value={value[key]}
-          onChange={(e) => onChange({ ...value, [key]: e.target.value })}
-        >
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option[0].toUpperCase() + option.slice(1)}
-            </option>
-          ))}
-        </Select>
-      </label>
+          options={choices}
+          onChange={(next) => onChange({ ...value, [key]: next })}
+        />
+      </div>
     );
   }
   return (

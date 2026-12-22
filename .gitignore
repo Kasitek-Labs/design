@@ -2,3 +2,4 @@ node_modules/
 dist/
 artifacts/
 *.tsbuildinfo
+/packages/design/src/generated-marks.ts

@@ -22,6 +22,7 @@
   --kt-muted: light-dark(#616773, #aaaab4);
   --kt-green: light-dark(#006f5b, #47d5b2);
   --kt-red: light-dark(#b02a22, #f39891);
+  --kt-on-accent: light-dark(#fff, #141416);
   --kt-accent: var(--kt-green);
   --kt-sm: max(0.6875rem, calc(var(--kt-ui) * 0.92857));
   --kt-caption: max(0.6875rem, calc(var(--kt-ui) * 0.85714));
@@ -73,6 +74,22 @@
 .kt-design :focus-visible {
   outline: 2px solid var(--kt-accent);
   outline-offset: 2px;
+}
+/* Text entry signals focus with a single accent border, not a second outline. */
+.kt-design
+  :is(
+    input.kt-input,
+    textarea.kt-input,
+    select.kt-input,
+    .kt-composer textarea
+  ):focus-visible {
+  outline: none;
+}
+.kt-design
+  :is(input.kt-input, textarea.kt-input, select.kt-input):focus:not(
+    [aria-invalid="true"]
+  ) {
+  border-color: var(--kt-accent);
 }
 .kt-mark {
   display: inline-flex;
@@ -148,22 +165,27 @@
   border-color: transparent;
   color: var(--kt-muted);
 }
-.kt-btn:hover:enabled {
+.kt-btn:is(.kt-secondary, .kt-ghost):hover:enabled {
   background: var(--kt-hover);
   color: var(--kt-ink);
 }
 .kt-btn.kt-primary,
 .kt-btn.kt-danger {
-  background: var(--kt-ink);
+  --kt-button-fill: var(--kt-ink);
+  background: var(--kt-button-fill);
   color: var(--kt-bg);
   border-color: transparent;
 }
 .kt-btn.kt-danger {
-  background: var(--kt-red);
+  --kt-button-fill: var(--kt-red);
 }
 .kt-btn:is(.kt-primary, .kt-danger):hover:enabled {
-  filter: brightness(0.92);
-  color: var(--kt-bg);
+  background: color-mix(in srgb, var(--kt-button-fill) 88%, var(--kt-bg));
+}
+.kt-btn.kt-lg {
+  --kt-control: calc(var(--kt-ui) * 3);
+  padding: 0.55em 1.1em;
+  font-size: var(--kt-ui);
 }
 .kt-sm {
   --kt-control: calc(var(--kt-ui) * 2.14);
@@ -393,7 +415,6 @@ textarea.kt-input {
 }
 .kt-composer:focus-within {
   border-color: var(--kt-accent);
-  box-shadow: 0 0 0 2px var(--kt-soft);
 }
 .kt-composer textarea {
   resize: none;

@@ -51,7 +51,7 @@ function assertCssIsolation() {
     /@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g,
     "",
   );
-  css = css.replace(/@(?:media|supports)[^{]*\{/g, "");
+  css = css.replace(/@(?:media|supports|container)[^{]*\{/g, "");
   const selectors = [...css.matchAll(/([^{}]+)\{/g)]
     .flatMap((match) => {
       const parts = [];
@@ -142,7 +142,7 @@ function writeConsumer(tarball) {
     join(src, "main.tsx"),
     `import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AppearanceSettings, Badge, Button, Callout, Card, DesignProvider, IconButton, Modal, PasswordField, Select, Switch, Text, Textarea, TextField, defaults, type Appearance} from '@kasitek-labs/design'
+import {AppearanceSettings, Badge, Button, Callout, Card, DatePicker, DesignProvider, IconButton, Modal, PasswordField, Select, Switch, Text, Textarea, TextField, defaults, type Appearance} from '@kasitek-labs/design'
 import {DataTable, type Sort} from '@kasitek-labs/design/table'
 import {ChatComposer} from '@kasitek-labs/design/chat'
 import {ProductMark} from '@kasitek-labs/design/brand'
@@ -184,9 +184,10 @@ function App() {
           </div>
           <TextField label="Project" id="project" value={note} onChange={(event) => setNote(event.target.value)} hint="Shown in the sidebar" />
           <PasswordField label="Secret" defaultValue="s3cret" />
-          <label>Role<Select defaultValue="Viewer"><option>Viewer</option><option>Admin</option></Select></label>
+          <Select label="Role" name="role" defaultValue="viewer" options={[{value: 'viewer', label: 'Viewer'}, {value: 'admin', label: 'Admin'}]} />
           <label>Notes<Textarea rows={2} /></label>
           <Switch label="Notifications" defaultChecked />
+          <div style={{maxWidth: '20em'}}><DatePicker label="Launch date" name="launch" defaultValue={new Date(2026, 11, 21)} /></div>
           <Text variant="content" id="content">Reading text</Text>
           <pre><Text variant="code" id="code">npm run build</Text></pre>
           <AppearanceSettings value={prefs} onChange={setPrefs} resetTo={starting} />
@@ -381,8 +382,23 @@ async function exercise(browser, origin) {
   assert.deepEqual(styled.currentRows, ["Nexus", "Spectra", "Ripple"]);
   check("subpath exports render: icons, brand marks and table");
 
+  // Custom Select: open the listbox, choose with the keyboard, and post the value through a hidden input.
+  const role = page.getByRole("combobox", { name: "Role" });
+  assert.equal(await role.getAttribute("aria-expanded"), "false");
+  await role.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.waitForSelector('[role="listbox"]');
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  assert.equal(await role.innerText(), "Admin");
+  assert.equal(await page.locator('input[name="role"]').inputValue(), "admin");
+  assert.equal(await page.locator('[role="listbox"]').count(), 0);
+  check("custom select listbox works through keyboard and hidden input");
+
   // Dark mode through the exported settings component; other prefs stay put.
-  await page.getByLabel("Colour mode").selectOption("dark");
+  await page.getByRole("combobox", { name: "Colour mode" }).click();
+  await page.getByRole("option", { name: "Dark", exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('[role="listbox"]'));
   const dark = await page.evaluate(() => ({
     data: { ...document.querySelector(".kt-design").dataset },
     primary: getComputedStyle(document.querySelector("#open")).backgroundColor,
@@ -403,6 +419,39 @@ async function exercise(browser, origin) {
     "dark nexus accent is applied",
   );
   check("mode switch updates light-dark() colours and keeps other preferences");
+
+  // Date picker dialog from the installed package.
+  const launchField = page
+    .locator(".kt-datepicker")
+    .filter({ hasText: "Launch date" });
+  assert.equal(
+    await page.getByLabel("Launch date").inputValue(),
+    "Dec 21, 2026",
+  );
+  assert.equal(
+    await page.locator('input[name="launch"]').inputValue(),
+    "2026-12-21",
+  );
+  await launchField.locator('button[aria-haspopup="dialog"]').click();
+  const dateDialog = page.locator(".kt-datepicker-popover");
+  await dateDialog.waitFor();
+  assert.equal(
+    await dateDialog.evaluate((el) => el.matches(":popover-open")),
+    true,
+  );
+  await dateDialog.locator('[data-date="2026-12-24"]').click();
+  await page.waitForFunction(
+    () => !document.querySelector(".kt-datepicker-popover"),
+  );
+  assert.equal(
+    await page.getByLabel("Launch date").inputValue(),
+    "Dec 24, 2026",
+  );
+  assert.equal(
+    await page.locator('input[name="launch"]').inputValue(),
+    "2026-12-24",
+  );
+  check("date picker dialog works through the installed package");
 
   await page.getByRole("button", { name: /Runs/ }).click();
   const sorted = await page
@@ -470,6 +519,8 @@ try {
     "dist/brand.js",
     "dist/chat.js",
     "dist/table.js",
+    "dist/integrations.js",
+    "dist/marks-NOTICE.txt",
   ]) {
     assert(files.includes(file), `tarball is missing ${file}`);
   }
@@ -488,6 +539,27 @@ try {
   writeConsumer(tarball);
   run("npm", ["install", "--no-audit", "--no-fund", "--prefer-offline"], tmp);
   check("tarball installs into an empty project outside the workspace");
+  const entries = JSON.parse(
+    readFileSync(join(pkgDir, "package.json"), "utf8"),
+  ).exports;
+  for (const [path, entry] of Object.entries(entries)) {
+    if (typeof entry === "string") continue;
+    for (const file of [entry.import, entry.types])
+      assert(files.includes(file.slice(2)), "Missing packaged entry " + file);
+    const id = "@kasitek-labs/design" + path.slice(1);
+    run(
+      "node",
+      [
+        "--input-type=module",
+        "-e",
+        `import * as library from "${id}"; if(!Object.keys(library).length) throw Error("Empty entry ${id}");`,
+      ],
+      tmp,
+    );
+  }
+  check(
+    "every public JS entry imports from the installed package and ships type declarations",
+  );
 
   run("npm", ["run", "check"], tmp);
   check("consumer type-checks against the published .d.ts files");

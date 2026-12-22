@@ -2,13 +2,14 @@ import { useState, useRef, useEffect } from "react";
 import {
   Badge,
   Button,
-  Card,
   Callout,
-  Input,
+  Card,
   IconButton,
+  Input,
   Modal,
   PasswordField,
   Select,
+  type SelectOption,
   Switch,
   Text,
   Textarea,
@@ -16,13 +17,19 @@ import {
 } from "@kasitek-labs/design";
 import { DataTable, type Sort } from "@kasitek-labs/design/table";
 import { ChatComposer } from "@kasitek-labs/design/chat";
-import { ProductMark, type Product } from "@kasitek-labs/design/brand";
 import {
-  Plus,
-  UserPlus,
+  ProductMark,
+  productBrands,
+  type MarkSurface,
+  type Product,
+} from "@kasitek-labs/design/brand";
+import {
   Check,
+  CircleAlert,
   CircleCheck,
-  Copy,
+  Plus,
+  Search,
+  UserPlus,
 } from "@kasitek-labs/design/icons";
 
 const products: Array<{
@@ -35,18 +42,45 @@ const products: Array<{
   { name: "ripple", status: "Draft", runs: 36 },
   { name: "vessel", status: "Paused", runs: 159 },
 ];
-const tones = { Live: "success", Draft: "neutral", Paused: "warning" } as const;
-export function Projects({ search = false }) {
+
+const tones = {
+  Live: "success",
+  Draft: "neutral",
+  Paused: "warning",
+} as const;
+
+const assistantOptions: SelectOption[] = [
+  { value: "Nexus", label: "Nexus" },
+  { value: "Spectra", label: "Spectra" },
+];
+const roleOptions: SelectOption[] = [
+  { value: "Viewer", label: "Viewer" },
+  { value: "Editor", label: "Editor" },
+  { value: "Admin", label: "Admin" },
+];
+const markSizeOptions: SelectOption[] = [16, 24, 36, 48].map((n) => ({
+  value: String(n),
+  label: n + " px",
+}));
+const markSurfaceOptions: SelectOption<MarkSurface>[] = [
+  { value: "auto", label: "Auto" },
+  { value: "dark", label: "On dark" },
+  { value: "light", label: "On light" },
+  { value: "mono", label: "Monochrome" },
+];
+
+export function ProjectsDemo({ search = false }: { search?: boolean }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort<"name" | "status" | "runs">>();
   const rows = products.filter((p) => p.name.includes(query.toLowerCase()));
-  if (sort)
+  if (sort) {
     rows.sort(
       (a, b) =>
         String(a[sort.key]).localeCompare(String(b[sort.key]), "en", {
           numeric: true,
         }) * (sort.direction === "asc" ? 1 : -1),
     );
+  }
   return (
     <div className="stack">
       {search && (
@@ -71,7 +105,7 @@ export function Projects({ search = false }) {
             sortable: true,
             cell: (p) => (
               <span className="product">
-                <ProductMark product={p.name} size={17} />
+                <ProductMark product={p.name} size={18} />
                 <span aria-hidden>{p.name}</span>
               </span>
             ),
@@ -93,11 +127,13 @@ export function Projects({ search = false }) {
     </div>
   );
 }
-export function Chat() {
+
+export function ChatDemo() {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [model, setModel] = useState("Nexus");
+
   useEffect(() => {
     if (!busy) return;
     const id = window.setTimeout(() => {
@@ -106,6 +142,7 @@ export function Chat() {
     }, 1800);
     return () => window.clearTimeout(id);
   }, [busy, model]);
+
   return (
     <Card className="stack">
       <div className="row">
@@ -144,21 +181,19 @@ export function Chat() {
             aria-label="Assistant"
             disabled={busy}
             value={model}
-            onChange={(e) => setModel(e.target.value)}
-          >
-            <option>Nexus</option>
-            <option>Spectra</option>
-          </Select>
+            options={assistantOptions}
+            onChange={(next) => setModel(next)}
+          />
         }
       />
     </Card>
   );
 }
-export function Actions() {
+
+export function ButtonsDemo() {
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [added, setAdded] = useState(false);
+
   useEffect(() => {
     if (!pending) return;
     const id = setTimeout(() => {
@@ -167,12 +202,13 @@ export function Actions() {
     }, 1200);
     return () => clearTimeout(id);
   }, [pending]);
+
   return (
     <div className="stack">
       <Card className="stack">
-        <h2>Buttons</h2>
+        <h2>Variants</h2>
         <div className="row start">
-          <Button variant="primary" onClick={() => setOpen(true)}>
+          <Button variant="primary">
             <Plus />
             New project
           </Button>
@@ -199,19 +235,37 @@ export function Actions() {
             onClick={() => {
               setSaved(false);
               setPending(false);
-              setAdded(false);
             }}
           >
             Reset
           </Button>
+          <Button variant="danger">Delete</Button>
           <Button disabled>Deploy</Button>
         </div>
-        {added && (
-          <Callout tone="success" role="status">
-            Project created in preview.
-          </Callout>
-        )}
       </Card>
+      <Card className="stack">
+        <h2>Sizes &amp; icon buttons</h2>
+        <div className="row start">
+          <Button size="sm" variant="primary">
+            Small primary
+          </Button>
+          <Button>Medium</Button>
+          <Button size="lg">Large</Button>
+          <IconButton label="Search items" variant="secondary">
+            <Search />
+          </IconButton>
+          <IconButton label="Add item" variant="ghost">
+            <Plus />
+          </IconButton>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+export function FeedbackDemo() {
+  return (
+    <div className="stack">
       <Card className="stack">
         <h2>Badges</h2>
         <div className="row start">
@@ -231,41 +285,51 @@ export function Actions() {
             All checks passed.
           </span>
         </Callout>
+        <Callout tone="warning">
+          <span className="row start">
+            <CircleAlert size={16} />
+            Rate limit approaching.
+          </span>
+        </Callout>
         <Callout tone="danger">
           Build failed. Check the deployment logs.
         </Callout>
       </Card>
-      <Modal open={open} title="New project" onClose={() => setOpen(false)}>
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setOpen(false);
-            setAdded(true);
-          }}
-        >
-          <TextField
-            data-autofocus
-            label="Project name"
-            required
-            pattern=".*\S.*"
-          />
-          <div className="row end">
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="primary" type="submit">
-              Create project
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }
-export function Forms() {
+
+export function SurfaceDemo() {
+  return (
+    <div className="stack">
+      <Card className="stack">
+        <div className="row">
+          <h2>Workspace summary</h2>
+          <Badge tone="success">Active</Badge>
+        </div>
+        <Text variant="ui">Interface text follows the UI size preference.</Text>
+        <Text variant="content">
+          Reading text adapts independently for messages, docs and summaries.
+        </Text>
+        <pre>
+          <Text variant="code">
+            import &#123; Card, Text &#125; from '@kasitek-labs/design'
+          </Text>
+        </pre>
+        <Text variant="muted">
+          Secondary labels remain legible at 11px minimum.
+        </Text>
+      </Card>
+    </div>
+  );
+}
+
+export function FormsDemo() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+
   return (
     <div className="stack">
       <Card>
@@ -297,20 +361,13 @@ export function Forms() {
               setError("");
             }}
           />
-          <label>
-            Role
-            <Select defaultValue="Viewer">
-              <option>Viewer</option>
-              <option>Editor</option>
-              <option>Admin</option>
-            </Select>
-          </label>
+          <Select label="Role" defaultValue="Viewer" options={roleOptions} />
           <label>
             Message
             <Textarea rows={3} />
           </label>
           <Switch label="Send a welcome message" defaultChecked />
-          <div className="row">
+          <div className="row start">
             <Button type="submit" variant="primary">
               <UserPlus />
               Preview invite
@@ -324,44 +381,111 @@ export function Forms() {
         </form>
       </Card>
       <Card className="stack">
-        <h2>Password</h2>
+        <h2>Workspace fields</h2>
+        <label>
+          Project name
+          <Input placeholder="Project name" />
+        </label>
         <PasswordField
           autoComplete="new-password"
           label="Demo password"
           defaultValue="test-only"
         />
+        <TextField label="Workspace ID" defaultValue="ws_preview_01" disabled />
       </Card>
     </div>
   );
 }
-export function Snippet({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  const ref = useRef<HTMLPreElement>(null);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-    } catch {
-      if (ref.current) {
-        const range = document.createRange();
-        range.selectNodeContents(ref.current);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
-    }
-  }
+
+export function ModalDemo() {
+  const [open, setOpen] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  return (
+    <Card className="stack">
+      <h2>Confirmation &amp; form dialog</h2>
+      <div className="row start">
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          <Plus />
+          New project
+        </Button>
+        {added && (
+          <Button variant="ghost" onClick={() => setAdded(false)}>
+            Reset
+          </Button>
+        )}
+      </div>
+      {added && (
+        <Callout tone="success" role="status">
+          Project created in preview.
+        </Callout>
+      )}
+      <Modal open={open} title="New project" onClose={() => setOpen(false)}>
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setOpen(false);
+            setAdded(true);
+          }}
+        >
+          <TextField
+            data-autofocus
+            label="Project name"
+            required
+            pattern=".*\S.*"
+          />
+          <div className="row end">
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit">
+              Create project
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </Card>
+  );
+}
+
+export function BrandMarkDemo() {
+  const [size, setSize] = useState(36);
+  const [surface, setSurface] = useState<MarkSurface>("auto");
+
   return (
     <Card className="stack">
       <div className="row">
-        <h2>React</h2>
-        <IconButton label={copied ? "Copied" : "Copy code"} onClick={copy}>
-          {copied ? <Check /> : <Copy />}
-        </IconButton>
+        <h2>Interactive preview</h2>
+        <div className="row start">
+          <Select
+            aria-label="Mark size"
+            value={String(size)}
+            options={markSizeOptions}
+            onChange={(next) => setSize(Number(next))}
+          />
+          <Select
+            aria-label="Mark surface"
+            value={surface}
+            options={markSurfaceOptions}
+            onChange={(next) => setSurface(next)}
+          />
+        </div>
       </div>
-      <pre ref={ref}>
-        <Text variant="code">{code}</Text>
-      </pre>
+      <div
+        className={
+          surface === "light"
+            ? "brand-stage is-light"
+            : surface === "dark"
+              ? "brand-stage is-dark"
+              : "brand-stage"
+        }
+      >
+        {productBrands.map((brand) => (
+          <div className="brand-cell" key={brand.id}>
+            <ProductMark product={brand.id} size={size} surface={surface} />
+            <Text variant="muted">{brand.name}</Text>
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }

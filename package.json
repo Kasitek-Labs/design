@@ -6,10 +6,10 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run build -w @kasitek-labs/design && npm run dev -w @kasitek-labs/catalogue",
+    "dev": "npm run build -w @kasitek-labs/design && npm run dev -w @kasitek-labs/design-site",
     "build": "npm run build --workspaces",
-    "test": "npm run build && node tests/catalogue.mjs && node tests/consumer.mjs",
-    "format": "prettier --write 'packages/design/src/*.{css,tsx,ts}' 'apps/catalogue/src/*.{css,tsx}' 'tests/*.mjs' 'packages/design/*.mjs' '*.json' 'packages/*/*.json' 'apps/*/*.json'"
+    "test": "npm run build && node tests/site.mjs && node tests/consumer.mjs && node tests/controls.mjs && node tests/datetime.mjs && node tests/navigation.mjs && node tests/editor.mjs && node tests/shell.mjs && node tests/charts.mjs && node tests/conversation.mjs",
+    "format": "prettier --write 'packages/design/src/*.{css,tsx,ts}' 'apps/site/src/**/*.{css,ts,tsx}' 'tests/*.mjs' 'packages/design/*.mjs' '*.json' 'packages/*/*.json' 'apps/*/*.json'"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

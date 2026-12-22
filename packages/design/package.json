@@ -31,10 +31,26 @@
       "types": "./dist/table.d.ts",
       "import": "./dist/table.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./integrations": {
+      "types": "./dist/integrations.d.ts",
+      "import": "./dist/integrations.js"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "import": "./dist/editor.js"
+    },
+    "./shell": {
+      "types": "./dist/shell.d.ts",
+      "import": "./dist/shell.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "import": "./dist/charts.js"
+    }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node assets.mjs",
+    "build": "node generate-marks.mjs && tsc -p tsconfig.json && node assets.mjs",
     "prepack": "npm run build"
   },
   "peerDependencies": {
@@ -42,7 +58,8 @@
     "react-dom": "^18.3.1 || ^19.0.0"
   },
   "dependencies": {
-    "lucide-react": "0.577.0"
+    "lucide-react": "0.577.0",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "^5.3.0",
