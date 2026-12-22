@@ -929,3 +929,382 @@
     transition: none;
   }
 }
+
+/* Skip link --------------------------------------------------------------- */
+
+.kt-skip-link {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 20;
+  max-width: calc(100% - 0.9rem);
+  padding: 0.45em 0.75em;
+  border-radius: var(--kt-radius);
+  background: var(--kt-accent);
+  color: var(--kt-on-accent);
+  box-shadow: 0 4px 16px #00000033;
+  font-size: var(--kt-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transform: translateY(-200%);
+  transition: transform 0.14s ease;
+}
+.kt-skip-link:focus {
+  transform: translateY(0);
+}
+.kt-skip-link:focus-visible {
+  outline: 2px solid var(--kt-ink);
+  outline-offset: 2px;
+}
+
+/* ContextMenu ------------------------------------------------------------- */
+
+.kt-context-region {
+  min-width: 0;
+  max-width: 100%;
+}
+.kt-menu-shortcut {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--kt-muted);
+  font-family: var(--kt-mono);
+  font-size: var(--kt-caption);
+  line-height: 1.35;
+}
+.kt-context-menu .kt-menu-item {
+  align-items: flex-start;
+}
+.kt-context-menu .kt-menu-text {
+  flex: 1;
+}
+.kt-context-menu .kt-menu-icon {
+  margin-top: 0.1em;
+}
+
+/* NotificationCentre ------------------------------------------------------ */
+
+.kt-notif {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.kt-notif-trigger {
+  position: relative;
+  flex: none;
+}
+.kt-notif-badge {
+  position: absolute;
+  top: -0.3em;
+  right: -0.3em;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: var(--kt-red);
+  color: light-dark(#fff, #141416);
+  font-size: max(0.6875rem, 0.6875rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.kt-notif-panel {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: min(22rem, calc(100vw - 16px));
+  max-height: min(70dvh, 30rem);
+  overflow: hidden;
+  border: 1px solid var(--kt-strong);
+  border-radius: 12px;
+  background: var(--kt-surface);
+  color: var(--kt-ink);
+  box-shadow: 0 12px 45px #00000038;
+  font-size: var(--kt-ui);
+  line-height: 1.45;
+}
+.kt-design.kt-notif-panel {
+  background: var(--kt-surface);
+  color: var(--kt-ink);
+  font-size: var(--kt-ui);
+}
+.kt-notif-panel:focus-visible {
+  outline: 2px solid var(--kt-accent);
+  outline-offset: -2px;
+}
+.kt-notif-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex: none;
+  min-width: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--kt-line);
+  background: var(--kt-bg);
+}
+.kt-notif-heading {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.kt-notif-heading h2 {
+  margin: 0;
+  font-size: var(--kt-ui);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.kt-notif-state {
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  line-height: 1.4;
+}
+.kt-notif-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kt-notif-list {
+  display: grid;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+}
+.kt-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+  min-width: 0;
+  padding: 0.55em 0.5em;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.kt-notif-item:hover {
+  background: var(--kt-hover);
+}
+.kt-notif-item[data-read="false"] {
+  background: color-mix(in srgb, var(--kt-accent) 6%, transparent);
+}
+.kt-notif-item-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--kt-soft);
+  color: var(--kt-accent);
+}
+.kt-notif-item-icon[data-tone="success"] {
+  background: color-mix(in srgb, var(--kt-green) 12%, transparent);
+  color: var(--kt-green);
+}
+.kt-notif-item-icon[data-tone="warning"] {
+  background: color-mix(in srgb, #edb865 16%, transparent);
+  color: light-dark(#875000, #edb865);
+}
+.kt-notif-item-icon[data-tone="danger"] {
+  background: color-mix(in srgb, var(--kt-red) 12%, transparent);
+  color: var(--kt-red);
+}
+.kt-notif-item-icon svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.8;
+}
+.kt-notif-item-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.kt-notif-item-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--kt-sm);
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.kt-notif-item[data-read="true"] .kt-notif-item-title {
+  font-weight: 450;
+}
+.kt-notif-item-title:hover {
+  color: var(--kt-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kt-notif-item-title:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--kt-accent);
+  outline-offset: 2px;
+}
+.kt-notif-item-desc {
+  margin: 0;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.kt-notif-item-time {
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  line-height: 1.35;
+}
+.kt-notif-unread {
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--kt-accent);
+}
+.kt-notif-dismiss {
+  flex: none;
+}
+.kt-notif-empty {
+  padding: 1.2rem 1rem;
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+  text-align: center;
+}
+
+/* ApiKeyField ------------------------------------------------------------- */
+
+.kt-apikey-control {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.kt-apikey-control .kt-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--kt-mono);
+  font-size: var(--kt-code);
+  letter-spacing: 0.01em;
+}
+.kt-apikey-control .kt-btn {
+  flex: none;
+}
+.kt-apikey > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* OfflineState ------------------------------------------------------------ */
+
+.kt-offline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: var(--kt-pad);
+  border: 1px solid var(--kt-line);
+  border-radius: 10px;
+  background: var(--kt-surface);
+  color: var(--kt-ink);
+  font-size: var(--kt-ui);
+}
+.kt-offline[data-status="offline"],
+.kt-offline[data-status="disconnected"] {
+  border-color: color-mix(in srgb, var(--kt-red) 26%, var(--kt-line));
+}
+.kt-offline-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: var(--kt-hover);
+  color: var(--kt-muted);
+}
+.kt-offline-icon svg {
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 1.7;
+}
+.kt-offline[data-status="reconnecting"] .kt-offline-icon {
+  background: var(--kt-soft);
+  color: var(--kt-accent);
+}
+.kt-offline[data-status="offline"] .kt-offline-icon,
+.kt-offline[data-status="disconnected"] .kt-offline-icon {
+  background: color-mix(in srgb, var(--kt-red) 10%, transparent);
+  color: var(--kt-red);
+}
+.kt-offline-copy {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.kt-offline-title {
+  margin: 0;
+  font-size: var(--kt-ui);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.kt-offline-desc {
+  margin: 0;
+  color: var(--kt-muted);
+  font-size: var(--kt-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.kt-offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.kt-offline[data-compact="true"] {
+  align-items: center;
+  padding: var(--kt-inset) var(--kt-pad);
+}
+.kt-offline[data-compact="true"] .kt-offline-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.kt-offline[data-compact="true"] .kt-offline-actions {
+  margin-top: 0;
+}
+.kt-offline-spin {
+  animation: kt-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-skip-link {
+    transition: none;
+  }
+  .kt-offline-spin {
+    animation: none;
+  }
+}

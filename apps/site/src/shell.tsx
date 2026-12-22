@@ -498,6 +498,7 @@ function SettingsLayoutDemo() {
 
 const previewAppShell = (
   <AppShell
+    skipLink={false}
     layout="wide"
     style={{ width: "100%", height: "12em", minHeight: 0 }}
     sidebar={

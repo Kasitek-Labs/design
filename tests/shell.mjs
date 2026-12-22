@@ -958,6 +958,73 @@ try {
     assert.deepEqual(problems, []);
     await context.close();
   });
+  await test("shell menus copy high contrast and reduced motion from the provider", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/workspace-switcher",
+      prefs: {
+        mode: "light",
+        accent: "nexus",
+        density: "compact",
+        uiSize: 14,
+        contentSize: 15,
+        codeSize: 13,
+        contrast: "high",
+        motion: "reduce",
+      },
+    });
+    const hub = page.locator(".hub");
+    assert.equal(await hub.getAttribute("data-contrast"), "high");
+    assert.equal(await hub.getAttribute("data-motion"), "reduce");
+    const trigger = demoOf(page).getByRole("button", {
+      name: "Switch workspace: Nexus",
+    });
+    await trigger.click();
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    const tokens = await menu.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const item = el.querySelector("[data-kt-menu-item]");
+      return {
+        contrast: el.dataset.contrast,
+        motion: el.dataset.motion,
+        strong: style.getPropertyValue("--kt-strong").trim(),
+        itemTransition: item ? getComputedStyle(item).transitionDuration : "",
+      };
+    });
+    assert.equal(tokens.contrast, "high");
+    assert.equal(tokens.motion, "reduce");
+    assert.match(
+      tokens.strong,
+      /#2f343d/i,
+      "high-contrast tokens apply inside the portaled menu",
+    );
+    assert.equal(tokens.itemTransition, "0s");
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+
+    // Context menus share the same provider layer copy.
+    await page.goto(`${url}#/components/context-menu`);
+    await page.waitForFunction(
+      () => document.querySelector("h1")?.textContent === "ContextMenu",
+    );
+    const target = page.locator('[data-demo="context-menu"] .kt-card');
+    await target.focus();
+    await page.keyboard.press("Shift+F10");
+    const contextMenu = page.getByRole("menu", { name: "File actions" });
+    await contextMenu.waitFor();
+    const contextTokens = await contextMenu.evaluate((el) => ({
+      contrast: el.dataset.contrast,
+      motion: el.dataset.motion,
+      strong: getComputedStyle(el).getPropertyValue("--kt-strong").trim(),
+    }));
+    assert.equal(contextTokens.contrast, "high");
+    assert.equal(contextTokens.motion, "reduce");
+    assert.match(contextTokens.strong, /#2f343d/i);
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
 } finally {
   await browser.close();
 }
