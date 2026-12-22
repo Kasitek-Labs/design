@@ -1,0 +1,99 @@
+name: Design quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Compliance, package, budgets, browser and visual checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: "1"
+      # Browser revision is pinned by package-lock (playwright 1.62.1); fonts are
+      # pinned by the lockfile and shipped as package woff2 assets.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19.0"
+          cache: npm
+
+      - name: Frozen install
+        run: npm ci
+
+      - name: Record pinned browser and font inputs
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+            const version = (name) => lock.packages?.[`node_modules/${name}`]?.version ?? "missing";
+            const browsers = JSON.parse(readFileSync("node_modules/playwright-core/browsers.json", "utf8"));
+            const chromium = browsers.browsers.find((browser) => browser.name === "chromium");
+            const fonts = {
+              geist: version("@fontsource-variable/geist"),
+              geistMono: version("@fontsource/geist-mono"),
+              stylesheets: ["packages/design/src/styles.css"],
+            };
+            console.log(JSON.stringify({ playwright: version("playwright"), chromium: chromium && { revision: chromium.revision, browserVersion: chromium.browserVersion }, fonts }, null, 2));
+            if ([version("playwright"), fonts.geist, fonts.geistMono].some((value) => value === "missing")) process.exit(1);
+          '
+
+      - name: Build package and hub
+        run: npm run build
+
+      - name: Install pinned Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Design compliance check
+        run: node scripts/quality/check-design.mjs
+
+      - name: Compliance fixtures
+        run: node scripts/quality/test-compliance.mjs
+
+      - name: Packed consumer exports, imports and types
+        run: node scripts/quality/verify-package.mjs
+
+      - name: Compressed bundle budgets
+        run: node scripts/quality/check-budgets.mjs
+
+      - name: Selective import isolation and budgets
+        run: node scripts/quality/check-selective.mjs
+
+      - name: Read-only catalogue manifest validation
+        run: node scripts/quality/evaluate-catalogue.mjs
+
+      - name: Existing library, hub and consumer suites
+        run: npm test
+
+      - name: Automated accessibility smoke check
+        run: node scripts/quality/check-a11y.mjs
+
+      - name: Quality fixture tests
+        run: node scripts/quality/test-quality.mjs
+
+      - name: API key skill fixture
+        run: node scripts/quality/test-skill-fixture.mjs
+
+      - name: Visual regression compare against reviewed baselines
+        run: node scripts/quality/check-visual.mjs
+
+      - name: Upload visual failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-regression-artifacts
+          path: artifacts/visual
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,5 @@
+{
+  "roots": ["src"],
+  "exclude": ["src/tokens/**", "src/generated/**", "**/*.png"],
+  "docs": "docs/quality/compliance.md"
+}

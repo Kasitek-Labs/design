@@ -1,0 +1,52 @@
+name: Offline release rehearsal
+
+# Manual preparation check for #34. This workflow never publishes and requests
+# read-only repository permissions. No registry credentials or tokens are used.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to rehearse (commit SHA, branch or tag)
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rehearsal-${{ github.event.inputs.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19.0"
+          cache: npm
+
+      - name: Warm npm cache with frozen install (no publish)
+        run: npm ci
+
+      - name: Rehearse candidate build and clean install offline
+        run: |
+          node scripts/quality/rehearse-release.mjs \
+            --ref "${{ github.event.inputs.ref }}" \
+            --out artifacts/release-rehearsal
+
+      - name: Upload candidate report and tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-release-rehearsal
+          path: artifacts/release-rehearsal
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,646 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-22",
+  "owner": "KasiTek Design maintainers",
+  "reviewBy": "2027-06-30",
+  "note": "Legacy design-system debt tracked separately from expiring exceptions. Update only after review; see docs/quality/compliance.md.",
+  "entries": [
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/brand-kit.css",
+      "fingerprint": "12c359b13feefeba",
+      "count": 1,
+      "sample": ".brand-doc-row strong,"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/brand-kit.css",
+      "fingerprint": "fa9fd4572f918c82",
+      "count": 1,
+      "sample": ".brand-favicon-row > .kt-muted {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/brand-kit.css",
+      "fingerprint": "fd527f9ad519d946",
+      "count": 1,
+      "sample": ".brand-inventory-copy strong,"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/controls.tsx",
+      "fingerprint": "06c92221a0ea02cf",
+      "count": 1,
+      "sample": "'<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 40\"><rect width=\"40\" height=\"40\" fill=\"#d5e9ff\"/><circle cx=\"20\" cy=\"15\" r=\"7\" fill"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/conversation.tsx",
+      "fingerprint": "eaf0f8a2ecc7216a",
+      "count": 1,
+      "sample": "'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"160\" height=\"100\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#eef7f4\"/><rect"
+    },
+    {
+      "rule": "no-duplicate-primitive",
+      "file": "apps/site/src/datetime.tsx",
+      "fingerprint": "f88376c20466135f",
+      "count": 1,
+      "sample": "function Status({ children }: { children: string }) {"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/fields.tsx",
+      "fingerprint": "03762550ba503248",
+      "count": 1,
+      "sample": "const [colour, setColour] = useState(\"#6b3fd1\");"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/fields.tsx",
+      "fingerprint": "6766430afae56e70",
+      "count": 1,
+      "sample": "<ColorPicker label=\"Run accent\" defaultValue=\"#6b3fd1\" />"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/fields.tsx",
+      "fingerprint": "fb33dbf07eb94112",
+      "count": 1,
+      "sample": "\"Run accent set to #6b3fd1.\","
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/navigation.tsx",
+      "fingerprint": "40d8c4ed886b6b2a",
+      "count": 1,
+      "sample": "boxShadow: \"0 6px 18px #0002\","
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/navigation.tsx",
+      "fingerprint": "76313b5a33d7336d",
+      "count": 1,
+      "sample": "boxShadow: \"0 5px 15px #0001\","
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "2107a0a566fb409b",
+      "count": 1,
+      "sample": "border-color: #35353a;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "2c47f3836479d780",
+      "count": 1,
+      "sample": "border-color: #d3d6db;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "35fdad79d439858f",
+      "count": 4,
+      "sample": "color: #f2f2f4;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "4a7ce1285fae1ecb",
+      "count": 1,
+      "sample": "color: #616773;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "53b49b967c324571",
+      "count": 3,
+      "sample": "color: #202228;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "6b91b258ec2ea0f5",
+      "count": 1,
+      "sample": "box-shadow: 0 5px 15px #0001;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "77599deff66df661",
+      "count": 3,
+      "sample": "background: #141416;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "8a0f895a7efbb5e0",
+      "count": 3,
+      "sample": "background: #ffffff;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "a6a0347e5ef03a71",
+      "count": 1,
+      "sample": "color: #aaaab4;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "e7e198539752269e",
+      "count": 2,
+      "sample": "border-color: #e1e3e6;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "f39c91d2d858a391",
+      "count": 2,
+      "sample": "border-color: #2f2f35;"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "0b22411ba3313b57",
+      "count": 1,
+      "sample": ".specimen-stage .kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "34fc2bc71800198f",
+      "count": 1,
+      "sample": ".specimen-stage .kt-table :is(td, th):last-child {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "72d7d60ebf911c81",
+      "count": 1,
+      "sample": ".type-sample .kt-content {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "83b36174b8f6511b",
+      "count": 1,
+      "sample": ".hub .kt-tools .kt-select-trigger:hover:enabled {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "8e1840882f297a32",
+      "count": 1,
+      "sample": ".hub form label > .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "a3a16ef5b8c72fb1",
+      "count": 1,
+      "sample": ".hub .kt-tools .kt-select-trigger {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "bb69dfab75ca3d0f",
+      "count": 1,
+      "sample": ".specimen-stage .kt-callout {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "bc192fbc112ec6b6",
+      "count": 1,
+      "sample": ".specimen-stage .kt-table :is(td, th) {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "d672968ad5dd7b73",
+      "count": 1,
+      "sample": ".specimen-stage"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/site.css",
+      "fingerprint": "e89fe2a428fa0172",
+      "count": 1,
+      "sample": ".type-sample .kt-code {"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "5b1cdb1347de391f",
+      "count": 1,
+      "sample": "box-shadow: 0 1px 2px #00000012;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "62119a6a4747f715",
+      "count": 1,
+      "sample": "box-shadow: 0 10px 30px #0000000f;"
+    },
+    {
+      "rule": "no-raw-colour",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "8b530691507db040",
+      "count": 1,
+      "sample": "box-shadow: 0 12px 34px #00000012;"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "0078ea56395f801e",
+      "count": 1,
+      "sample": ".tpl-form-grid .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "05536a77a647f832",
+      "count": 2,
+      "sample": ".tpl-auth-switch .kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "071657114276d946",
+      "count": 1,
+      "sample": ".tpl-field textarea.kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "0b80b3c6b9bd3e44",
+      "count": 1,
+      "sample": ".tpl-seg-btn.kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "0d37d9d18a0d8ad5",
+      "count": 1,
+      "sample": ".tpl-control .tpl-seg-btn.kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "119b92d0353fab9e",
+      "count": 1,
+      "sample": ".tpl-search-wrap .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "1213328f0dc1340f",
+      "count": 1,
+      "sample": ".tpl-note-card textarea.kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "15948f56b7c91d63",
+      "count": 1,
+      "sample": ".tpl-task-list .kt-checkbox {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "18e60364d4941cc8",
+      "count": 1,
+      "sample": ".tpl-brandline .kt-mark {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "1c29befa331f842c",
+      "count": 2,
+      "sample": ".tpl-auth-card.kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "1cc4c8bb2319465f",
+      "count": 1,
+      "sample": ".tpl-inline-field .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "1f0dfcb62566dd10",
+      "count": 1,
+      "sample": ".tpl-auth-card-head .kt-text {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "2293d7bbb40f2993",
+      "count": 1,
+      "sample": ".tpl-app-content.kt-app-content {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "2388bcdb9fc35ba5",
+      "count": 1,
+      "sample": ".tpl-auth-submit.kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "2cde064b295ff5e4",
+      "count": 1,
+      "sample": ".tpl-seg-btn.kt-btn[aria-pressed=\"true\"] {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "3733e052191004c1",
+      "count": 1,
+      "sample": ".tpl-auth-form .kt-field,"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "4045fc62eb041dfd",
+      "count": 1,
+      "sample": ".tpl-funnel-card.kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "5101ad9278f6ac2e",
+      "count": 1,
+      "sample": ".tpl-seg-btn.kt-btn:hover:enabled {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "5a7724c4cf13abb1",
+      "count": 1,
+      "sample": ".tpl-auth-switch .kt-btn:hover:enabled {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "5d0843a015c20cd7",
+      "count": 1,
+      "sample": ".tpl-filter-group .kt-btn[aria-pressed=\"true\"] {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "5f5b975eb9c0f87c",
+      "count": 1,
+      "sample": ".tpl-table-card .kt-scroll {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "6793927bec6d953a",
+      "count": 1,
+      "sample": ".tpl-inline-controls .kt-select-label {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "6d2d4deae5f2efb4",
+      "count": 1,
+      "sample": ".tpl-panel-heading .kt-text {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "73b3a2d735faebb8",
+      "count": 2,
+      "sample": ".tpl-inline-controls .kt-select {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "84a8dd7c67a32e0e",
+      "count": 1,
+      "sample": ".tpl-table-card.kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "8c571b275567ec54",
+      "count": 1,
+      "sample": ".tpl-tabs > .kt-tabpanel {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "90809231c861d04c",
+      "count": 1,
+      "sample": ".tpl-lead-copy .kt-text {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "90d2e20bb847c043",
+      "count": 1,
+      "sample": ".tpl-tags .kt-badge {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "972880c208b7834b",
+      "count": 2,
+      "sample": ".tpl-toolbar.kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "9788dc56e8173169",
+      "count": 1,
+      "sample": ".tpl-row-actions .kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "9dfea00416f9fedb",
+      "count": 1,
+      "sample": ".tpl-settings-page .kt-settings {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a0a442038c3f42b2",
+      "count": 1,
+      "sample": ".tpl-settings-page .kt-settings-tabs {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a31bff83644a22e0",
+      "count": 1,
+      "sample": ".tpl-filter-group .kt-btn {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a473d4d4ac250aaa",
+      "count": 1,
+      "sample": ".tpl-filter-group .kt-btn:hover:enabled {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a5f3449eae5b4cb1",
+      "count": 1,
+      "sample": ".tpl-auth-form .kt-field .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a7b2b4230fb89b6b",
+      "count": 1,
+      "sample": ".tpl-tabs > .kt-tablist {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "a93226b0514ddcf9",
+      "count": 1,
+      "sample": ".tpl-table-foot .kt-text {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "b4f9b2a241505fd2",
+      "count": 1,
+      "sample": ".tpl-inline-controls .kt-switch {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "b7af33455fed5ab0",
+      "count": 1,
+      "sample": ".tpl-provider .kt-sidebar {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c273ec1bca7252ab",
+      "count": 1,
+      "sample": ".tpl-form-grid .kt-field,"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c2f3c90618844e1a",
+      "count": 1,
+      "sample": ".tpl-auth-switch .kt-btn[aria-pressed=\"true\"] {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c49289fde759c2e9",
+      "count": 2,
+      "sample": ".tpl-settings-form .kt-select {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c595680926d43d36",
+      "count": 1,
+      "sample": ".tpl-metric-grid .kt-metric {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c6cd4b500fc13d2f",
+      "count": 1,
+      "sample": ".tpl-table-card .kt-table :is(th, td) {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c8d3b760d54d46bf",
+      "count": 1,
+      "sample": ".tpl-chat .kt-conv {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "c96b693779d9ad6f",
+      "count": 1,
+      "sample": ".tpl-chat .kt-chat-composer-wrap {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "da24df517bcc4c52",
+      "count": 1,
+      "sample": ".tpl-task-card.kt-card,"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "de1b9e13669a7f30",
+      "count": 2,
+      "sample": ".tpl-chat .kt-conv-body {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "e69c48184e2e2295",
+      "count": 2,
+      "sample": ".tpl-analytics-controls.kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "e7d8efc7da120626",
+      "count": 1,
+      "sample": ".tpl-add-row .kt-input {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "ec0a7ff519ee0303",
+      "count": 1,
+      "sample": ".tpl-preview-line .kt-text {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "ee4a3262458c4746",
+      "count": 1,
+      "sample": ".tpl-muted,"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "f53450e1ff922cb4",
+      "count": 1,
+      "sample": ".tpl-content-stack .kt-card {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "f662e8a3efdade0a",
+      "count": 2,
+      "sample": ".tpl-form-grid .kt-select {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "f71f7af24ab45651",
+      "count": 1,
+      "sample": ".tpl-seg-icon .kt-mark {"
+    },
+    {
+      "rule": "no-unsupported-override",
+      "file": "apps/site/src/templates.css",
+      "fingerprint": "fafc4c279f6ba403",
+      "count": 1,
+      "sample": ".tpl-provider .kt-app {"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "id": "fixture-active",
+      "rule": "no-raw-colour",
+      "paths": ["src/Exception.tsx"],
+      "owner": "Fixture Maintainer",
+      "reason": "Fixture proves a scoped exception suppresses a matched violation.",
+      "expires": "2027-01-01"
+    }
+  ]
+}

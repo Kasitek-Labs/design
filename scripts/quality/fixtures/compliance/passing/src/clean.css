@@ -1,0 +1,6 @@
+/* #fff in a comment is not a declaration. */
+.screen {
+  color: var(--kt-ink);
+  background: var(--kt-surface);
+  border: 1px solid var(--kt-line);
+}

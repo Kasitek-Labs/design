@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "id": "fixture-expired",
+      "rule": "no-raw-colour",
+      "paths": ["src/Exception.tsx"],
+      "owner": "Fixture Maintainer",
+      "reason": "Fixture proves expired exceptions fail with the owner and date.",
+      "expires": "2026-01-01"
+    }
+  ]
+}

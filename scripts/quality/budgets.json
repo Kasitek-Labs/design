@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "notes": "Compressed budgets are gzip level 9 sums. Update only with a reviewed change explaining the growth and any offsetting reduction.",
+  "limits": {
+    "package.styles.gzip": 56000,
+    "package.js.gzip": 200000,
+    "package.fonts.raw": 70000,
+    "package.total.gzip": 320000,
+    "site.dist.raw": 3000000,
+    "site.dist.gzip": 1000000,
+    "packed.tarball.raw": 600000
+  },
+  "selective": {
+    "primitives": 8000,
+    "icons": 3000,
+    "table": 20000,
+    "charts": 6000,
+    "editor": 80000
+  }
+}

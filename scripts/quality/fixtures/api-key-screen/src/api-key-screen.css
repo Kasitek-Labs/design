@@ -1,0 +1,54 @@
+.api-keys-page {
+  display: grid;
+  gap: var(--kt-pad);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--kt-pad);
+}
+.api-keys-header,
+.api-keys-actions,
+.api-keys-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kt-inset);
+}
+.api-keys-header {
+  justify-content: space-between;
+}
+.api-keys-row {
+  align-items: center;
+}
+.api-keys-stack {
+  display: grid;
+  gap: 4px;
+}
+.api-keys-title {
+  display: grid;
+  gap: 2px;
+}
+.api-keys-title h1 {
+  margin: 0;
+  font-size: 1.62em;
+  letter-spacing: -0.03em;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+.api-keys-form {
+  display: grid;
+  gap: var(--kt-pad);
+}
+.api-keys-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--kt-inset);
+}
+@media (max-width: 640px) {
+  .api-keys-header {
+    align-items: flex-start;
+  }
+  .api-keys-actions {
+    justify-content: flex-start;
+  }
+}

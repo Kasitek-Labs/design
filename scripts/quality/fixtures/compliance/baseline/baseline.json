@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-22",
+  "owner": "Fixture Maintainer",
+  "reviewBy": "2027-06-30",
+  "entries": [
+    {
+      "rule": "no-raw-colour",
+      "file": "src/Legacy.css",
+      "fingerprint": "2198b089dfa17cb5",
+      "count": 1,
+      "sample": ".legacy { color: #abcdef; }"
+    }
+  ]
+}

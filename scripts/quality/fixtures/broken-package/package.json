@@ -1,0 +1,19 @@
+{
+  "name": "@kasitek-labs/broken-fixture",
+  "version": "0.0.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./missing": {
+      "types": "./dist/missing.d.ts",
+      "import": "./dist/missing.js"
+    }
+  }
+}

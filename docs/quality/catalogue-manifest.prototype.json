@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "experiment": "#23",
+  "status": "read-only prototype — not a published API or MCP server",
+  "package": "@kasitek-labs/design",
+  "packageVersion": "0.1.0-alpha.0",
+  "provenance": {
+    "sources": [
+      "packages/design/package.json exports",
+      "packages/design/dist/*.d.ts declarations",
+      "README.md and apps/site documentation"
+    ],
+    "containsCredentials": false,
+    "containsPrivateSource": false,
+    "allowedFields": [
+      "entries",
+      "components",
+      "props",
+      "examples",
+      "deprecations",
+      "links"
+    ]
+  },
+  "entries": [
+    {
+      "subpath": ".",
+      "import": "@kasitek-labs/design",
+      "components": [
+        {
+          "name": "DesignProvider",
+          "props": [
+            "mode",
+            "accent",
+            "density",
+            "uiSize",
+            "contentSize",
+            "codeSize",
+            "className"
+          ],
+          "example": {
+            "title": "Wrap an app with runtime appearance preferences",
+            "code": "import { DesignProvider } from \"@kasitek-labs/design\";\n<DesignProvider mode=\"system\" accent=\"nexus\" density=\"compact\"><App /></DesignProvider>"
+          }
+        },
+        {
+          "name": "Button",
+          "props": ["variant", "size", "loading", "type", "onClick"],
+          "example": {
+            "title": "Primary form action",
+            "code": "import { Button } from \"@kasitek-labs/design\";\n<Button variant=\"primary\" type=\"submit\">Save</Button>"
+          }
+        },
+        {
+          "name": "TextField",
+          "props": ["label", "hint", "error", "value", "onChange"],
+          "example": {
+            "title": "Labelled field with validation",
+            "code": "import { TextField } from \"@kasitek-labs/design\";\n<TextField label=\"Workspace\" hint=\"Used in the sidebar\" error=\"Required\" />"
+          }
+        },
+        {
+          "name": "PasswordField",
+          "props": ["label", "hint", "error", "value", "onChange"],
+          "example": {
+            "title": "Revealable secret entry",
+            "code": "import { PasswordField } from \"@kasitek-labs/design\";\n<PasswordField label=\"API key\" hint=\"Stored by the host application\" />"
+          }
+        },
+        {
+          "name": "Modal",
+          "props": ["title", "open", "onClose", "footer"],
+          "example": {
+            "title": "Focus-trapped dialog",
+            "code": "import { Modal, Button } from \"@kasitek-labs/design\";\n<Modal open={open} title=\"Revoke key\" onClose={() => setOpen(false)}><Button variant=\"danger\" onClick={revoke}>Revoke key</Button></Modal>"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./table",
+      "import": "@kasitek-labs/design/table",
+      "components": [
+        {
+          "name": "DataTable",
+          "props": [
+            "label",
+            "rows",
+            "columns",
+            "rowKey",
+            "sort",
+            "onSort",
+            "empty"
+          ],
+          "example": {
+            "title": "Controlled sorting stays in the consumer",
+            "code": "import { DataTable } from \"@kasitek-labs/design/table\";\n<DataTable label=\"Keys\" rows={rows} rowKey={(row) => row.id} sort={sort} onSort={setSort} columns={[{ key: \"name\", label: \"Name\", sortable: true, cell: (row) => row.name }]} />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./chat",
+      "import": "@kasitek-labs/design/chat",
+      "components": [
+        {
+          "name": "ChatComposer",
+          "props": [
+            "value",
+            "onChange",
+            "onSend",
+            "onStop",
+            "streaming",
+            "disabled",
+            "label",
+            "placeholder",
+            "tools"
+          ],
+          "example": {
+            "title": "Host controls streaming and sending",
+            "code": "import { ChatComposer } from \"@kasitek-labs/design/chat\";\n<ChatComposer value={draft} onChange={setDraft} onSend={send} onStop={stop} streaming={streaming} />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./editor",
+      "import": "@kasitek-labs/design/editor",
+      "components": [
+        {
+          "name": "Markdown",
+          "props": ["source", "children", "className"],
+          "example": {
+            "title": "Sanitised Markdown preview",
+            "code": "import { Markdown } from \"@kasitek-labs/design/editor\";\n<Markdown source=\"# Notes\\n\\nRaw HTML is skipped.\" />"
+          }
+        },
+        {
+          "name": "CodeBlock",
+          "props": ["code", "language", "title", "copyable"],
+          "example": {
+            "title": "Code with copy affordance",
+            "code": "import { CodeBlock } from \"@kasitek-labs/design/editor\";\n<CodeBlock code=\"npm run build\" language=\"bash\" copyable />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./brand",
+      "import": "@kasitek-labs/design/brand",
+      "components": [
+        {
+          "name": "ProductMark",
+          "props": ["product", "size", "surface"],
+          "example": {
+            "title": "Product lockup in chrome",
+            "code": "import { ProductMark } from \"@kasitek-labs/design/brand\";\n<ProductMark product=\"nexus\" size={18} />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./icons",
+      "import": "@kasitek-labs/design/icons",
+      "components": [
+        {
+          "name": "Plus",
+          "props": ["size", "strokeWidth", "aria-hidden"],
+          "example": {
+            "title": "Decorative icon inside a labelled button",
+            "code": "import { Plus } from \"@kasitek-labs/design/icons\";\n<Button variant=\"primary\"><Plus size={14} aria-hidden />New key</Button>"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./integrations",
+      "import": "@kasitek-labs/design/integrations",
+      "components": [
+        {
+          "name": "ProviderIcon",
+          "props": ["name", "size", "label"],
+          "example": {
+            "title": "Offline provider mark",
+            "code": "import { ProviderIcon } from \"@kasitek-labs/design/integrations\";\n<ProviderIcon name=\"openai\" label=\"OpenAI\" />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./shell",
+      "import": "@kasitek-labs/design/shell",
+      "components": [
+        {
+          "name": "AppShell",
+          "props": [
+            "sidebar",
+            "header",
+            "mobileOpen",
+            "onMobileOpenChange",
+            "layout",
+            "frame"
+          ],
+          "example": {
+            "title": "Application frame with sidebar",
+            "code": "import { AppShell } from \"@kasitek-labs/design/shell\";\n<AppShell sidebar={<Sidebar sections={sections} activeId={active} />}><Page /></AppShell>"
+          }
+        },
+        {
+          "name": "Sidebar",
+          "props": [
+            "sections",
+            "activeId",
+            "onNavigate",
+            "header",
+            "footer",
+            "collapsed"
+          ],
+          "example": {
+            "title": "Optionally collapsible navigation",
+            "code": "import { Sidebar } from \"@kasitek-labs/design/shell\";\n<Sidebar sections={[{ label: \"Workspace\", items: [{ id: \"keys\", label: \"API keys\" }] }]} activeId=\"keys\" />"
+          }
+        }
+      ]
+    },
+    {
+      "subpath": "./charts",
+      "import": "@kasitek-labs/design/charts",
+      "components": [
+        {
+          "name": "Sparkline",
+          "props": ["data", "label", "tone", "area", "compact", "interactive"],
+          "example": {
+            "title": "Compact trend without external chart runtime",
+            "code": "import { Sparkline } from \"@kasitek-labs/design/charts\";\n<Sparkline data={[4, 7, 5, 9]} label=\"Requests per minute\" tone=\"accent\" />"
+          }
+        },
+        {
+          "name": "Metric",
+          "props": ["label", "value", "unit", "delta", "sparkline", "compact"],
+          "example": {
+            "title": "Metric tile",
+            "code": "import { Metric } from \"@kasitek-labs/design/charts\";\n<Metric label=\"Active keys\" value={12} delta={{ value: \"+2\", tone: \"success\" }} />"
+          }
+        }
+      ]
+    }
+  ],
+  "deprecations": [
+    {
+      "module": "@kasitek-labs/design/dist",
+      "replacement": "@kasitek-labs/design (or a documented subpath)",
+      "status": "rejected by export map",
+      "since": "0.1.0-alpha.0"
+    },
+    {
+      "module": "@kasitek-labs/design/src",
+      "replacement": "@kasitek-labs/design (or a documented subpath)",
+      "status": "workspace-only, not published",
+      "since": "0.1.0-alpha.0"
+    },
+    {
+      "module": "kasitek-design",
+      "replacement": "@kasitek-labs/design",
+      "status": "unpublished prototype name",
+      "since": "0.1.0-alpha.0"
+    }
+  ],
+  "links": {
+    "docsHub": "apps/site (private internal hub)",
+    "policy": "docs/quality/compliance.md",
+    "skill": "skills/kasitek-design/SKILL.md"
+  }
+}

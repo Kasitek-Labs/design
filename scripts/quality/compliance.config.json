@@ -1,0 +1,20 @@
+{
+  "roots": ["apps/site/src"],
+  "exclude": [
+    "**/.git/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.svg",
+    "**/*.woff",
+    "**/*.woff2",
+    "**/generated-marks.ts",
+    "packages/design/src/**",
+    "packages/design/marks/**"
+  ],
+  "baseline": "docs/quality/compliance-baseline.json",
+  "exceptions": "docs/quality/exceptions.json",
+  "docs": "docs/quality/compliance.md"
+}

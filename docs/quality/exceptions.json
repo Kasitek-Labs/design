@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "id": "docs-colour-reference-pages",
+      "rule": "no-raw-colour",
+      "paths": [
+        "apps/site/src/pages/BrandPages.tsx",
+        "apps/site/src/pages/FoundationsPages.tsx"
+      ],
+      "owner": "KasiTek Design maintainers",
+      "reason": "These reference pages print token and brand-kit colour values as documentation data, including downloadable asset previews.",
+      "expires": "2027-03-31",
+      "issue": "https://github.com/Kasitek-Labs/design/issues/38"
+    }
+  ]
+}

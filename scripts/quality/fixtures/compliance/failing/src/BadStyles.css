@@ -1,0 +1,4 @@
+/* #fff in a comment is ignored */
+.panel { color: #123456; }
+.hub .kt-btn { background: var(--kt-surface); }
+:root { --kt-accent: var(--kt-green); }

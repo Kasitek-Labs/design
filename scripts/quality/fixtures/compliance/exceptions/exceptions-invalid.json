@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "id": "fixture-missing-owner",
+      "rule": "no-raw-colour",
+      "paths": ["src/Exception.tsx"],
+      "reason": "Missing owner and expiry must fail validation.",
+      "expires": "not-a-date"
+    },
+    {
+      "id": "fixture-unknown-rule",
+      "rule": "no-such-rule",
+      "paths": ["src/Exception.tsx"],
+      "owner": "Fixture Maintainer",
+      "reason": "Unknown rules must fail validation.",
+      "expires": "2027-01-01"
+    },
+    {
+      "id": "fixture-wrong-scope",
+      "rule": "no-raw-colour",
+      "paths": ["src/Other.tsx"],
+      "owner": "Fixture Maintainer",
+      "reason": "A path-scoped exception must not suppress another file.",
+      "expires": "2027-01-01"
+    }
+  ]
+}
