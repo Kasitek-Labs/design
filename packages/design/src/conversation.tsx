@@ -5,12 +5,14 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from "react";
 import {
+  ArrowDown,
   AtSign,
   Bot,
   Check,
@@ -1457,7 +1459,10 @@ export function ConversationComposer({
               type="button"
               className="kt-chat-btn kt-chat-btn-secondary kt-chat-btn-sm"
               disabled={disabled}
-              onClick={onRetry}
+              onClick={() => {
+                onRetry?.();
+                textareaRef.current?.focus({ preventScroll: true });
+              }}
             >
               <RefreshCw aria-hidden="true" />
               <span>Retry</span>
@@ -2017,6 +2022,11 @@ export interface ConversationProps {
   onEditCancel?: (message: ConversationMessage, branch: string) => void;
   status?: ReactNode;
   className?: string;
+  /** Opt in to a bounded, auto-following message body. Manual scroll pauses follow. */
+  scrollAnchor?: boolean;
+  scrollMaxHeight?: number;
+  scrollAnchorThreshold?: number;
+  jumpLabel?: string;
 }
 
 export function Conversation({
@@ -2040,16 +2050,90 @@ export function Conversation({
   onEditCancel,
   status,
   className,
+  scrollAnchor = false,
+  scrollMaxHeight,
+  scrollAnchorThreshold = 32,
+  jumpLabel = "Jump to latest",
 }: ConversationProps) {
   const branchId = `${uid(useId())}-branch`;
   const branch =
     branches.find((item) => item.id === activeBranch) ?? branches[0];
   const messages = branch?.messages ?? [];
+  const branchKey = branch?.id ?? activeBranch;
+  const anchor = scrollAnchor === true;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [following, setFollowing] = useState(true);
+  const followingRef = useRef(true);
+  const threshold =
+    Number.isFinite(scrollAnchorThreshold) && scrollAnchorThreshold >= 0
+      ? scrollAnchorThreshold
+      : 32;
+  const anchorStyle =
+    anchor &&
+    typeof scrollMaxHeight === "number" &&
+    Number.isFinite(scrollMaxHeight) &&
+    scrollMaxHeight > 0
+      ? ({
+          "--kt-conv-max-height": `${scrollMaxHeight}px`,
+        } as CSSProperties)
+      : undefined;
+
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    followingRef.current = true;
+    setFollowing(true);
+    const el = bodyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [anchor, branchKey]);
+
+  useLayoutEffect(() => {
+    if (!anchor) return;
+    const el = bodyRef.current;
+    if (el && followingRef.current) el.scrollTop = el.scrollHeight;
+  });
+
+  useEffect(() => {
+    if (!anchor) return;
+    const el = bodyRef.current;
+    if (!el || typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(() => {
+      const node = bodyRef.current;
+      if (node && followingRef.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(el, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => observer.disconnect();
+  }, [anchor]);
+
+  function handleBodyScroll() {
+    if (!anchor) return;
+    const el = bodyRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+    if (near !== followingRef.current) {
+      followingRef.current = near;
+      setFollowing(near);
+    }
+  }
+
+  function jumpToLatest() {
+    const el = bodyRef.current;
+    if (!el) return;
+    followingRef.current = true;
+    setFollowing(true);
+    el.scrollTop = el.scrollHeight;
+  }
 
   return (
     <section
       className={cx("kt-conv", className)}
       aria-label={typeof title === "string" ? title : "Conversation"}
+      data-scroll-anchor={anchor ? "true" : undefined}
+      data-following={anchor ? (following ? "true" : "false") : undefined}
+      style={anchorStyle}
     >
       <div className="kt-conv-top">
         <div className="kt-conv-title">
@@ -2083,7 +2167,14 @@ export function Conversation({
           </div>
         ) : null}
       </div>
-      <div className="kt-conv-body" role="log" aria-label={messagesLabel}>
+      <div
+        ref={bodyRef}
+        className="kt-conv-body"
+        role="log"
+        aria-label={messagesLabel}
+        tabIndex={anchor ? 0 : undefined}
+        onScroll={anchor ? handleBodyScroll : undefined}
+      >
         {messages.length ? (
           messages.map((message) => (
             <MessageBubble
@@ -2152,10 +2243,599 @@ export function Conversation({
           <div className="kt-conv-empty">{empty}</div>
         )}
       </div>
+      {anchor && messages.length > 0 && !following ? (
+        <div className="kt-conv-jumpbar">
+          <button
+            type="button"
+            className="kt-chat-btn kt-chat-btn-secondary kt-chat-btn-sm kt-conv-jump"
+            onClick={jumpToLatest}
+          >
+            <ArrowDown aria-hidden="true" />
+            <span>{jumpLabel}</span>
+          </button>
+        </div>
+      ) : null}
       {status ? (
         <div className="kt-visually-hidden" role="status" aria-live="polite">
           {status}
         </div>
+      ) : null}
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Execution log                                                              */
+/* -------------------------------------------------------------------------- */
+
+export type ExecutionLogLevel = "debug" | "info" | "warning" | "error";
+
+export interface ExecutionLogEntry {
+  id?: string;
+  time?: ReactNode;
+  dateTime?: string;
+  level?: ExecutionLogLevel;
+  source?: ReactNode;
+  message: ReactNode;
+  meta?: ReactNode;
+}
+
+export interface ExecutionLogProps {
+  entries: readonly ExecutionLogEntry[];
+  title?: ReactNode;
+  description?: ReactNode;
+  label?: string;
+  compact?: boolean;
+  emptyMessage?: ReactNode;
+  actions?: ReactNode;
+  live?: boolean;
+  filterable?: boolean;
+  maxHeight?: number;
+  className?: string;
+}
+
+type LogFilter = "all" | ExecutionLogLevel;
+
+const EXEC_LOG_LABELS: Record<ExecutionLogLevel, string> = {
+  debug: "Debug",
+  info: "Info",
+  warning: "Warning",
+  error: "Error",
+};
+
+const EXEC_LOG_FILTERS: readonly {
+  value: LogFilter;
+  label: string;
+}[] = [
+  { value: "all", label: "All" },
+  { value: "info", label: "Info" },
+  { value: "warning", label: "Warnings" },
+  { value: "error", label: "Errors" },
+  { value: "debug", label: "Debug" },
+];
+
+function ExecSectionHeader({
+  title,
+  description,
+  actions,
+}: {
+  title?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
+  if (title == null && description == null && actions == null) return null;
+  return (
+    <div className="kt-exec-head">
+      <div className="kt-exec-heading">
+        {title != null ? <div className="kt-exec-title">{title}</div> : null}
+        {description != null ? (
+          <div className="kt-exec-desc">{description}</div>
+        ) : null}
+      </div>
+      {actions != null ? (
+        <div className="kt-exec-actions">{actions}</div>
+      ) : null}
+    </div>
+  );
+}
+
+export function ExecutionLog({
+  entries,
+  title,
+  description,
+  label,
+  compact = false,
+  emptyMessage = "No logs yet.",
+  actions,
+  live = false,
+  filterable = true,
+  maxHeight,
+  className,
+}: ExecutionLogProps) {
+  const [filter, setFilter] = useState<LogFilter>("all");
+  const items: readonly ExecutionLogEntry[] = Array.isArray(entries)
+    ? entries
+    : [];
+  const labelText =
+    label ??
+    (typeof title === "string" || typeof title === "number"
+      ? String(title)
+      : "Execution log");
+  const counts = items.reduce<Record<LogFilter, number>>(
+    (total, entry) => {
+      const level: ExecutionLogLevel = entry?.level ?? "info";
+      total.all += 1;
+      total[level] = (total[level] ?? 0) + 1;
+      return total;
+    },
+    { all: 0, debug: 0, info: 0, warning: 0, error: 0 },
+  );
+  const visible =
+    filter === "all"
+      ? items
+      : items.filter((entry) => (entry?.level ?? "info") === filter);
+  const style =
+    typeof maxHeight === "number" && Number.isFinite(maxHeight) && maxHeight > 0
+      ? ({
+          "--kt-exec-log-max-height": `${maxHeight}px`,
+        } as CSSProperties)
+      : undefined;
+
+  return (
+    <div
+      className={cx("kt-exec-log", compact && "kt-exec-log-compact", className)}
+      data-kt-exec-log="true"
+      data-live={live ? "true" : "false"}
+      data-entries={items.length}
+    >
+      <ExecSectionHeader
+        title={title}
+        description={description}
+        actions={actions}
+      />
+      {filterable && items.length ? (
+        <div
+          className="kt-exec-filters"
+          role="group"
+          aria-label={`Filter ${labelText}`}
+        >
+          {EXEC_LOG_FILTERS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className="kt-exec-filter"
+              aria-pressed={filter === item.value}
+              onClick={() => setFilter(item.value)}
+            >
+              <span>{item.label}</span>
+              <span className="kt-exec-filter-count" aria-hidden="true">
+                {counts[item.value] ?? 0}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {items.length ? (
+        visible.length ? (
+          <div
+            className="kt-exec-log-scroll"
+            role="log"
+            aria-label={labelText}
+            aria-live={live ? "polite" : "off"}
+            aria-relevant={live ? "additions text" : undefined}
+            aria-busy={live ? "false" : undefined}
+            tabIndex={0}
+            style={style}
+          >
+            <ol
+              className="kt-exec-log-list"
+              aria-label={`${labelText} entries`}
+            >
+              {visible.map((entry, index) => {
+                const level: ExecutionLogLevel = entry.level ?? "info";
+                const timeClass = "kt-exec-log-time";
+                return (
+                  <li
+                    key={entry.id ?? `${level}-${index}`}
+                    className="kt-exec-log-row"
+                    data-level={level}
+                  >
+                    <span className="kt-exec-log-level">
+                      <span className="kt-exec-log-dot" aria-hidden="true" />
+                      {EXEC_LOG_LABELS[level]}
+                    </span>
+                    {entry.time != null ? (
+                      entry.dateTime ? (
+                        <time className={timeClass} dateTime={entry.dateTime}>
+                          {entry.time}
+                        </time>
+                      ) : (
+                        <span className={timeClass}>{entry.time}</span>
+                      )
+                    ) : null}
+                    {entry.source != null ? (
+                      <span className="kt-exec-log-source">{entry.source}</span>
+                    ) : null}
+                    <span className="kt-exec-log-message">{entry.message}</span>
+                    {entry.meta != null ? (
+                      <span className="kt-exec-log-meta">{entry.meta}</span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ) : (
+          <div className="kt-exec-log-empty" role="status">
+            No logs match this filter.
+          </div>
+        )
+      ) : (
+        <div className="kt-exec-log-empty" role="status">
+          {emptyMessage}
+        </div>
+      )}
+      {live ? (
+        <span className="kt-visually-hidden" role="status" aria-live="polite">
+          {`${items.length} log ${items.length === 1 ? "entry" : "entries"}. Live updates on.`}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Execution trace                                                            */
+/* -------------------------------------------------------------------------- */
+
+export type ExecutionStepStatus =
+  | "pending"
+  | "running"
+  | "success"
+  | "error"
+  | "skipped"
+  | "denied"
+  | "cancelled";
+
+export interface ExecutionStep {
+  id: string;
+  name: ReactNode;
+  description?: ReactNode;
+  status?: ExecutionStepStatus;
+  duration?: ReactNode;
+  input?: ReactNode;
+  output?: ReactNode;
+  error?: ReactNode;
+  meta?: ReactNode;
+  logs?: readonly ExecutionLogEntry[];
+  defaultOpen?: boolean;
+}
+
+export interface ExecutionTraceProps {
+  title?: ReactNode;
+  description?: ReactNode;
+  label?: string;
+  steps: readonly ExecutionStep[];
+  logs?: readonly ExecutionLogEntry[];
+  logsTitle?: ReactNode;
+  approval?: ReactNode;
+  live?: boolean;
+  sandboxed?: boolean;
+  onRetryStep?: (id: string) => void;
+  retryLabel?: string;
+  actions?: ReactNode;
+  emptyMessage?: ReactNode;
+  compact?: boolean;
+  className?: string;
+  logLabel?: string;
+  inputLabel?: string;
+  outputLabel?: string;
+  filterLogs?: boolean;
+  logMaxHeight?: number;
+}
+
+const EXEC_STATUS: Record<
+  ExecutionStepStatus,
+  {
+    label: string;
+    tone: "neutral" | "info" | "danger" | "success";
+    icon: ReactNode;
+  }
+> = {
+  pending: { label: "Pending", tone: "neutral", icon: <Clock /> },
+  running: { label: "Running", tone: "info", icon: null },
+  success: { label: "Completed", tone: "success", icon: <CircleCheck /> },
+  error: { label: "Failed", tone: "danger", icon: <CircleAlert /> },
+  skipped: { label: "Skipped", tone: "neutral", icon: <X /> },
+  denied: { label: "Denied", tone: "neutral", icon: <Lock /> },
+  cancelled: { label: "Stopped", tone: "neutral", icon: <Square /> },
+};
+
+export function ExecutionTrace({
+  title,
+  description,
+  label,
+  steps,
+  logs,
+  logsTitle,
+  approval,
+  live = false,
+  sandboxed = false,
+  onRetryStep,
+  retryLabel = "Retry",
+  actions,
+  emptyMessage = "No execution steps yet.",
+  compact = false,
+  className,
+  logLabel,
+  inputLabel = "Input",
+  outputLabel = "Output",
+  filterLogs = true,
+  logMaxHeight,
+}: ExecutionTraceProps) {
+  const baseId = uid(useId());
+  const stepItems: readonly ExecutionStep[] = Array.isArray(steps) ? steps : [];
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () =>
+      new Set(
+        stepItems
+          .filter((step) => step.defaultOpen || step.status === "error")
+          .map((step) => step.id),
+      ),
+  );
+  const [retrying, setRetrying] = useState<Set<string>>(() => new Set());
+  const retryingRef = useRef<Set<string>>(new Set());
+  const retryFocusRef = useRef<string | null>(null);
+  const toggleRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const retryRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const labelText =
+    label ??
+    (typeof title === "string" || typeof title === "number"
+      ? String(title)
+      : "Execution trace");
+
+  useEffect(() => {
+    const changed: string[] = [];
+    for (const id of Array.from(retryingRef.current)) {
+      const step = stepItems.find((item) => item.id === id);
+      const status = step?.status ?? "success";
+      if (!step) {
+        retryingRef.current.delete(id);
+        changed.push(id);
+        continue;
+      }
+      if (status === "error") {
+        retryingRef.current.delete(id);
+        changed.push(id);
+        if (retryFocusRef.current === id) {
+          retryFocusRef.current = null;
+          retryRefs.current.get(id)?.focus({ preventScroll: true });
+        }
+      } else if (status !== "running" && status !== "pending") {
+        retryingRef.current.delete(id);
+        changed.push(id);
+        if (retryFocusRef.current === id) {
+          retryFocusRef.current = null;
+          toggleRefs.current.get(id)?.focus({ preventScroll: true });
+        }
+      }
+    }
+    if (changed.length) setRetrying(new Set(retryingRef.current));
+  }, [stepItems]);
+
+  function toggleStep(id: string) {
+    setExpanded((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function retryStep(id: string) {
+    if (!onRetryStep) return;
+    if (retryingRef.current.has(id)) return;
+    retryingRef.current.add(id);
+    retryFocusRef.current = id;
+    setRetrying(new Set(retryingRef.current));
+    onRetryStep(id);
+  }
+
+  return (
+    <section
+      className={cx(
+        "kt-exec-trace",
+        compact && "kt-exec-trace-compact",
+        className,
+      )}
+      aria-label={labelText}
+      data-kt-exec-trace="true"
+      data-live={live ? "true" : "false"}
+      data-sandboxed={sandboxed ? "true" : "false"}
+      data-steps={stepItems.length}
+    >
+      <div className="kt-exec-trace-head">
+        <ExecSectionHeader
+          title={title}
+          description={description}
+          actions={
+            <>
+              {live ? (
+                <span className="kt-exec-live">
+                  <span className="kt-exec-live-dot" aria-hidden="true" />
+                  Live
+                </span>
+              ) : null}
+              {sandboxed ? <Badge>Sandboxed</Badge> : null}
+              {actions}
+            </>
+          }
+        />
+      </div>
+      {stepItems.length ? (
+        <ol className="kt-exec-steps" aria-label={`${labelText} steps`}>
+          {stepItems.map((step) => {
+            const status: ExecutionStepStatus = step.status ?? "success";
+            const state = EXEC_STATUS[status] ?? EXEC_STATUS.success;
+            const isOpen = expanded.has(step.id);
+            const isRetrying = retrying.has(step.id);
+            const panelId = `${baseId}-step-${uid(step.id)}`;
+            const nameText =
+              typeof step.name === "string" || typeof step.name === "number"
+                ? String(step.name)
+                : step.id;
+            const showRetry =
+              !!onRetryStep && (status === "error" || isRetrying);
+            const retryDisabled =
+              isRetrying || status === "running" || status === "pending";
+            return (
+              <li
+                className="kt-exec-step"
+                key={step.id}
+                data-status={status}
+                data-step-id={step.id}
+              >
+                <div className="kt-exec-step-head">
+                  <button
+                    ref={(node) => {
+                      if (node) toggleRefs.current.set(step.id, node);
+                      else toggleRefs.current.delete(step.id);
+                    }}
+                    type="button"
+                    className="kt-exec-step-toggle"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleStep(step.id)}
+                  >
+                    <span className="kt-exec-step-ic" aria-hidden="true">
+                      {status === "running" ? (
+                        <span className="kt-spinner" />
+                      ) : (
+                        state.icon
+                      )}
+                    </span>
+                    <span className="kt-exec-step-copy">
+                      <span className="kt-exec-step-name">{step.name}</span>
+                      {step.description != null ? (
+                        <span className="kt-exec-step-desc">
+                          {step.description}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="kt-exec-step-meta">
+                      {step.duration != null ? (
+                        <span className="kt-exec-step-duration">
+                          {step.duration}
+                        </span>
+                      ) : null}
+                      <Badge tone={state.tone} className="kt-exec-step-status">
+                        {status === "running" ? (
+                          <span className="kt-spinner" aria-hidden="true" />
+                        ) : (
+                          <span
+                            className="kt-exec-step-status-ic"
+                            aria-hidden="true"
+                          >
+                            {state.icon}
+                          </span>
+                        )}
+                        <span>{state.label}</span>
+                      </Badge>
+                    </span>
+                    <span
+                      className="kt-exec-step-chevron"
+                      data-open={isOpen ? "true" : "false"}
+                      aria-hidden="true"
+                    >
+                      <ChevronDown />
+                    </span>
+                  </button>
+                  {showRetry ? (
+                    <button
+                      ref={(node) => {
+                        if (node) retryRefs.current.set(step.id, node);
+                        else retryRefs.current.delete(step.id);
+                      }}
+                      type="button"
+                      className="kt-chat-btn kt-chat-btn-secondary kt-chat-btn-sm kt-exec-retry"
+                      aria-label={`${retryLabel} ${nameText}`}
+                      disabled={retryDisabled}
+                      aria-busy={retryDisabled || undefined}
+                      onClick={() => retryStep(step.id)}
+                    >
+                      <RefreshCw aria-hidden="true" />
+                      <span>{isRetrying ? "Retrying…" : retryLabel}</span>
+                    </button>
+                  ) : null}
+                </div>
+                {isOpen ? (
+                  <div className="kt-exec-step-body" id={panelId}>
+                    {step.error != null ? (
+                      <div className="kt-exec-step-error" role="note">
+                        <CircleAlert aria-hidden="true" />
+                        <span>{step.error}</span>
+                      </div>
+                    ) : null}
+                    {step.input != null ? (
+                      <div>
+                        <span className="kt-exec-step-label">{inputLabel}</span>
+                        {typeof step.input === "string" ||
+                        typeof step.input === "number" ? (
+                          <pre>{step.input}</pre>
+                        ) : (
+                          step.input
+                        )}
+                      </div>
+                    ) : null}
+                    {step.output != null ? (
+                      <div>
+                        <span className="kt-exec-step-label">
+                          {outputLabel}
+                        </span>
+                        {typeof step.output === "string" ||
+                        typeof step.output === "number" ? (
+                          <pre>{step.output}</pre>
+                        ) : (
+                          step.output
+                        )}
+                      </div>
+                    ) : null}
+                    {step.meta != null ? (
+                      <div className="kt-exec-step-meta-copy">{step.meta}</div>
+                    ) : null}
+                    {step.logs?.length ? (
+                      <ExecutionLog
+                        entries={step.logs}
+                        label={`${nameText} logs`}
+                        compact
+                        filterable={false}
+                        maxHeight={logMaxHeight}
+                      />
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <div className="kt-exec-empty" role="status">
+          {emptyMessage}
+        </div>
+      )}
+      {approval != null ? (
+        <div className="kt-exec-approval">{approval}</div>
+      ) : null}
+      {logs?.length ? (
+        <ExecutionLog
+          entries={logs}
+          title={logsTitle}
+          label={logLabel ?? `${labelText} logs`}
+          compact={compact}
+          live={live}
+          filterable={filterLogs}
+          maxHeight={logMaxHeight}
+        />
       ) : null}
     </section>
   );

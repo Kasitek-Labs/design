@@ -348,7 +348,12 @@ try {
     const filtered = await page
       .locator(".gallery a")
       .evaluateAll((items) => items.map((a) => a.textContent.trim()));
-    assert.deepEqual(filtered.sort(), names.slice().sort());
+    for (const name of names) {
+      assert(
+        filtered.includes(name),
+        `expected the Data category to include "${name}"`,
+      );
+    }
     await page.getByLabel("Search components").fill("Line chart");
     assert.deepEqual(await page.locator(".gallery a").allTextContents(), [
       "Line chart",

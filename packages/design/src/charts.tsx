@@ -1339,3 +1339,856 @@ export function ActivityFeed({
     </div>
   );
 }
+
+/* --------------------------- Multi-series charts -------------------------- */
+
+export type SeriesValue = number | null | undefined;
+
+export interface SeriesDatum {
+  label: string;
+  value?: SeriesValue;
+}
+
+export interface ChartSeries {
+  id?: string;
+  name: string;
+  /** Values aligned with the shared labels. Null, undefined and NaN make a gap. */
+  values?: readonly SeriesValue[];
+  /** Alternative labelled or positional data. */
+  data?: readonly (SeriesValue | SeriesDatum)[];
+  tone?: ChartTone;
+  unit?: string;
+  delta?: MetricDelta;
+}
+
+export interface MultiSeriesChartProps {
+  labels?: readonly string[];
+  series: readonly ChartSeries[];
+  chartType?: "line" | "bar";
+  title?: ReactNode;
+  description?: ReactNode;
+  label?: string;
+  compact?: boolean;
+  height?: number;
+  unit?: string;
+  formatValue?: ValueFormatter;
+  emptyMessage?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+  showTable?: boolean;
+  caption?: ReactNode;
+}
+
+export interface ChartDataTableProps {
+  labels?: readonly string[];
+  series: readonly ChartSeries[];
+  title?: ReactNode;
+  description?: ReactNode;
+  caption?: ReactNode;
+  label?: string;
+  unit?: string;
+  formatValue?: ValueFormatter;
+  compact?: boolean;
+  showDeltas?: boolean;
+  emptyMessage?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+}
+
+interface NormalizedSeries {
+  id: string;
+  name: string;
+  values: (number | null)[];
+  tone?: ChartTone;
+  unit?: string;
+  delta?: MetricDelta;
+}
+
+const seriesDash = ["", "7 4", "2 3", "10 3 2 3", "1 2", "12 4"] as const;
+
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function isSeriesDatum(value: SeriesValue | SeriesDatum): value is SeriesDatum {
+  return value != null && typeof value === "object" && "label" in value;
+}
+
+function toneVariable(tone: ChartTone | undefined, index: number) {
+  if (tone === "neutral") return "var(--kt-chart-6)";
+  if (tone === "info") return "var(--kt-chart-2)";
+  if (tone === "success") return "var(--kt-chart-3)";
+  if (tone === "warning") return "var(--kt-chart-4)";
+  if (tone === "danger") return "var(--kt-chart-5)";
+  if (tone === "accent") return "var(--kt-chart-1)";
+  return `var(--kt-chart-${(index % 6) + 1})`;
+}
+
+function resolveSeriesData(
+  labelsInput: readonly string[] | undefined,
+  seriesInput: readonly ChartSeries[] | null | undefined,
+  unit: string | undefined,
+) {
+  const rawSeries: readonly ChartSeries[] = Array.isArray(seriesInput)
+    ? seriesInput.filter(
+        (item): item is ChartSeries => item != null && typeof item === "object",
+      )
+    : [];
+  let labels: string[] = Array.isArray(labelsInput)
+    ? labelsInput.map((value) => String(value))
+    : [];
+  if (!labels.length) {
+    const first = rawSeries[0];
+    if (Array.isArray(first?.values) && first.values.length) {
+      labels = first.values.map((_, index) => `Point ${index + 1}`);
+    } else if (Array.isArray(first?.data) && first.data.length) {
+      const data = first.data;
+      labels = data.some(isSeriesDatum)
+        ? data.map((item, index) =>
+            isSeriesDatum(item) ? String(item.label) : `Point ${index + 1}`,
+          )
+        : data.map((_, index) => `Point ${index + 1}`);
+    }
+  }
+  const series: NormalizedSeries[] = rawSeries.map((item, index) => {
+    const values: (number | null)[] = labels.map(() => null);
+    if (Array.isArray(item.values)) {
+      labels.forEach((_, pointIndex) => {
+        values[pointIndex] = finiteOrNull(item.values?.[pointIndex]);
+      });
+    } else if (Array.isArray(item.data)) {
+      if (item.data.some(isSeriesDatum)) {
+        const byLabel = new Map<string, SeriesValue>();
+        item.data.forEach((entry) => {
+          if (isSeriesDatum(entry)) byLabel.set(entry.label, entry.value);
+        });
+        labels.forEach((label, pointIndex) => {
+          if (byLabel.has(label)) {
+            values[pointIndex] = finiteOrNull(byLabel.get(label));
+          }
+        });
+      } else {
+        labels.forEach((_, pointIndex) => {
+          const entry = item.data?.[pointIndex];
+          values[pointIndex] = isSeriesDatum(entry)
+            ? finiteOrNull(entry.value)
+            : finiteOrNull(entry);
+        });
+      }
+    }
+    return {
+      id:
+        typeof item.id === "string" && item.id
+          ? item.id
+          : `series-${index + 1}`,
+      name:
+        typeof item.name === "string" && item.name
+          ? item.name
+          : `Series ${index + 1}`,
+      values,
+      tone: item.tone,
+      unit: item.unit ?? unit,
+      delta: item.delta,
+    };
+  });
+  return { labels, series };
+}
+
+function deltaPresentation(delta?: MetricDelta) {
+  if (!delta) return null;
+  const tone =
+    delta.tone ??
+    (delta.direction === "up"
+      ? "success"
+      : delta.direction === "down"
+        ? "danger"
+        : "neutral");
+  const arrow =
+    delta.direction === "up"
+      ? "↑"
+      : delta.direction === "down"
+        ? "↓"
+        : delta.direction === "flat"
+          ? "→"
+          : null;
+  const directionWord =
+    delta.direction === "up"
+      ? "Up"
+      : delta.direction === "down"
+        ? "Down"
+        : delta.direction === "flat"
+          ? "No change"
+          : "";
+  return { tone, arrow, directionWord };
+}
+
+function seriesValueText(
+  value: number | null,
+  series: NormalizedSeries,
+  formatValue: ValueFormatter,
+) {
+  if (value === null) return "No data";
+  return valueText(value, series.unit, formatValue);
+}
+
+function chartSeriesSummary(
+  labels: readonly string[],
+  series: readonly NormalizedSeries[],
+  formatValue: ValueFormatter,
+) {
+  if (!labels.length) return "No data";
+  const last = labels.length - 1;
+  return series
+    .map(
+      (item) =>
+        `${item.name} ${seriesValueText(item.values[last] ?? null, item, formatValue)}`,
+    )
+    .join(", ");
+}
+
+/* --------------------------- ChartDataTable ------------------------------- */
+
+export function ChartDataTable({
+  labels: labelsInput,
+  series: seriesInput,
+  title,
+  description,
+  caption,
+  label,
+  unit,
+  formatValue = defaultFormat,
+  compact = false,
+  showDeltas = true,
+  emptyMessage = "No data yet",
+  actions,
+  className,
+}: ChartDataTableProps) {
+  const { labels, series } = resolveSeriesData(labelsInput, seriesInput, unit);
+  const labelText = accessibleName(label, title, "Chart data table");
+  const captionText = caption ?? accessibleName(label, title, "Chart data");
+  const hasDeltas = showDeltas && series.some((item) => item.delta);
+  return (
+    <div
+      className={cx(
+        "kt-chart-table-panel",
+        compact && "kt-chart-table-compact",
+        className,
+      )}
+      data-kt-chart-table="true"
+      data-points={labels.length}
+      data-series={series.length}
+    >
+      <PanelHeader title={title} description={description} actions={actions} />
+      {labels.length && series.length ? (
+        <div
+          className="kt-chart-table-scroll"
+          role="region"
+          aria-label={`${labelText} scroll region`}
+          tabIndex={0}
+        >
+          <table className="kt-chart-table">
+            <caption
+              className={
+                caption != null || title == null
+                  ? undefined
+                  : "kt-visually-hidden"
+              }
+            >
+              {captionText}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Label</th>
+                {series.map((item) => (
+                  <th scope="col" key={item.id}>
+                    <span>{item.name}</span>
+                    {item.unit ? (
+                      <span className="kt-chart-table-unit">{item.unit}</span>
+                    ) : null}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((rowLabel, rowIndex) => (
+                <tr key={`${rowLabel}-${rowIndex}`}>
+                  <th scope="row">{rowLabel}</th>
+                  {series.map((item) => {
+                    const value = item.values[rowIndex] ?? null;
+                    return (
+                      <td
+                        key={item.id}
+                        data-missing={value === null ? "true" : undefined}
+                        data-negative={
+                          value !== null && value < 0 ? "true" : undefined
+                        }
+                      >
+                        {value === null ? "No data" : formatValue(value)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+            {hasDeltas ? (
+              <tfoot>
+                <tr>
+                  <th scope="row">Change</th>
+                  {series.map((item) => {
+                    const delta = deltaPresentation(item.delta);
+                    return (
+                      <td key={item.id}>
+                        {item.delta && delta ? (
+                          <span
+                            className="kt-chart-table-delta"
+                            data-tone={delta.tone}
+                          >
+                            {delta.arrow ? (
+                              <span aria-hidden="true">{delta.arrow}</span>
+                            ) : null}
+                            {delta.directionWord ? (
+                              <span className="kt-visually-hidden">
+                                {delta.directionWord}{" "}
+                              </span>
+                            ) : null}
+                            <span>{item.delta.value}</span>
+                            {item.delta.label ? (
+                              <span className="kt-chart-table-delta-label">
+                                {item.delta.label}
+                              </span>
+                            ) : null}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tfoot>
+            ) : null}
+          </table>
+        </div>
+      ) : (
+        <div className="kt-chart-empty" role="status">
+          {emptyMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------- MultiSeriesChart ------------------------------ */
+
+export function MultiSeriesChart({
+  labels: labelsInput,
+  series: seriesInput,
+  chartType = "line",
+  title,
+  description,
+  label,
+  compact = false,
+  height,
+  unit,
+  formatValue = defaultFormat,
+  emptyMessage = "No data yet",
+  actions,
+  className,
+  showTable = false,
+  caption,
+}: MultiSeriesChartProps) {
+  const { labels, series } = resolveSeriesData(labelsInput, seriesInput, unit);
+  const [active, setActive] = useState<number | null>(null);
+  const {
+    setNode: setPlotNode,
+    node: plotNode,
+    width: plotWidth,
+  } = useElementWidth<HTMLDivElement>();
+  const rawId = useId();
+  const hintId = useId();
+  const idBase = "kt-multi-" + rawId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const allValues: number[] = [];
+  series.forEach((item) => {
+    item.values.forEach((value) => {
+      if (value !== null) allValues.push(value);
+    });
+  });
+  const scale = labels.length && allValues.length ? makeScale(allValues) : null;
+  const activeIndex =
+    active !== null && active >= 0 && active < labels.length ? active : null;
+  const labelText = accessibleName(label, title, "Multi-series chart");
+  const rootClass = cx("kt-chart", compact && "kt-chart-compact", className);
+  const style = chartStyle(height);
+
+  if (!scale || !series.length) {
+    return (
+      <div
+        className={rootClass}
+        data-kt-chart="multi"
+        data-chart-type={chartType}
+        data-points="0"
+        data-series={series.length}
+        style={style}
+      >
+        <PanelHeader
+          title={title}
+          description={description}
+          actions={actions}
+        />
+        <div className="kt-chart-empty" role="status">
+          {emptyMessage}
+        </div>
+      </div>
+    );
+  }
+
+  const count = labels.length;
+  const xPercent = (index: number) =>
+    chartType === "bar"
+      ? ((index + 0.5) / count) * 100
+      : count === 1
+        ? 50
+        : (index / (count - 1)) * 100;
+  const xSvg = (index: number) => (xPercent(index) / 100) * 1000;
+  const zeroY = (yPercent(0, scale) / 100) * 200;
+  const ticks = xTickIndexes(count, tickBudget(plotWidth));
+  const formatted = (value: number) => valueText(value, unit, formatValue);
+
+  const lineGeometry = series.map((item, seriesIndex) => {
+    const paths: string[] = [];
+    const singles: { x: number; y: number }[] = [];
+    let segment: { x: number; y: number }[] = [];
+    item.values.forEach((value, index) => {
+      if (value === null) {
+        if (segment.length > 1) paths.push(smoothPath(segment));
+        else if (segment.length === 1) singles.push(segment[0]);
+        segment = [];
+        return;
+      }
+      segment.push({
+        x: xSvg(index),
+        y: (yPercent(value, scale) / 100) * 200,
+      });
+    });
+    if (segment.length > 1) paths.push(smoothPath(segment));
+    else if (segment.length === 1) singles.push(segment[0]);
+    const lastFinite = [...item.values]
+      .map((value, index) => ({ value, index }))
+      .reverse()
+      .find((entry) => entry.value !== null);
+    const end = lastFinite
+      ? {
+          x: xSvg(lastFinite.index),
+          y: (yPercent(lastFinite.value as number, scale) / 100) * 200,
+        }
+      : null;
+    return {
+      item,
+      seriesIndex,
+      color: toneVariable(item.tone, seriesIndex),
+      dash: seriesDash[seriesIndex % seriesDash.length],
+      paths,
+      singles,
+      end,
+    };
+  });
+
+  const groupWidth = 1000 / count;
+  const groupPad = groupWidth * 0.12;
+  const barSlot = (groupWidth - groupPad * 2) / Math.max(1, series.length, 1);
+  const barWidth = Math.max(1, barSlot * 0.78);
+
+  const barGeometry = series.map((item, seriesIndex) => {
+    const color = toneVariable(item.tone, seriesIndex);
+    const patternId = `${idBase}-pat-${seriesIndex}`;
+    const pattern = seriesIndex % 4;
+    const bars: {
+      index: number;
+      x: number;
+      y: number;
+      height: number;
+      value: number;
+    }[] = [];
+    item.values.forEach((value, index) => {
+      if (value === null) return;
+      const top = (yPercent(value, scale) / 100) * 200;
+      const x =
+        index * groupWidth +
+        groupPad +
+        seriesIndex * barSlot +
+        (barSlot - barWidth) / 2;
+      bars.push({
+        index,
+        x,
+        y: Math.min(top, zeroY),
+        height: Math.abs(zeroY - top),
+        value,
+      });
+    });
+    return { item, seriesIndex, color, patternId, pattern, bars };
+  });
+
+  const activePosition =
+    activeIndex !== null
+      ? {
+          x: xPercent(activeIndex),
+          values: series.map((item) => item.values[activeIndex] ?? null),
+          markers: series
+            .map((item, seriesIndex) => {
+              const value = item.values[activeIndex] ?? null;
+              if (value === null) return null;
+              return {
+                id: item.id,
+                color: toneVariable(item.tone, seriesIndex),
+                y: yPercent(value, scale),
+              };
+            })
+            .filter(
+              (entry): entry is { id: string; color: string; y: number } =>
+                entry !== null,
+            ),
+        }
+      : null;
+
+  function setFromClientX(clientX: number) {
+    if (!plotNode) return;
+    const rect = plotNode.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    setActive(
+      chartType === "bar"
+        ? Math.min(count - 1, Math.floor(ratio * count))
+        : count === 1
+          ? 0
+          : Math.round(ratio * (count - 1)),
+    );
+  }
+  const handlers = chartInteractionHandlers(count, setActive, setFromClientX);
+
+  return (
+    <div
+      className={rootClass}
+      data-kt-chart="multi"
+      data-chart-type={chartType}
+      data-points={count}
+      data-series={series.length}
+      data-active={activeIndex !== null ? "true" : "false"}
+      style={style}
+    >
+      <PanelHeader title={title} description={description} actions={actions} />
+      <ul
+        className="kt-chart-legend"
+        aria-label="Series legend"
+        data-kt-chart-legend="true"
+      >
+        {series.map((item, seriesIndex) => {
+          const delta = deltaPresentation(item.delta);
+          const color = toneVariable(item.tone, seriesIndex);
+          const dash = seriesDash[seriesIndex % seriesDash.length];
+          const lastValue = item.values[count - 1] ?? null;
+          return (
+            <li
+              className="kt-chart-legend-item"
+              key={item.id}
+              style={{ color }}
+              data-series-name={item.name}
+            >
+              <span className="kt-chart-legend-swatch" aria-hidden="true">
+                {chartType === "bar" ? (
+                  <svg viewBox="0 0 18 10" width="18" height="10">
+                    <rect x="1" y="1" width="16" height="8" rx="1" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 22 8" width="22" height="8">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="21"
+                      y2="4"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeDasharray={dash || undefined}
+                    />
+                  </svg>
+                )}
+              </span>
+              <span className="kt-chart-legend-name">{item.name}</span>
+              <span className="kt-chart-legend-value">
+                <span className="kt-visually-hidden">latest </span>
+                {seriesValueText(lastValue, item, formatValue)}
+              </span>
+              {item.delta && delta ? (
+                <span className="kt-chart-legend-delta" data-tone={delta.tone}>
+                  {delta.arrow ? (
+                    <span aria-hidden="true">{delta.arrow}</span>
+                  ) : null}
+                  {delta.directionWord ? (
+                    <span className="kt-visually-hidden">
+                      {delta.directionWord}{" "}
+                    </span>
+                  ) : null}
+                  <span>{item.delta.value}</span>
+                  {item.delta.label ? (
+                    <span className="kt-chart-legend-delta-label">
+                      {item.delta.label}
+                    </span>
+                  ) : null}
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="kt-chart-body">
+        <div className="kt-chart-y" aria-hidden="true">
+          {scale.ticks.map((tick) => (
+            <span
+              key={tick}
+              style={{ bottom: `${100 - yPercent(tick, scale)}%` }}
+            >
+              {formatValue(tick)}
+            </span>
+          ))}
+        </div>
+        <div
+          ref={setPlotNode}
+          className="kt-chart-plot"
+          role="group"
+          tabIndex={0}
+          aria-label={labelText}
+          aria-describedby={hintId}
+          onKeyDown={(event) =>
+            handleChartKey(event, activeIndex, count, setActive)
+          }
+          onFocus={handlers.onFocus}
+          onBlur={handlers.onBlur}
+          onPointerMove={handlers.onPointerMove}
+          onPointerDown={handlers.onPointerDown}
+          onPointerLeave={handlers.onPointerLeave}
+          onPointerCancel={handlers.onPointerCancel}
+        >
+          <div className="kt-chart-grid" aria-hidden="true">
+            {scale.ticks.map((tick) => (
+              <span
+                key={tick}
+                style={{ bottom: `${100 - yPercent(tick, scale)}%` }}
+                data-zero={isZero(tick) ? "true" : undefined}
+              />
+            ))}
+          </div>
+          <svg
+            className="kt-chart-svg"
+            viewBox="0 0 1000 200"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {chartType === "bar" ? (
+              <>
+                <defs>
+                  {barGeometry.map(({ patternId, pattern, color }) => (
+                    <pattern
+                      key={patternId}
+                      id={patternId}
+                      width="6"
+                      height="6"
+                      patternUnits="userSpaceOnUse"
+                      style={{ color }}
+                    >
+                      <rect
+                        width="6"
+                        height="6"
+                        fill="currentColor"
+                        opacity={pattern === 0 ? 0.72 : 0.18}
+                      />
+                      {pattern === 1 ? (
+                        <path
+                          d="M-1 7 L7 -1 M-1 1 L1 -1 M5 7 L7 5"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        />
+                      ) : null}
+                      {pattern === 2 ? (
+                        <>
+                          <circle cx="1.6" cy="1.6" r="1" fill="currentColor" />
+                          <circle cx="4.6" cy="4.6" r="1" fill="currentColor" />
+                        </>
+                      ) : null}
+                      {pattern === 3 ? (
+                        <path
+                          d="M0 2 H6 M0 5 H6"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                        />
+                      ) : null}
+                    </pattern>
+                  ))}
+                </defs>
+                {barGeometry.map(({ item, bars, patternId }) =>
+                  bars.map((bar) => (
+                    <rect
+                      key={`${item.id}-${bar.index}`}
+                      className={cx(
+                        "kt-chart-bar",
+                        "kt-chart-series-bar",
+                        activeIndex === bar.index && "is-active",
+                      )}
+                      data-series={item.id}
+                      data-point={bar.index}
+                      data-negative={bar.value < 0 ? "true" : undefined}
+                      x={bar.x}
+                      y={bar.y}
+                      width={barWidth}
+                      height={bar.height}
+                      rx={compact ? 2 : 4}
+                      style={{ fill: `url(#${patternId})` }}
+                    />
+                  )),
+                )}
+              </>
+            ) : (
+              lineGeometry.map(({ item, color, dash, paths, singles, end }) => (
+                <g key={item.id} style={{ color }}>
+                  {paths.map((path, pathIndex) => (
+                    <path
+                      key={pathIndex}
+                      className="kt-chart-line kt-chart-series-line"
+                      data-series={item.id}
+                      d={path}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeDasharray={dash || undefined}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                  {singles.map((point, pointIndex) => (
+                    <circle
+                      key={pointIndex}
+                      className="kt-chart-series-dot"
+                      cx={point.x}
+                      cy={point.y}
+                      r="3"
+                      fill="currentColor"
+                    />
+                  ))}
+                  {end ? (
+                    <circle
+                      className="kt-chart-series-end"
+                      cx={end.x}
+                      cy={end.y}
+                      r="3.4"
+                      fill="currentColor"
+                    />
+                  ) : null}
+                </g>
+              ))
+            )}
+          </svg>
+          {activePosition && activeIndex !== null && (
+            <>
+              <span
+                className="kt-chart-probe"
+                aria-hidden="true"
+                style={{ left: `${activePosition.x}%` }}
+              />
+              {activePosition.markers.map((marker) => (
+                <span
+                  key={marker.id}
+                  className="kt-chart-multi-marker"
+                  aria-hidden="true"
+                  style={{
+                    left: `${activePosition.x}%`,
+                    top: `${marker.y}%`,
+                    background: marker.color,
+                  }}
+                />
+              ))}
+              <div
+                className="kt-chart-tooltip kt-chart-tooltip-multi"
+                aria-hidden="true"
+                data-side="below"
+                data-align={tooltipAlign(activePosition.x)}
+                style={{ left: `${activePosition.x}%`, top: 0 }}
+              >
+                <span className="kt-chart-tip-label kt-chart-tip-heading">
+                  {labels[activeIndex]}
+                </span>
+                <span className="kt-chart-tooltip-rows">
+                  {series.map((item, seriesIndex) => {
+                    const value = item.values[activeIndex] ?? null;
+                    return (
+                      <span className="kt-chart-tip-row" key={item.id}>
+                        <span
+                          className="kt-chart-tip-swatch"
+                          aria-hidden="true"
+                          style={{
+                            background: toneVariable(item.tone, seriesIndex),
+                          }}
+                        />
+                        <span className="kt-chart-tip-series">{item.name}</span>
+                        <span className="kt-chart-tip-value">
+                          {seriesValueText(value, item, formatValue)}
+                        </span>
+                      </span>
+                    );
+                  })}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="kt-chart-x" aria-hidden="true">
+          {ticks.map((index) => {
+            const percent = xPercent(index);
+            return (
+              <span
+                key={index}
+                data-align={tickAlign(percent)}
+                style={{ left: `${percent}%` }}
+              >
+                {labels[index]}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <span id={hintId} className="kt-visually-hidden">
+        {`${labelText}. ${series.length} ${series.length === 1 ? "series" : "series"} across ${count} ${count === 1 ? "label" : "labels"}. Latest ${labels[count - 1]}: ${chartSeriesSummary(labels, series, formatValue)}. Use left and right arrow keys to inspect values.`}
+      </span>
+      <span
+        className="kt-visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {activePosition && activeIndex !== null
+          ? `${labels[activeIndex]}: ${series
+              .map(
+                (item, seriesIndex) =>
+                  `${item.name} ${seriesValueText(
+                    activePosition.values[seriesIndex] ?? null,
+                    item,
+                    formatValue,
+                  )}`,
+              )
+              .join("; ")}`
+          : ""}
+      </span>
+      {showTable ? (
+        <ChartDataTable
+          className="kt-chart-inline-table"
+          labels={labels}
+          series={series}
+          unit={unit}
+          formatValue={formatValue}
+          compact
+          caption={caption ?? labelText}
+          showDeltas
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -888,3 +888,342 @@
     color: CanvasText;
   }
 }
+
+/* ---------- Multi-series charts & equivalent data tables ---------- */
+
+.kt-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.kt-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  line-height: 1.4;
+}
+
+.kt-chart-legend-swatch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 10px;
+}
+
+.kt-chart-legend-swatch svg {
+  display: block;
+  overflow: visible;
+}
+
+.kt-chart-legend-swatch rect {
+  fill: currentColor;
+  opacity: 0.72;
+}
+
+.kt-chart-legend-swatch line {
+  stroke: currentColor;
+}
+
+.kt-chart-legend-name {
+  color: var(--kt-ink);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.kt-chart-legend-value {
+  color: var(--kt-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kt-chart-legend-delta {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.kt-chart-legend-delta[data-tone="success"] {
+  color: var(--kt-green);
+}
+
+.kt-chart-legend-delta[data-tone="danger"] {
+  color: var(--kt-red);
+}
+
+.kt-chart-legend-delta[data-tone="warning"] {
+  color: light-dark(#875000, #edb865);
+}
+
+.kt-chart-legend-delta[data-tone="info"] {
+  color: light-dark(#275ca8, #8dbfff);
+}
+
+.kt-chart-legend-delta[data-tone="accent"] {
+  color: var(--kt-accent);
+}
+
+.kt-chart-legend-delta-label {
+  color: var(--kt-muted);
+  font-weight: 400;
+}
+
+.kt-chart-series-bar {
+  transition: opacity 0.12s ease;
+}
+
+.kt-chart-series-line {
+  fill: none;
+}
+
+.kt-chart-series-dot,
+.kt-chart-series-end {
+  stroke: var(--kt-surface);
+  stroke-width: 1;
+}
+
+.kt-chart-multi-marker {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--kt-surface);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kt-chart-tooltip-multi {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: max-content;
+  max-width: min(18rem, 82vw);
+  padding: 7px 9px;
+}
+
+.kt-chart-tip-heading {
+  font-weight: 600;
+  opacity: 1;
+}
+
+.kt-chart-tooltip-rows {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kt-chart-tip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kt-chart-tip-swatch {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: translateY(-1px);
+}
+
+.kt-chart-tip-row .kt-chart-tip-series {
+  flex: 1 1 auto;
+  min-width: 0;
+  opacity: 0.82;
+  overflow-wrap: anywhere;
+}
+
+.kt-chart-tip-row .kt-chart-tip-value {
+  margin-inline-start: auto;
+}
+
+/* Chart data table */
+.kt-chart-table-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+  padding: var(--kt-pad);
+  border: 1px solid var(--kt-line);
+  border-radius: 10px;
+  background: var(--kt-surface);
+  color: var(--kt-ink);
+  font-size: var(--kt-ui);
+  line-height: 1.45;
+}
+
+.kt-chart-table-compact {
+  gap: 10px;
+  padding: var(--kt-inset);
+}
+
+.kt-chart-inline-table {
+  padding: var(--kt-inset);
+  border: 1px solid var(--kt-line);
+  border-radius: var(--kt-radius);
+  background: color-mix(in srgb, var(--kt-bg) 45%, transparent);
+}
+
+.kt-chart-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--kt-line);
+  border-radius: var(--kt-radius);
+}
+
+.kt-chart-table-scroll:focus-visible {
+  outline: 2px solid var(--kt-accent);
+  outline-offset: 2px;
+}
+
+.kt-chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--kt-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.kt-chart-table caption {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--kt-line);
+  color: var(--kt-ink);
+  font-size: var(--kt-caption);
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.kt-chart-table th,
+.kt-chart-table td {
+  position: relative;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--kt-line);
+  text-align: end;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.kt-chart-table thead th {
+  background: color-mix(in srgb, var(--kt-hover) 45%, transparent);
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.kt-chart-table th:first-child,
+.kt-chart-table td:first-child {
+  text-align: start;
+}
+
+.kt-chart-table tbody th {
+  color: var(--kt-ink);
+  font-weight: 550;
+}
+
+.kt-chart-table tbody tr:last-child th,
+.kt-chart-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.kt-chart-table tfoot th,
+.kt-chart-table tfoot td {
+  border-top: 1px solid var(--kt-line);
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--kt-hover) 30%, transparent);
+}
+
+.kt-chart-table tfoot th {
+  color: var(--kt-muted);
+  font-weight: 550;
+}
+
+.kt-chart-table td[data-missing="true"] {
+  color: var(--kt-muted);
+  font-style: italic;
+}
+
+.kt-chart-table td[data-negative="true"] {
+  color: var(--kt-ink);
+}
+
+.kt-chart-table-unit {
+  display: block;
+  color: var(--kt-muted);
+  font-weight: 450;
+}
+
+.kt-chart-table-delta {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 3px;
+  font-weight: 550;
+  white-space: normal;
+}
+
+.kt-chart-table-delta[data-tone="success"] {
+  color: var(--kt-green);
+}
+
+.kt-chart-table-delta[data-tone="danger"] {
+  color: var(--kt-red);
+}
+
+.kt-chart-table-delta[data-tone="warning"] {
+  color: light-dark(#875000, #edb865);
+}
+
+.kt-chart-table-delta[data-tone="info"] {
+  color: light-dark(#275ca8, #8dbfff);
+}
+
+.kt-chart-table-delta-label {
+  color: var(--kt-muted);
+  font-weight: 400;
+}
+
+.kt-chart-table-compact .kt-chart-table th,
+.kt-chart-table-compact .kt-chart-table td {
+  padding: 5px 8px;
+  font-size: var(--kt-caption);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-chart-series-bar {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .kt-chart-legend-swatch,
+  .kt-chart-tip-swatch,
+  .kt-chart-multi-marker {
+    forced-color-adjust: none;
+  }
+
+  .kt-chart-table-scroll {
+    border-color: CanvasText;
+  }
+}
