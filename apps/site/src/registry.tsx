@@ -1,3 +1,9 @@
+import { layoutSpecs } from "./layout";
+import { fieldsSpecs } from "./fields";
+import { advancedTableSpecs } from "./advancedTable";
+import { analyticsSpecs } from "./analytics";
+import { resourcesSpecs } from "./resources";
+import { TemplatesPage } from "./pages/Templates";
 import { conversationSpecs } from "./conversation";
 import { chartsSpecs } from "./charts";
 import { shellSpecs } from "./shell";
@@ -403,6 +409,11 @@ const svg = productMarkSvg('nexus', 'dark')`,
   },
   ...controlsSpecs,
   ...datetimeSpecs,
+  ...fieldsSpecs,
+  ...layoutSpecs,
+  ...advancedTableSpecs,
+  ...analyticsSpecs,
+  ...resourcesSpecs,
   ...navigationSpecs,
   ...editorSpecs,
   ...shellSpecs,
@@ -562,6 +573,14 @@ export const navPages: HubPage[] = [
     keywords: `${entry.exportPath} ${entry.summary} ${entry.previews.map((item) => item.name + " " + (item.keywords ?? "")).join(" ")}`,
     render: ({ prefs }) => <ComponentPageLayout entry={entry} prefs={prefs} />,
   })),
+  {
+    id: "patterns/templates",
+    group: "Patterns & Guide",
+    title: "Page templates",
+    icon: LayoutTemplate,
+    keywords: "auth dashboard analytics chat resources settings templates",
+    render: () => <TemplatesPage />,
+  },
   {
     id: "patterns/playground",
     group: "Patterns & Guide",
