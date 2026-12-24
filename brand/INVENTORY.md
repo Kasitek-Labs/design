@@ -13,8 +13,8 @@ Status values describe repository state, not legal clearance or owner approval. 
 | `product-ripple` | Ripple product mark | `packages/design/src/brand.tsx` geometry | `exports/products/ripple-mark-{on-dark,on-light,mono-light,mono-dark}.svg` | Existing repository master; approval not recorded |
 | `product-vessel` | Vessel product mark | `packages/design/src/brand.tsx` geometry | `exports/products/vessel-mark-{on-dark,on-light,mono-light,mono-dark}.svg` | Existing repository master; approval not recorded |
 | `infra-wordmarks` | Runtime, Memory, Execution | Neutral wordmarks; no separate pictorial marks | Not exported as marks | Descriptive labels only |
-| `integrations` | Provider and tool marks | `packages/design/marks/provider-icons/`, `packages/design/marks/tool-icons/`, `packages/design/marks/NOTICE.txt` | Existing `@kasitek-labs/design/integrations` package export | Third-party/identifier marks; see notice and owners' guidelines |
-| `ui-icons` | Shared UI icon set | `packages/design/src/icons.ts` (Lucide re-exports) | Existing `@kasitek-labs/design/icons` package export | Existing library dependency; not KasiTek marks |
+| `integrations` | Provider and tool marks | `packages/design/marks/provider-icons/`, `packages/design/marks/tool-icons/`, `packages/design/marks/NOTICE.txt` | Existing `@kasitek/design/integrations` package export | Third-party/identifier marks; see notice and owners' guidelines |
+| `ui-icons` | Shared UI icon set | `packages/design/src/icons.ts` (Lucide re-exports) | Existing `@kasitek/design/icons` package export | Existing library dependency; not KasiTek marks |
 
 ## Typography and foundations
 
@@ -22,7 +22,7 @@ Status values describe repository state, not legal clearance or owner approval. 
 | --- | --- | --- | --- | --- |
 | `type-geist` | Geist variable sans | Copied from `@fontsource-variable/geist` by `packages/design/assets.mjs` | `packages/design/dist/geist.woff2`, licence text alongside | Existing package asset; see PROVENANCE.md |
 | `type-geist-mono` | Geist Mono | Copied from `@fontsource/geist-mono` by `packages/design/assets.mjs` | `packages/design/dist/geist-mono.woff2`, licence text alongside | Existing package asset; see PROVENANCE.md |
-| `tokens` | Colour, spacing, type and state tokens | `packages/design/src/styles.css` and supporting CSS | `@kasitek-labs/design/styles.css` | Existing package baseline; visual direction approval is tracked separately in issue #5 |
+| `tokens` | Colour, spacing, type and state tokens | `packages/design/src/styles.css` and supporting CSS | `@kasitek/design/styles.css` | Existing package baseline; visual direction approval is tracked separately in issue #5 |
 
 ## Social exports
 

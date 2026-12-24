@@ -18,7 +18,7 @@ import {
   ValidatedField,
   type SelectOption,
   type StepperStep,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import type { ComponentSpec } from "./components/DocParts";
 
 const grid = {
@@ -960,7 +960,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "FieldGroup & SearchField",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Responsive fieldsets for related controls plus a search input with loading and clear states.",
     demo: FieldLayoutDemo,
@@ -1001,7 +1001,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "SearchField uses type='search' with a labelled clear button, Escape to clear and Enter to submit.",
       "Loading announces through a polite status region and sets aria-busy on the input.",
     ],
-    code: `import { FieldGroup, SearchField } from '@kasitek-labs/design'
+    code: `import { FieldGroup, SearchField } from '@kasitek/design'
 
 <FieldGroup label="Run filters" description="Pair related controls." columns={2}>
   <SearchField
@@ -1020,7 +1020,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "ValidatedField",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Input with sync or async validation, live checking state and stale response handling.",
     demo: ValidatedFieldDemo,
@@ -1063,7 +1063,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "Each new value aborts the previous request and ignores stale resolutions, even if the validator ignores its AbortSignal.",
       "Editing clears stale errors without discarding the typed draft, and clearing can be restored by typing again.",
     ],
-    code: `import { ValidatedField } from '@kasitek-labs/design'
+    code: `import { ValidatedField } from '@kasitek/design'
 
 <ValidatedField
   label="Nexus handle"
@@ -1086,7 +1086,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "MultiSelect & TagInput",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Searchable-by-type custom multi-select chips and a recoverable tag editor with suggestions.",
     demo: () => (
@@ -1139,7 +1139,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "TagInput adds tags with Enter or comma, removes the last with Backspace, splits pasted lists and supports Arrow keys in its suggestion listbox.",
       "Both components wire errors with role='alert' and aria-describedby and render hidden inputs for form submission.",
     ],
-    code: `import { MultiSelect, TagInput } from '@kasitek-labs/design'
+    code: `import { MultiSelect, TagInput } from '@kasitek/design'
 
 <MultiSelect
   label="Capabilities"
@@ -1166,7 +1166,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "NumberInput & Slider",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Stepped numeric input with clamping and keyboard control plus a themed range slider with marks.",
     demo: NumericFieldsDemo,
@@ -1214,7 +1214,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "Slider keeps the native range input for keyboard, pointer and autofill semantics, with output linked by htmlFor and formatted aria-valuetext.",
       "Both controls collapse cleanly at 320px and honour disabled and reduced-motion styling.",
     ],
-    code: `import { NumberInput, Slider } from '@kasitek-labs/design'
+    code: `import { NumberInput, Slider } from '@kasitek/design'
 
 <NumberInput
   label="Max concurrency"
@@ -1247,7 +1247,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "Colour & time pickers",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Custom themed colour menu, editable time picker and combined date-time field built on DatePicker.",
     demo: PickersDemo,
@@ -1301,7 +1301,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "DateTimePicker groups Date and Time controls with a labelled fieldset-like container; each child has its own accessible name and the combined value posts in local ISO form.",
       "Every popup stays inside the viewport at 320px, flips near edges and closes on outside pointer or focus loss.",
     ],
-    code: `import { ColorPicker, TimePicker, DateTimePicker } from '@kasitek-labs/design'
+    code: `import { ColorPicker, TimePicker, DateTimePicker } from '@kasitek/design'
 
 <ColorPicker label="Run accent" value={colour} onChange={setColour} />
 <TimePicker
@@ -1326,7 +1326,7 @@ export const fieldsSpecs: ComponentSpec[] = [
     title: "Stepper & multi-step form",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Accessible step navigation with a quiet three-step Nexus run setup demo that preserves drafts.",
     demo: StepperDemo,
@@ -1362,7 +1362,7 @@ export const fieldsSpecs: ComponentSpec[] = [
       "Horizontal steps switch to a vertical layout in narrow containers, and the multi-step demo preserves values when moving Back and Continue.",
       "Validation errors keep focus and draft values intact, and inline alerts stay reachable without horizontal scrolling.",
     ],
-    code: `import { Stepper } from '@kasitek-labs/design'
+    code: `import { Stepper } from '@kasitek/design'
 
 const steps = [
   { id: 'scope', label: 'Scope', description: 'Name the run.' },

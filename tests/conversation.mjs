@@ -238,7 +238,7 @@ try {
             );
           if (min.min < 11 - TINY)
             failures.push(`${label}: ${min.min}px text ("${min.sample}")`);
-          if (exportPath !== "@kasitek-labs/design/chat")
+          if (exportPath !== "@kasitek/design/chat")
             failures.push(`${label}: export pill is ${exportPath}`);
         }
         await context.close();

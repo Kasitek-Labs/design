@@ -1,11 +1,11 @@
 ---
 name: kasitek-design
-description: Use when building or reviewing KasiTek product interfaces with @kasitek-labs/design. Covers version discovery, public imports, component selection, appearance tokens, exceptions, accessibility and local verification.
+description: Use when building or reviewing KasiTek product interfaces with @kasitek/design. Covers version discovery, public imports, component selection, appearance tokens, exceptions, accessibility and local verification.
 ---
 
 # KasiTek Design
 
-Use this skill to build UI with the shared `@kasitek-labs/design` package and
+Use this skill to build UI with the shared `@kasitek/design` package and
 the current docs hub instead of inventing primitives or colour.
 
 ## 1. Discover the installed version
@@ -13,8 +13,8 @@ the current docs hub instead of inventing primitives or colour.
 Before writing imports, confirm what is actually installed:
 
 ```bash
-npm ls @kasitek-labs/design --depth=0
-node -p "require('./node_modules/@kasitek-labs/design/package.json').version"
+npm ls @kasitek/design --depth=0
+node -p "require('./node_modules/@kasitek/design/package.json').version"
 ```
 
 Read the installed `package.json` `exports` map for available subpaths. The
@@ -26,8 +26,8 @@ import from `/src`, `/dist/*` or a prototype package name such as
 ## 2. Set up the provider and styles
 
 ```tsx
-import { DesignProvider, Button, TextField } from "@kasitek-labs/design";
-import "@kasitek-labs/design/styles.css";
+import { DesignProvider, Button, TextField } from "@kasitek/design";
+import "@kasitek/design/styles.css";
 
 export function SaveForm() {
   return (
@@ -39,7 +39,7 @@ export function SaveForm() {
 }
 ```
 
-- Import `@kasitek-labs/design/styles.css` once at the app root, before host CSS
+- Import `@kasitek/design/styles.css` once at the app root, before host CSS
   overrides for layout only.
 - `DesignProvider` owns mode (`system`/`light`/`dark`), accent
   (`teal`/`nexus`/`spectra`/`ripple`/`vessel`), density, and independent
@@ -54,15 +54,15 @@ Use public entries; keep business logic local.
 
 | Need | Use |
 | --- | --- |
-| Actions, forms, cards, badges, modals, core feedback | `@kasitek-labs/design` (`Button`, `IconButton`, `TextField`, `PasswordField`, `Select`, `Switch`, `Badge`, `Callout`, `Card`, `Modal`, `ConfirmationDialog`, toasts, states) |
-| Sortable/controlled data tables | `@kasitek-labs/design/table` `DataTable` |
-| Chat composer and conversation UI | `@kasitek-labs/design/chat` |
-| Markdown, code, editor, upload and split panes | `@kasitek-labs/design/editor` |
-| Product marks and brand SVG helpers | `@kasitek-labs/design/brand` |
-| Provider/tool integration marks | `@kasitek-labs/design/integrations` |
-| Application shell, sidebar, switchers, settings | `@kasitek-labs/design/shell` |
-| Single-series metrics/charts | `@kasitek-labs/design/charts` |
-| Lucide icons re-exported by the library | `@kasitek-labs/design/icons` |
+| Actions, forms, cards, badges, modals, core feedback | `@kasitek/design` (`Button`, `IconButton`, `TextField`, `PasswordField`, `Select`, `Switch`, `Badge`, `Callout`, `Card`, `Modal`, `ConfirmationDialog`, toasts, states) |
+| Sortable/controlled data tables | `@kasitek/design/table` `DataTable` |
+| Chat composer and conversation UI | `@kasitek/design/chat` |
+| Markdown, code, editor, upload and split panes | `@kasitek/design/editor` |
+| Product marks and brand SVG helpers | `@kasitek/design/brand` |
+| Provider/tool integration marks | `@kasitek/design/integrations` |
+| Application shell, sidebar, switchers, settings | `@kasitek/design/shell` |
+| Single-series metrics/charts | `@kasitek/design/charts` |
+| Lucide icons re-exported by the library | `@kasitek/design/icons` |
 
 See [references/components.md](references/components.md) for common props and
 accessibility notes. Read the documentation hub (`apps/site` in the design repo)

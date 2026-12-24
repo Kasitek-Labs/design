@@ -9,7 +9,7 @@ import {
   Switch,
   Text,
   TextField,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   AccountMenu,
   AppShell,
@@ -24,8 +24,8 @@ import {
   type SettingsTab,
   type SidebarSection,
   type WorkspaceOption,
-} from "@kasitek-labs/design/shell";
-import { ProductMark, productBrands } from "@kasitek-labs/design/brand";
+} from "@kasitek/design/shell";
+import { ProductMark, productBrands } from "@kasitek/design/brand";
 import {
   FolderKanban,
   GitBranch,
@@ -35,7 +35,7 @@ import {
   Settings2,
   Sparkles,
   UserPlus,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const DENSITY_OPTIONS: SelectOption<"comfortable" | "compact">[] = [
@@ -614,7 +614,7 @@ export const shellSpecs: ComponentSpec[] = [
     title: "AppShell",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Responsive shell frame with controlled mobile drawer, optional header and collapsible sidebar.",
     previews: [
@@ -659,7 +659,7 @@ export const shellSpecs: ComponentSpec[] = [
       "Escape and the close button close the drawer and return focus to the menu trigger.",
       "Sidebar navigation is rendered inside a labelled nav landmark with aria-current.",
     ],
-    code: `import { AppShell, Sidebar } from '@kasitek-labs/design/shell'
+    code: `import { AppShell, Sidebar } from '@kasitek/design/shell'
 
 const [mobileOpen, setMobileOpen] = useState(false)
 <AppShell
@@ -676,7 +676,7 @@ const [mobileOpen, setMobileOpen] = useState(false)
     title: "Sidebar",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Composable collapsible navigation rail with slots for a workspace switcher, search and footer.",
     previews: [
@@ -720,7 +720,7 @@ const [mobileOpen, setMobileOpen] = useState(false)
       "Collapse state is exposed through aria-expanded on the toggle button.",
       "Collapsed labels stay in the accessibility tree and expose title tooltips.",
     ],
-    code: `import { Sidebar } from '@kasitek-labs/design/shell'
+    code: `import { Sidebar } from '@kasitek/design/shell'
 
 <Sidebar
   header={<WorkspaceSwitcher workspaces={list} value={id} onChange={setId} />}
@@ -736,7 +736,7 @@ const [mobileOpen, setMobileOpen] = useState(false)
     title: "WorkspaceSwitcher",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Controlled menu button for switching the active workspace, with keyboard focus return.",
     previews: [
@@ -781,7 +781,7 @@ const [mobileOpen, setMobileOpen] = useState(false)
       "Options are menuitemradio controls with aria-checked for the active workspace.",
       "Arrow keys cycle items; Escape closes and restores focus to the trigger.",
     ],
-    code: `import { WorkspaceSwitcher } from '@kasitek-labs/design/shell'
+    code: `import { WorkspaceSwitcher } from '@kasitek/design/shell'
 
 <WorkspaceSwitcher
   workspaces={workspaces}
@@ -795,7 +795,7 @@ const [mobileOpen, setMobileOpen] = useState(false)
     title: "ProductSwitcher",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Controlled product menu with labeled or icon-only trigger and brand mark slots.",
     previews: [
@@ -840,8 +840,8 @@ const [mobileOpen, setMobileOpen] = useState(false)
       "Selected product is announced with menuitemradio and aria-checked.",
       "Menus support ArrowUp/Down, Home, End, Tab and Escape with focus return.",
     ],
-    code: `import { ProductSwitcher } from '@kasitek-labs/design/shell'
-import { ProductMark } from '@kasitek-labs/design/brand'
+    code: `import { ProductSwitcher } from '@kasitek/design/shell'
+import { ProductMark } from '@kasitek/design/brand'
 
 <ProductSwitcher
   products={brands.map((b) => ({ id: b.id, name: b.name, icon: <ProductMark product={b.id} size={18} /> }))}
@@ -854,7 +854,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
     title: "AccountMenu",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Account trigger and action menu with avatar initials, profile summary and focus-managed items.",
     previews: [
@@ -898,7 +898,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
       "Menu exposes a profile summary and role='menuitem' action buttons.",
       "Danger actions keep the error hue independent of the product accent.",
     ],
-    code: `import { AccountMenu } from '@kasitek-labs/design/shell'
+    code: `import { AccountMenu } from '@kasitek/design/shell'
 
 <AccountMenu
   user={{ name: 'Enoch Chirima', email: 'enoch@example.com' }}
@@ -914,7 +914,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
     title: "ServerSwitcher",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Controlled server selector showing connection status dots and an optional manage action.",
     previews: [
@@ -959,7 +959,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
       "Each option exposes its state as text in addition to the status dot.",
       "Error state uses the semantic red token rather than the product accent.",
     ],
-    code: `import { ServerSwitcher } from '@kasitek-labs/design/shell'
+    code: `import { ServerSwitcher } from '@kasitek/design/shell'
 
 <ServerSwitcher
   servers={[
@@ -976,7 +976,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
     title: "SettingsLayout",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Controlled settings tabs with roving focus, responsive wrapping and accessible tab panels.",
     previews: [
@@ -1020,7 +1020,7 @@ import { ProductMark } from '@kasitek-labs/design/brand'
       "Left/Right arrows wrap, Home/End jump to ends and disabled tabs are skipped.",
       "Arrow keys activate immediately; only the active tab is in the Tab order.",
     ],
-    code: `import { SettingsLayout } from '@kasitek-labs/design/shell'
+    code: `import { SettingsLayout } from '@kasitek/design/shell'
 
 <SettingsLayout
   label="Workspace settings"

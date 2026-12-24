@@ -11,7 +11,7 @@ import {
   accents,
   defaults,
   type Appearance,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ChevronRight,
   Lock,
@@ -20,8 +20,8 @@ import {
   Search,
   SlidersHorizontal,
   Sun,
-} from "@kasitek-labs/design/icons";
-import "@kasitek-labs/design/styles.css";
+} from "@kasitek/design/icons";
+import "@kasitek/design/styles.css";
 import "./site.css";
 import { navPages, resolvePage } from "./registry";
 import logo from "./kasitek.png";

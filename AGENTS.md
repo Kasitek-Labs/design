@@ -1,20 +1,20 @@
 # AGENTS.md — KasiTek Design
 
 Instructions for coding agents working in this repository and in any product
-repository that consumes `@kasitek-labs/design`. Read the reusable skill at
+repository that consumes `@kasitek/design`. Read the reusable skill at
 [`skills/kasitek-design/SKILL.md`](skills/kasitek-design/SKILL.md) before
 changing UI code.
 
 ## Version discovery and imports
 
 - Discover the installed version before coding: run
-  `npm ls @kasitek-labs/design --depth=0` and read
-  `node_modules/@kasitek-labs/design/package.json` (`version` and `exports`).
+  `npm ls @kasitek/design --depth=0` and read
+  `node_modules/@kasitek/design/package.json` (`version` and `exports`).
   The package is currently an unpublished alpha; do not guess a registry version.
-- Import UI only from public entries: `@kasitek-labs/design` and documented
+- Import UI only from public entries: `@kasitek/design` and documented
   subpaths (`/table`, `/chat`, `/editor`, `/brand`, `/integrations`, `/shell`,
   `/charts`, `/icons`). Never import `/src`, `/dist/*` or a local duplicate.
-- Import `@kasitek-labs/design/styles.css` once at the application root. Wrap
+- Import `@kasitek/design/styles.css` once at the application root. Wrap
   views in `DesignProvider`; let it supply mode, accent, density and sizes.
 
 ## Design rules

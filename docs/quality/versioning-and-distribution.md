@@ -1,7 +1,7 @@
 # Governance, versioning and distribution (#24)
 
 Status: **private alpha published; stable release on hold**.
-`@kasitek-labs/design@0.1.0-alpha.0` was published on 2026-12-24 to the private
+`@kasitek/design@0.1.0-alpha.0` was published on 2026-12-24 to the private
 GitHub Packages npm registry (`https://npm.pkg.github.com`, `@kasitek-labs`
 scope, `alpha` dist-tag, restricted access) from commit `688d8b9` by
 [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml) (run
@@ -76,7 +76,7 @@ consumer team.
   token carrying `read:packages` (in Actions, `GITHUB_TOKEN` with
   `packages: read` and repository access to the package).
 - **Registry (confirmed):** GitHub Packages npm registry under the
-  `Kasitek-Labs` organisation, package `@kasitek-labs/design`, restricted
+  `Kasitek-Labs` organisation, package `@kasitek/design`, restricted
   visibility. Repository access is controlled through GitHub package settings;
   consuming repositories such as `kastek` must be granted read access.
 - **Access and publishing:** CI reads use read-only tokens. Publishing runs

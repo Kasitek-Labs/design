@@ -22,7 +22,7 @@ import {
   type LayoutWidth,
   type SegmentedOption,
   type SpaceScale,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   Check,
   Copy,
@@ -32,7 +32,7 @@ import {
   RefreshCw,
   Settings2,
   Trash2,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const fill: CSSProperties = { width: "100%", minWidth: 0 };
@@ -1045,7 +1045,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Page",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Centred page region with token gutters and vertical flow.",
     demo: PageDemo,
     props: [
@@ -1072,7 +1072,7 @@ export const layoutSpecs: ComponentSpec[] = [
       "Pairs with PageHeader so the page keeps a single leading heading.",
       "Sections flow with --kt-pad, which tightens automatically in compact density.",
     ],
-    code: `import { Page, PageHeader, Grid, Panel } from '@kasitek-labs/design'
+    code: `import { Page, PageHeader, Grid, Panel } from '@kasitek/design'
 
 <Page>
   <PageHeader title="Nexus directory" actions={<Button>Invite</Button>} />
@@ -1085,7 +1085,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "PageHeader",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Page title block with eyebrow, description, metadata and wrapping actions.",
     demo: PageHeaderDemo,
@@ -1135,7 +1135,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Stack",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Flex layout with token gaps, wrapping horizontal rows and alignment controls.",
     demo: StackDemo,
@@ -1186,7 +1186,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Grid",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Responsive CSS grid capped by columns and wrapping at minColumnWidth.",
     demo: GridDemo,
@@ -1232,7 +1232,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Panel",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Bounded card section with header, wrapping actions, body and footer.",
     demo: PanelDemo,
@@ -1284,7 +1284,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Heading",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Semantic heading with role-based sizes from display to xs.",
     demo: HeadingDemo,
     props: [
@@ -1314,7 +1314,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Divider",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Horizontal or vertical separator with optional label and spacing.",
     demo: DividerDemo,
@@ -1360,7 +1360,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Container",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Centred measure with token gutters for headers, articles and forms.",
     demo: ContainerDemo,
@@ -1399,7 +1399,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "ButtonGroup",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Groups related buttons, attached on wide screens and spaced when narrow.",
     demo: ButtonGroupDemo,
@@ -1438,7 +1438,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "SplitButton",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Primary action joined to a menu trigger with loading lockout.",
     demo: SplitButtonDemo,
     props: [
@@ -1502,7 +1502,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "Accordion",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Accessible disclosure list with single or multiple open sections.",
     demo: AccordionDemo,
@@ -1568,7 +1568,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "SegmentedControl",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Single-choice view switcher with roving focus and arrow-key selection.",
     demo: SegmentedControlDemo,
@@ -1636,7 +1636,7 @@ export const layoutSpecs: ComponentSpec[] = [
     title: "KeyboardShortcut",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Keycap sequence for shortcuts with an optional spoken label.",
     demo: KeyboardShortcutDemo,
     props: [

@@ -94,7 +94,7 @@ function writeConsumer(tarball) {
     type: "module",
     scripts: { check: "tsc --noEmit", build: "vite build" },
     dependencies: {
-      "@kasitek-labs/design": `file:./${tarball}`,
+      "@kasitek/design": `file:./${tarball}`,
       react: version("react"),
       "react-dom": version("react-dom"),
     },
@@ -142,12 +142,12 @@ function writeConsumer(tarball) {
     join(src, "main.tsx"),
     `import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AppearanceSettings, Badge, Button, Callout, Card, DatePicker, DesignProvider, IconButton, Modal, PasswordField, Select, Switch, Text, Textarea, TextField, defaults, type Appearance} from '@kasitek-labs/design'
-import {DataTable, type Sort} from '@kasitek-labs/design/table'
-import {ChatComposer} from '@kasitek-labs/design/chat'
-import {ProductMark} from '@kasitek-labs/design/brand'
-import {Plus, Menu} from '@kasitek-labs/design/icons'
-import '@kasitek-labs/design/styles.css'
+import {AppearanceSettings, Badge, Button, Callout, Card, DatePicker, DesignProvider, IconButton, Modal, PasswordField, Select, Switch, Text, Textarea, TextField, defaults, type Appearance} from '@kasitek/design'
+import {DataTable, type Sort} from '@kasitek/design/table'
+import {ChatComposer} from '@kasitek/design/chat'
+import {ProductMark} from '@kasitek/design/brand'
+import {Plus, Menu} from '@kasitek/design/icons'
+import '@kasitek/design/styles.css'
 import './host.css'
 
 const rows = [
@@ -493,7 +493,7 @@ const browser = await chromium.launch();
 let server;
 let failed = false;
 try {
-  run("npm", ["run", "build", "-w", "@kasitek-labs/design"], root);
+  run("npm", ["run", "build", "-w", "@kasitek/design"], root);
   const packed = JSON.parse(
     run(
       "npm",
@@ -546,7 +546,7 @@ try {
     if (typeof entry === "string") continue;
     for (const file of [entry.import, entry.types])
       assert(files.includes(file.slice(2)), "Missing packaged entry " + file);
-    const id = "@kasitek-labs/design" + path.slice(1);
+    const id = "@kasitek/design" + path.slice(1);
     run(
       "node",
       [

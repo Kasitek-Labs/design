@@ -328,7 +328,7 @@ try {
       "DeveloperTemplate should receive product and workspaceName",
     );
     assert(
-      !/@kasitek-labs\/design\/(?:dist|src)|["']kasitek-design/.test(tsx),
+      !/@kasitek\/design\/(?:dist|src)|["']kasitek-design/.test(tsx),
       "must use public design package entries only",
     );
     assert(

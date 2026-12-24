@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Badge, Card, Text } from "@kasitek-labs/design";
+import { Badge, Card, Text } from "@kasitek/design";
 import {
   CodeBlock,
   Editor,
@@ -8,7 +8,7 @@ import {
   SplitPane,
   type EditorFormat,
   type UploadFile,
-} from "@kasitek-labs/design/editor";
+} from "@kasitek/design/editor";
 import type { ComponentSpec } from "./components/DocParts";
 
 const MARKDOWN_SAMPLE = [
@@ -229,7 +229,7 @@ export const editorSpecs: ComponentSpec[] = [
     title: "Markdown",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Safe Markdown rendering with copyable code and no raw HTML or external image loads.",
     previews: [
@@ -271,7 +271,7 @@ export const editorSpecs: ComponentSpec[] = [
       "External links open in a new tab with rel='noopener noreferrer'.",
       "Fenced code blocks reuse CodeBlock with a focusable scroll region and copy button.",
     ],
-    code: `import { Markdown } from '@kasitek-labs/design/editor'
+    code: `import { Markdown } from '@kasitek/design/editor'
 
 <Markdown source={"# Release notes\\n\\n**Safe** Markdown."} />`,
   },
@@ -280,7 +280,7 @@ export const editorSpecs: ComponentSpec[] = [
     title: "CodeBlock",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Scrollable code surface with a language label and clipboard copy.",
     previews: [
@@ -335,7 +335,7 @@ export const editorSpecs: ComponentSpec[] = [
       "The copy button label changes to Copied and a polite status announces the result.",
       "Clipboard failure falls back to selecting the code text.",
     ],
-    code: `import { CodeBlock } from '@kasitek-labs/design/editor'
+    code: `import { CodeBlock } from '@kasitek/design/editor'
 
 <CodeBlock title="src/greet.ts" language="ts" code={snippet} />`,
   },
@@ -344,7 +344,7 @@ export const editorSpecs: ComponentSpec[] = [
     title: "Editor",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary: "Markdown and JSON source editor with a live, resizable preview.",
     previews: [
       {
@@ -446,7 +446,7 @@ export const editorSpecs: ComponentSpec[] = [
       "Invalid JSON is reported in the preview and in the pane meta.",
       "The resizable split keeps full keyboard support and stacks below 520 px.",
     ],
-    code: `import { Editor } from '@kasitek-labs/design/editor'
+    code: `import { Editor } from '@kasitek/design/editor'
 
 <Editor
   defaultValue={"# Release notes"}
@@ -459,7 +459,7 @@ export const editorSpecs: ComponentSpec[] = [
     title: "SplitPane",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Resizable two-pane layout with a wide handle, keyboard control and stacking.",
     previews: [
@@ -556,7 +556,7 @@ export const editorSpecs: ComponentSpec[] = [
       "The handle has a 24 px pointer target, a visible focus ring and pointer capture while dragging.",
       "Panes stack vertically when the container is narrower than stackAt (default 520 px).",
     ],
-    code: `import { SplitPane } from '@kasitek-labs/design/editor'
+    code: `import { SplitPane } from '@kasitek/design/editor'
 
 <SplitPane
   leftLabel="Source"
@@ -570,7 +570,7 @@ export const editorSpecs: ComponentSpec[] = [
     title: "FileUpload",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Drag and drop or choose files with size, type and count validation.",
     previews: [
@@ -677,7 +677,7 @@ export const editorSpecs: ComponentSpec[] = [
       "Remove buttons name their file and return focus to the Choose button.",
       "Add and remove results are announced in a polite status region.",
     ],
-    code: `import { FileUpload } from '@kasitek-labs/design/editor'
+    code: `import { FileUpload } from '@kasitek/design/editor'
 
 <FileUpload
   label="Upload files"

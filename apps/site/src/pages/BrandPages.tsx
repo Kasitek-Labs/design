@@ -6,16 +6,16 @@ import {
   Card,
   Select,
   Text,
-} from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
+} from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
 import {
   ProductMark,
   productBrands,
   productMarkSvg,
   type ExportSurface,
   type Product,
-} from "@kasitek-labs/design/brand";
-import { Check, Copy, Download, Terminal } from "@kasitek-labs/design/icons";
+} from "@kasitek/design/brand";
+import { Check, Copy, Download, Terminal } from "@kasitek/design/icons";
 import logo from "../kasitek.png?inline";
 import { Snippet } from "../components/DocParts";
 import "../brand-kit.css";
@@ -675,7 +675,7 @@ export function BrandAssetsPage() {
       />
 
       <Callout tone="info">
-        Masters remain in @kasitek-labs/design and apps/site/src. Generated
+        Masters remain in @kasitek/design and apps/site/src. Generated
         exports, provenance and approval records live in brand/; no owner
         approval is recorded in this checkout.
       </Callout>
@@ -761,7 +761,7 @@ export function BrandAssetsPage() {
                 timestamps.
               </li>
               <li>
-                Product marks come from @kasitek-labs/design/brand; parent PNG
+                Product marks come from @kasitek/design/brand; parent PNG
                 and product geometry are existing repository masters.
               </li>
               <li>

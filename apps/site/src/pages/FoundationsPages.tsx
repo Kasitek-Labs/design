@@ -15,10 +15,10 @@ import {
   type Contrast,
   type Motion,
   type TenantBrand,
-} from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
-import { ProductMark, productBrands } from "@kasitek-labs/design/brand";
-import * as Icons from "@kasitek-labs/design/icons";
+} from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
+import { ProductMark, productBrands } from "@kasitek/design/brand";
+import * as Icons from "@kasitek/design/icons";
 import { ChatDemo, ProjectsDemo } from "../examples";
 
 const validTenantBrand: TenantBrand = {
@@ -406,7 +406,7 @@ export function TypographyPage({ prefs }: { prefs: Appearance }) {
           <Text variant="muted">Code · {prefs.codeSize} px</Text>
           <pre>
             <Text variant="code">
-              npm run build --workspace @kasitek-labs/design
+              npm run build --workspace @kasitek/design
             </Text>
           </pre>
         </div>
@@ -478,7 +478,7 @@ export function IconsPage() {
   async function copyImport(name: string) {
     try {
       await navigator.clipboard.writeText(
-        `import { ${name} } from '@kasitek-labs/design/icons'`,
+        `import { ${name} } from '@kasitek/design/icons'`,
       );
     } catch {
       /* Clipboard may be unavailable on file URLs. */

@@ -1,7 +1,7 @@
 {
-  "name": "@kasitek-labs/design",
+  "name": "@kasitek/design",
   "version": "0.1.0-alpha.0",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "files": [
     "dist"
@@ -12,8 +12,8 @@
     "directory": "packages/design"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted",
+    "registry": "https://registry.npmjs.org",
+    "access": "public",
     "tag": "alpha"
   },
   "sideEffects": [

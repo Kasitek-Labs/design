@@ -23,12 +23,12 @@ import {
   Text,
   TextField,
   type AvatarTone,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   ArrowLeft,
   ArrowRight,
@@ -40,7 +40,7 @@ import {
   UserPlus,
   Users,
   X,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import "../people-templates.css";
 
 interface PeopleTemplateProps {

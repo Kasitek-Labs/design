@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Badge, Button, Card, Text } from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
+import { Badge, Button, Card, Text } from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
 import {
   ArrowRight,
   BookOpen,
@@ -9,7 +9,7 @@ import {
   FolderKanban,
   Scale,
   Sparkles,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import logo from "../kasitek.png";
 
 type PhaseStatus = "Active" | "Ready" | "Planned";
@@ -149,7 +149,7 @@ const hubs = [
     title: "Components",
     href: "#/components",
     icon: Boxes,
-    meta: "Live @kasitek-labs/design registry",
+    meta: "Live @kasitek/design registry",
   },
   {
     title: "Playground",
@@ -178,7 +178,7 @@ export function OverviewPage() {
           <div className="stack-xs">
             <div className="row start meta-row">
               <Badge tone="warning">Internal · Private by default</Badge>
-              <Badge>@kasitek-labs/design@0.1.0-alpha.0</Badge>
+              <Badge>@kasitek/design@0.1.0-alpha.0</Badge>
             </div>
             <Text variant="content">
               Single source of truth for KasiTek brand assets, standards,

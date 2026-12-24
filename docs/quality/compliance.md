@@ -21,8 +21,8 @@ default scope in this repository is the hub consumer `apps/site/src`.
 | --- | --- | --- |
 | `no-raw-colour` | Hex, `rgb()/hsl()/hwb()/lab()/lch()/oklab()/oklch()/color()` literals and common named CSS colours in consumer CSS/TSX style contexts. Comments are ignored. | `var(--kt-*)` tokens or `DesignProvider` accent/mode props. |
 | `no-unsupported-override` | Selectors targeting `.kt-*` runtimes and declarations redefining `--kt-*` tokens in consumer CSS/TSX. | Public component props; own wrapper classes for layout; provider props for appearance. |
-| `no-deprecated-import` | Import/export paths matching configured legacy patterns (`@kasitek-labs/design/dist*`, `/src*`, unscoped `kasitek-design*`). | Public `@kasitek-labs/design` subpaths. |
-| `no-duplicate-primitive` | Local declarations or non-design imports of known primitive names (`Button`, `Modal`, `DataTable`, `ChatComposer`, …). | The shared `@kasitek-labs/design` entry listed in the diagnostic. |
+| `no-deprecated-import` | Import/export paths matching configured legacy patterns (`@kasitek/design/dist*`, `/src*`, unscoped `kasitek-design*`). | Public `@kasitek/design` subpaths. |
+| `no-duplicate-primitive` | Local declarations or non-design imports of known primitive names (`Button`, `Modal`, `DataTable`, `ChatComposer`, …). | The shared `@kasitek/design` entry listed in the diagnostic. |
 
 The rules are configured in [`scripts/quality/compliance.config.json`](../../scripts/quality/compliance.config.json);
 `rules` entries can add release-specific deprecated paths or extend the

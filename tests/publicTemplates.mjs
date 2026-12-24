@@ -292,21 +292,21 @@ try {
       (match) => match[1],
     );
     const publicEntries = new Set([
-      "@kasitek-labs/design",
-      "@kasitek-labs/design/brand",
-      "@kasitek-labs/design/editor",
-      "@kasitek-labs/design/icons",
-      "@kasitek-labs/design/table",
-      "@kasitek-labs/design/chat",
-      "@kasitek-labs/design/shell",
-      "@kasitek-labs/design/charts",
-      "@kasitek-labs/design/integrations",
+      "@kasitek/design",
+      "@kasitek/design/brand",
+      "@kasitek/design/editor",
+      "@kasitek/design/icons",
+      "@kasitek/design/table",
+      "@kasitek/design/chat",
+      "@kasitek/design/shell",
+      "@kasitek/design/charts",
+      "@kasitek/design/integrations",
     ]);
     for (const entry of imports) {
       if (entry === "react" || entry === "react-dom") continue;
       assert(
         publicEntries.has(entry),
-        `unexpected import path ${entry}; use public @kasitek-labs/design entries`,
+        `unexpected import path ${entry}; use public @kasitek/design entries`,
       );
     }
     assert(

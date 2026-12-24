@@ -34,7 +34,7 @@ below). Both paths used the same installed version `0.1.0-alpha.0`.
 
 | Task | Documentation alone (README + hub) | Local read-only manifest |
 | --- | --- | --- |
-| Find Button import path, variants and safe usage | Accurate; requires reading README/hub or searching 1.07 MiB built HTML; examples manual. | Single lookup returns `@kasitek-labs/design`, props (`variant`, `size`, `loading`, …) and example; ~8.5 KiB scan. |
+| Find Button import path, variants and safe usage | Accurate; requires reading README/hub or searching 1.07 MiB built HTML; examples manual. | Single lookup returns `@kasitek/design`, props (`variant`, `size`, `loading`, …) and example; ~8.5 KiB scan. |
 | Choose controlled table sorting | Hub page explains `sort`/`onSort`; must locate declarations for exact required props. | Entry lists `DataTable` required props and a controlled-sort example directly. |
 | Detect old import names / unknown version | Documentation explains exports, but stale snippets can persist; unknown version needs manual package.json check. | Exact version check rejects unknown; deprecated modules are listed; validator fails stale examples against built exports. |
 | Compose API key screen (create, one-time reveal, revoke) | Possible by reading several hub pages; no machine-checkable output. | Manifest gives a quick path only; it is not exhaustive (16 components, missing many props/states such as ConfirmationDialog details), so docs remain the fallback. |

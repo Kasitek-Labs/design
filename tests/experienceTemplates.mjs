@@ -327,14 +327,14 @@ try {
       (match) => match[1],
     );
     const designImports = specifiers.filter((specifier) =>
-      specifier.startsWith("@kasitek-labs/design"),
+      specifier.startsWith("@kasitek/design"),
     );
     const allowed = new Set([
-      "@kasitek-labs/design",
-      "@kasitek-labs/design/chat",
-      "@kasitek-labs/design/editor",
-      "@kasitek-labs/design/brand",
-      "@kasitek-labs/design/icons",
+      "@kasitek/design",
+      "@kasitek/design/chat",
+      "@kasitek/design/editor",
+      "@kasitek/design/brand",
+      "@kasitek/design/icons",
     ]);
     assert(designImports.length >= 4, "expected library imports");
     for (const specifier of designImports) {

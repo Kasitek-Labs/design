@@ -8,8 +8,8 @@ new preferences are additive and optional for persisted v1 objects.
 ## DesignProvider
 
 ```tsx
-import { DesignProvider, Button } from "@kasitek-labs/design";
-import "@kasitek-labs/design/styles.css";
+import { DesignProvider, Button } from "@kasitek/design";
+import "@kasitek/design/styles.css";
 
 <DesignProvider
   mode="system" // system | light | dark

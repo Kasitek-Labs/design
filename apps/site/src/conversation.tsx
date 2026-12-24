@@ -1,6 +1,6 @@
-import { Markdown } from "@kasitek-labs/design/editor";
+import { Markdown } from "@kasitek/design/editor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Switch } from "@kasitek-labs/design";
+import { Badge, Button, Switch } from "@kasitek/design";
 import {
   AttachmentList,
   ContextPicker,
@@ -23,7 +23,7 @@ import {
   type ModelOption,
   type PermissionMode,
   type ToolGroup,
-} from "@kasitek-labs/design/chat";
+} from "@kasitek/design/chat";
 import {
   CodeXml,
   FileText,
@@ -35,7 +35,7 @@ import {
   Table2,
   Terminal,
   UserPlus,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const models: readonly ModelOption[] = [
@@ -1452,7 +1452,7 @@ export const conversationSpecs: ComponentSpec[] = [
     title: "Conversation composer",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Standard, agent, minimal and compact inline composers with pickers, attachments, voice and retry.",
     previews: [
@@ -1683,7 +1683,7 @@ export const conversationSpecs: ComponentSpec[] = [
       "VoiceInput is a labelled group stating it is simulated; no microphone or network API is called.",
       "Bar controls wrap, model names truncate and pickers clamp to the viewport down to 320px.",
     ],
-    code: `import { ConversationComposer } from '@kasitek-labs/design/chat'
+    code: `import { ConversationComposer } from '@kasitek/design/chat'
 
 <ConversationComposer
   variant="agent"
@@ -1710,7 +1710,7 @@ export const conversationSpecs: ComponentSpec[] = [
     title: "ModelPicker",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Searchable model menu with provider glyphs and full keyboard control.",
     previews: [
@@ -1794,7 +1794,7 @@ export const conversationSpecs: ComponentSpec[] = [
       "Search uses combobox/listbox wiring with aria-activedescendant; arrows, Home, End and Enter select.",
       "Escape closes the panel and returns focus to the trigger; outside clicks close without stealing focus.",
     ],
-    code: `import { ModelPicker } from '@kasitek-labs/design/chat'
+    code: `import { ModelPicker } from '@kasitek/design/chat'
 
 <ModelPicker
   models={models}
@@ -1809,7 +1809,7 @@ export const conversationSpecs: ComponentSpec[] = [
     title: "ContextPicker",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Searchable @ context and knowledge picker with inline mention support.",
     previews: [
@@ -1882,7 +1882,7 @@ export const conversationSpecs: ComponentSpec[] = [
       "Search exposes combobox and listbox roles, aria-activedescendant and Escape focus return.",
       "Inside ConversationComposer, typing @ opens the same picker, inserts a readable @Label token and returns focus to the textarea.",
     ],
-    code: `import { ContextPicker } from '@kasitek-labs/design/chat'
+    code: `import { ContextPicker } from '@kasitek/design/chat'
 
 <ContextPicker
   contexts={contexts}
@@ -1895,7 +1895,7 @@ export const conversationSpecs: ComponentSpec[] = [
     title: "VoiceInput",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Controlled simulated recording row with timer, levels and insert/cancel.",
     previews: [
@@ -1972,7 +1972,7 @@ export const conversationSpecs: ComponentSpec[] = [
       "Cancel and Insert are real buttons with explicit aria-labels; the timer stays consumer-driven.",
       "Animations stop under prefers-reduced-motion and the level bars hide at 480px and below.",
     ],
-    code: `import { ConversationComposer } from '@kasitek-labs/design/chat'
+    code: `import { ConversationComposer } from '@kasitek/design/chat'
 
 <ConversationComposer
   value={draft}
@@ -1986,7 +1986,7 @@ export const conversationSpecs: ComponentSpec[] = [
     title: "MessageBubble",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Markdown-ready message with copy, retry, edit, feedback and branch actions.",
     previews: [
@@ -2102,8 +2102,8 @@ export const conversationSpecs: ComponentSpec[] = [
       "Editing autofocuses the textarea, rejects empty saves with role='alert' and restores focus to Edit on exit.",
       "Code blocks scroll locally inside the bubble so long commands never widen the page at 320px.",
     ],
-    code: `import { MessageBubble } from '@kasitek-labs/design/chat'
-import { Markdown } from '@kasitek-labs/design/editor'
+    code: `import { MessageBubble } from '@kasitek/design/chat'
+import { Markdown } from '@kasitek/design/editor'
 
 <MessageBubble
   role="assistant"
@@ -2123,7 +2123,7 @@ import { Markdown } from '@kasitek-labs/design/editor'
     title: "ToolCall & approval",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Collapsible tool input/result and focused approve or deny approval card.",
     previews: [
@@ -2205,7 +2205,7 @@ import { Markdown } from '@kasitek-labs/design/editor'
       "Status badges pair tone with text and icons; the running state uses a spinner.",
       "After Approve or Deny, focus moves to the role='status' result so the outcome is announced.",
     ],
-    code: `import { ToolCall, ToolApproval } from '@kasitek-labs/design/chat'
+    code: `import { ToolCall, ToolApproval } from '@kasitek/design/chat'
 
 <ToolCall name="search_workspace" input={args} result={result} />
 <ToolApproval
@@ -2221,7 +2221,7 @@ import { Markdown } from '@kasitek-labs/design/editor'
     title: "Conversation",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Controlled threaded conversation with branches, approvals and message actions.",
     previews: [
@@ -2285,7 +2285,7 @@ import { Markdown } from '@kasitek-labs/design/editor'
       "Branch selection uses the shared Select listbox; each branch owns independent messages and approvals.",
       "Every message action is a controlled callback, so copy, retry, edit, feedback and branching stay with the product.",
     ],
-    code: `import { Conversation } from '@kasitek-labs/design/chat'
+    code: `import { Conversation } from '@kasitek/design/chat'
 
 <Conversation
   title="Release blockers"

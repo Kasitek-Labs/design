@@ -1,6 +1,6 @@
 # Identity, typography and graphic guidance
 
-This guidance extends the Identity and Assets pages in the KasiTek Brand & Design Hub. Use genuine masters from `brand/exports/` or `@kasitek-labs/design/brand`; never trace, redraw or generate replacement marks.
+This guidance extends the Identity and Assets pages in the KasiTek Brand & Design Hub. Use genuine masters from `brand/exports/` or `@kasitek/design/brand`; never trace, redraw or generate replacement marks.
 
 ## Identity architecture
 
@@ -27,7 +27,7 @@ This guidance extends the Identity and Assets pages in the KasiTek Brand & Desig
 | Vessel | `#246448` | `#BCE8C9` |
 | KasiTek teal accent | `#006F5B` | `#47D5B2` |
 
-These values come from the existing `@kasitek-labs/design` baseline. Changing them is a brand master change, not a one-off template tweak.
+These values come from the existing `@kasitek/design` baseline. Changing them is a brand master change, not a one-off template tweak.
 
 ## Typography
 

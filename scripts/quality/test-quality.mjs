@@ -175,7 +175,7 @@ await test("catalogue manifest validates, supports lookup and fails closed on un
   ]);
   assert.equal(lookedUp.status, 0, lookedUp.stdout);
   assert.equal(lookedUp.json.matches.length, 1);
-  assert.equal(lookedUp.json.matches[0].import, "@kasitek-labs/design");
+  assert.equal(lookedUp.json.matches[0].import, "@kasitek/design");
   assert.ok(lookedUp.json.matches[0].props.includes("variant"));
   assert.match(lookedUp.json.matches[0].example.code, /import \{ Button \}/);
 
@@ -232,7 +232,7 @@ await test("catalogue fixture rejects stale version, stale example and sensitive
 
     const staleExample = write("stale-example.json", (manifest) => {
       manifest.entries[0].components[0].example.code =
-        'import { RemovedThing } from "@kasitek-labs/design";\n<RemovedThing />';
+        'import { RemovedThing } from "@kasitek/design";\n<RemovedThing />';
     });
     const staleResult = run("evaluate-catalogue.mjs", [
       "--manifest",

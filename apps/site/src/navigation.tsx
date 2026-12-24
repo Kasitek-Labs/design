@@ -21,7 +21,7 @@ import {
   type CommandPaletteItem,
   type DropdownMenuItem,
   type TabItem,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   Boxes,
   Check,
@@ -38,7 +38,7 @@ import {
   SlidersHorizontal,
   Table2,
   X,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const ROLE_OPTIONS = [
@@ -897,7 +897,7 @@ export const navigationSpecs: ComponentSpec[] = [
     title: "Tabs",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Accessible tabs with roving focus, automatic or manual activation, responsive wrapping and a scrolling row for long tab sets.",
     demo: TabsDemo,
@@ -946,7 +946,7 @@ export const navigationSpecs: ComponentSpec[] = [
       "Short tab sets wrap at narrow widths; long sets scroll horizontally and keep the active tab visible.",
       "Tabs inherit UI density and text size without overflowing the page.",
     ],
-    code: `import { Tabs } from '@kasitek-labs/design'
+    code: `import { Tabs } from '@kasitek/design'
 
 <Tabs
   label="Project sections"
@@ -971,7 +971,7 @@ export const navigationSpecs: ComponentSpec[] = [
     title: "Breadcrumbs",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Wrapping breadcrumb trail with automatic overflow folding and an expand control.",
     demo: BreadcrumbsDemo,
@@ -1007,7 +1007,7 @@ export const navigationSpecs: ComponentSpec[] = [
       "The overflow ellipsis is a button labelled 'Show all breadcrumbs' with aria-expanded.",
       "Long labels wrap at any width without horizontal scrolling.",
     ],
-    code: `import { Breadcrumbs } from '@kasitek-labs/design'
+    code: `import { Breadcrumbs } from '@kasitek/design'
 
 <Breadcrumbs
   maxItems={4}
@@ -1032,7 +1032,7 @@ export const navigationSpecs: ComponentSpec[] = [
     title: "Pagination",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Controlled page navigation with windowed page numbers, edge disabling and a live status.",
     demo: PaginationDemo,
@@ -1080,7 +1080,7 @@ export const navigationSpecs: ComponentSpec[] = [
       "A polite status region announces the current page and total.",
       "Buttons wrap on narrow containers and become icon-only below 480px.",
     ],
-    code: `import { Pagination } from '@kasitek-labs/design'
+    code: `import { Pagination } from '@kasitek/design'
 
 const [page, setPage] = useState(1)
 
@@ -1104,7 +1104,7 @@ const [page, setPage] = useState(1)
     title: "Popover",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Anchored non-modal panel with flip and edge clamping, outside-click and Escape dismissal.",
     demo: PopoverDemo,
@@ -1164,7 +1164,7 @@ const [page, setPage] = useState(1)
       "Outside pointer presses dismiss without stealing focus; the panel flips and clamps inside the viewport.",
       "Rendered in the top layer through the popover API with a fixed-position fallback, preserving provider tokens.",
     ],
-    code: `import { Popover, Button } from '@kasitek-labs/design'
+    code: `import { Popover, Button } from '@kasitek/design'
 
 <Popover
   trigger={<Button>Alert filters</Button>}
@@ -1192,7 +1192,7 @@ const [page, setPage] = useState(1)
     title: "DropdownMenu",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Menu button pattern with arrow, Home/End, type-ahead, checkable items and danger actions.",
     demo: DropdownMenuDemo,
@@ -1247,7 +1247,7 @@ const [page, setPage] = useState(1)
       "Arrow keys wrap, Home/End jump and typing a letter moves focus to the next matching label; disabled items are skipped.",
       "Escape and selection restore trigger focus; Tab closes and continues to the next or previous control.",
     ],
-    code: `import { DropdownMenu, Button } from '@kasitek-labs/design'
+    code: `import { DropdownMenu, Button } from '@kasitek/design'
 
 <DropdownMenu
   label="Project actions"
@@ -1274,7 +1274,7 @@ const [page, setPage] = useState(1)
     title: "Tooltip",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Hover and focus hint with configurable delays, Escape dismissal and viewport-aware placement.",
     demo: TooltipDemo,
@@ -1316,8 +1316,8 @@ const [page, setPage] = useState(1)
       "Escape is handled without moving focus or dismissing an enclosing dialog.",
       "Tooltips never receive pointer events and clamp inside the viewport on mobile.",
     ],
-    code: `import { Tooltip, IconButton } from '@kasitek-labs/design'
-import { Copy } from '@kasitek-labs/design/icons'
+    code: `import { Tooltip, IconButton } from '@kasitek/design'
+import { Copy } from '@kasitek/design/icons'
 
 <Tooltip content="Copy the preview link" placement="top">
   <IconButton label="Copy link"><Copy /></IconButton>
@@ -1336,7 +1336,7 @@ import { Copy } from '@kasitek-labs/design/icons'
     title: "Drawer",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Native top-layer side sheet with focus trap, scroll lock, backdrop dismissal and focus return.",
     demo: DrawerDemo,
@@ -1396,7 +1396,7 @@ import { Copy } from '@kasitek-labs/design/icons'
       "Focus moves to [data-autofocus] or the first body control and returns to the opener on close.",
       "Page scroll is locked while open; the panel is full-width on small screens and honours safe wrapping.",
     ],
-    code: `import { Drawer, Button, TextField } from '@kasitek-labs/design'
+    code: `import { Drawer, Button, TextField } from '@kasitek/design'
 
 <Drawer
   open={open}
@@ -1421,7 +1421,7 @@ import { Copy } from '@kasitek-labs/design/icons'
     title: "ConfirmationDialog",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Alert dialog for destructive or irreversible actions with safe initial focus and async pending state.",
     demo: ConfirmationDialogDemo,
@@ -1483,7 +1483,7 @@ import { Copy } from '@kasitek-labs/design/icons'
       "Pending confirmation disables both actions, sets aria-busy, shows a spinner and ignores Escape and backdrop.",
       "Rejected promises keep the dialog open, restore actions and announce the error with role='alert'.",
     ],
-    code: `import { ConfirmationDialog } from '@kasitek-labs/design'
+    code: `import { ConfirmationDialog } from '@kasitek/design'
 
 <ConfirmationDialog
   open={open}
@@ -1508,7 +1508,7 @@ import { Copy } from '@kasitek-labs/design/icons'
     title: "CommandPalette",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Searchable command dialog with grouped results, match highlighting, combobox semantics and full keyboard control.",
     demo: CommandPaletteDemo,
@@ -1570,7 +1570,7 @@ import { Copy } from '@kasitek-labs/design/icons'
       "Disabled options expose aria-disabled and are skipped by keyboard and pointer activation.",
       "Focus stays in the search field while options scroll into view; closing restores focus to the opener. No global shortcut is registered by default.",
     ],
-    code: `import { CommandPalette } from '@kasitek-labs/design'
+    code: `import { CommandPalette } from '@kasitek/design'
 
 <CommandPalette
   open={open}

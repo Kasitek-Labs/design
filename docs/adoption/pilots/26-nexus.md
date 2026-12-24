@@ -8,7 +8,7 @@
 
 ## Goal and scope
 
-Prove that `@kasitek-labs/design` can present Nexus's interactive agent workflows without changing
+Prove that `@kasitek/design` can present Nexus's interactive agent workflows without changing
 Nexus's backend, authentication, pairing transport, persistence, permissions or Agent Server
 contract. Pilot surface is limited to:
 
@@ -31,7 +31,7 @@ pilot; keep existing screens for those routes.
 | --- | --- |
 | #5 visual direction | Must be approved before presenting pilot visuals to product owners. Current design accent/mark values are candidates only. |
 | #15 DataTable | Needed for activity/approvals lists; verify sorting/keyboard/empty states. At inspected HEAD the design table was sort-only; re-check concurrent #15 work. |
-| #16 Shell/switchers | Available in `@kasitek-labs/design/shell`; verify parity with Nexus `AppShell` (server context, theme, toasts, mobile drawer). |
+| #16 Shell/switchers | Available in `@kasitek/design/shell`; verify parity with Nexus `AppShell` (server context, theme, toasts, mobile drawer). |
 | #18 Chat/Markdown/execution | `ChatComposer`, `Conversation`, `MessageBubble`, `ToolCall`, `ToolApproval`, `Markdown` exist; verify parity for streaming, stop/retry, reconnect and tool status. |
 | #25 Regression checks | Must exist for accessibility, visual, package isolation and before/after evidence. |
 | #7/#11/#24 distribution | Resolve how the pilot consumes the private alpha package (local tarball/workspace) and pin it. |

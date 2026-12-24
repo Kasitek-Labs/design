@@ -4,7 +4,7 @@ This is a quick selection guide, not a replacement for the installed
 declarations or the documentation hub. All components below import from the
 public package; never import from `/src` or `/dist`.
 
-## Root entry: `@kasitek-labs/design`
+## Root entry: `@kasitek/design`
 
 - **Provider and settings:** `DesignProvider`, `AppearanceSettings`, `defaults`,
   `accents`, types `Appearance`, `Accent`. Pass persisted preferences from the
@@ -31,26 +31,26 @@ alpha API is still changing.
 
 ## Subpaths
 
-- **`@kasitek-labs/design/table`** — `DataTable` with consumer-controlled
+- **`@kasitek/design/table`** — `DataTable` with consumer-controlled
   `sort`/`onSort`, `rows`, `columns`, `rowKey`, `label` and `empty`. Fetching,
   paging and mutations stay in the product.
-- **`@kasitek-labs/design/chat`** — `ChatComposer`, `ConversationComposer`,
+- **`@kasitek/design/chat`** — `ChatComposer`, `ConversationComposer`,
   `ModelPicker`, `ContextPicker`, `AttachmentChip`, `AttachmentList`,
   `VoiceInput`, `MessageBubble`, `ToolCall`, `ToolApproval`, `Conversation`.
   The host supplies streaming, recording, uploads, approvals and tool execution.
-- **`@kasitek-labs/design/editor`** — `Markdown` (raw HTML skipped, remote
+- **`@kasitek/design/editor`** — `Markdown` (raw HTML skipped, remote
   images replaced), `CodeBlock`, `Editor`, `SplitPane`, `FileUpload`,
   `formatBytes`. Transfers are host-owned.
-- **`@kasitek-labs/design/brand`** — `ProductMark`, `productBrands`,
+- **`@kasitek/design/brand`** — `ProductMark`, `productBrands`,
   `productMarkSvg`. Use `surface` for light/dark/mono contexts.
-- **`@kasitek-labs/design/integrations`** — `ProviderIcon`, `ToolIcon`,
+- **`@kasitek/design/integrations`** — `ProviderIcon`, `ToolIcon`,
   `providerNames`, `toolNames`. Offline packaged marks; see asset notices.
-- **`@kasitek-labs/design/shell`** — `AppShell`, `Sidebar`, `WorkspaceSwitcher`,
+- **`@kasitek/design/shell`** — `AppShell`, `Sidebar`, `WorkspaceSwitcher`,
   `ProductSwitcher`, `ServerSwitcher`, `AccountMenu`, `SettingsLayout`. Routing
   and destination content remain product-owned.
-- **`@kasitek-labs/design/charts`** — single-series `LineChart`, `BarChart`,
+- **`@kasitek/design/charts`** — single-series `LineChart`, `BarChart`,
   `Sparkline`, `Metric`, `Timeline`, `ActivityFeed`.
-- **`@kasitek-labs/design/icons`** — re-exported Lucide icons. Mark decorative
+- **`@kasitek/design/icons`** — re-exported Lucide icons. Mark decorative
   icons `aria-hidden`; icon-only triggers still need an accessible label.
 
 ## Accessible composition rules

@@ -68,9 +68,9 @@ time; it does not claim the final working tree is unchanged. Re-check component 
    Nexus (`products/cloud/web`), Spectra (`products/spectra/web`), Ripple
    (`products/growth/web`), Vessel (`products/agency/web`), Agents (`products/agents/web`),
    Console (`apps/console`), Admin (`apps/admin-site`), Labs (`apps/labs-site`) and Docs
-   (`apps/docs`) are all present. `@kasitek-labs/design` has **zero** references in the KasiTek
+   (`apps/docs`) are all present. `@kasitek/design` has **zero** references in the KasiTek
    monorepo today.
-2. **There are two shared UI systems, not one.** `@kasitek-labs/design` (design repo) and
+2. **There are two shared UI systems, not one.** `@kasitek/design` (design repo) and
    `@kasitek-labs/ui` (kastek `packages/ui`) overlap on buttons, inputs, dialogs, tables, tabs,
    selects, badges, cards, avatars, checkboxes, switches, tooltips, progress, radio groups and
    appearance. Their appearance models, storage keys, accent vocabularies and theming mechanisms

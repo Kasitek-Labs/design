@@ -8,7 +8,7 @@
 
 ## Goal and scope
 
-Prove that `@kasitek-labs/design` can present Spectra's dense analytical workflows — overview,
+Prove that `@kasitek/design` can present Spectra's dense analytical workflows — overview,
 runs, baseline resolution/rollback, regression triage and evidence inspection — while Spectra keeps
 all evaluation ownership, API/transport, DPoP pairing, role checks, baseline CAS and data models.
 

@@ -9,7 +9,7 @@ Deliverables:
   portable skill with references for component selection, appearance/tokens and
   verification/exceptions.
 - Clean fixture under `scripts/quality/fixtures/api-key-screen/` built from the
-  skill/installed docs using only `@kasitek-labs/design` public entries and
+  skill/installed docs using only `@kasitek/design` public entries and
   `react`, with synthetic data and no credentials.
 
 ## Fixture behaviour
@@ -32,7 +32,7 @@ The test script:
 1. Runs `check-design.mjs` on the fixture (0 violations) and statically checks
    imports/composition (only public package entries, no raw `<button>/<input>`,
    styles imported once at root).
-2. Packs `@kasitek-labs/design` into a clean temporary consumer (no workspace
+2. Packs `@kasitek/design` into a clean temporary consumer (no workspace
    aliases), type-checks the fixture with `tsc` against packed declarations and
    builds it with Vite from the packed tarball.
 3. Runs `check-a11y.mjs` on the built fixture (no missing accessible names).

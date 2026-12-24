@@ -34,7 +34,7 @@ without publish permissions or tokens.
 2. **Frozen offline install** — `npm ci --ignore-scripts --no-audit --no-fund
    --offline` in the temp workspace. If the cache is cold the script fails with
    instructions; `--network-install` is explicit and opt-in.
-3. **Build** — `npm run build -w @kasitek-labs/design` in the clean workspace.
+3. **Build** — `npm run build -w @kasitek/design` in the clean workspace.
 4. **Pack and verify** — packs with `--ignore-scripts` and runs the same
    verification as `verify-package.mjs` (tarball contents, export targets,
    runtime imports of every entry, type tests against packed declarations).

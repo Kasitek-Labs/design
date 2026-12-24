@@ -1,12 +1,12 @@
 # #3 — Shared code, duplicate components and migration risks
 
-Read-only audit of `@kasitek-labs/design`, `@kasitek-labs/ui` and the product-local UI code in the
+Read-only audit of `@kasitek/design`, `@kasitek-labs/ui` and the product-local UI code in the
 KasiTek checkouts. See [01-interface-inventory.md](01-interface-inventory.md) for checkout
 revisions and [verification-log.md](verification-log.md) for the commands behind counts.
 
 ## 1. What exists today
 
-### `@kasitek-labs/design` (design repo)
+### `@kasitek/design` (design repo)
 
 - **Package state:** `packages/design/package.json` is `private: true`, version `0.1.0-alpha.0`,
   ESM, React peer `^18.3.1 || ^19.0.0`; dependencies `lucide-react@0.577.0` and `react-markdown`.
@@ -30,7 +30,7 @@ revisions and [verification-log.md](verification-log.md) for the commands behind
 ### `@kasitek-labs/ui` (kastek `packages/ui`)
 
 - **Package state:** private, ESM, React peer `^19.2.3`, Tailwind-based CSS (`theme.css`,
-  `agent.css`, `assistant.css`). It is not the same contract as `@kasitek-labs/design`.
+  `agent.css`, `assistant.css`). It is not the same contract as `@kasitek/design`.
 - **Controls:** button, input, textarea, dialog, alert-dialog, confirmation-provider, sonner,
   skeleton, card, badge, table, tabs, select, dropdown-menu, sheet, avatar, checkbox, switch,
   tooltip, scroll-area, progress, radio-group, appearance, app-switcher, utils, billing-allowance.
@@ -83,7 +83,7 @@ revisions and [verification-log.md](verification-log.md) for the commands behind
 
 ## 2. Duplicate component and capability matrix
 
-Legend: **D** = `@kasitek-labs/design`; **U** = `@kasitek-labs/ui`; **L** = product-local.
+Legend: **D** = `@kasitek/design`; **U** = `@kasitek-labs/ui`; **L** = product-local.
 "Gap" means design does not yet provide an equivalent with matching behavior.
 
 | Capability | D | U | Product-local evidence | Migration risk / gap |
@@ -102,7 +102,7 @@ Legend: **D** = `@kasitek-labs/design`; **U** = `@kasitek-labs/ui`; **L** = prod
 | Date/time | `Calendar`, `DatePicker`, `DateRangePicker` | — | Vessel `ui/calendar.tsx` (react-day-picker); Admin/other inputs | Check timezone/locale/format parity and `Date`/string boundaries. |
 | Appearance / preferences | `DesignProvider`, `AppearanceSettings` (`mode`, `accent`, `density`, `uiSize/contentSize/codeSize`) | `appearance` (`theme`, `accent`, `density`, `interface`), `AppSwitcher` | Product-specific `appearance.ts` in Vessel; Nexus theme keys; Spectra no theme toggle | **Gap/conflict:** two incompatible accent vocabularies, storage keys and preference lifecycles. Need a documented mapping/preservation policy; do not reset user preferences on pilot switch. |
 | Brand marks | `ProductMark`, `productBrands`, `productMarkSvg` | — | Repeated public SVG assets in every product + Console marks + inline NexusMark/SpectraMark | Visual direction #5 not approved; design mark hex values differ from some product CSS accent values. Single source of truth requires #6/#8/#39. |
-| Provider/tool icons | `@kasitek-labs/design/integrations` | — | Nexus local provider/tool icons (50 files); Vessel/Agents `react-icons`; Growth Hugeicons | Asset duplication/licensing; map provider/tool names to design marks and keep host-specific logos out of generic icons. |
+| Provider/tool icons | `@kasitek/design/integrations` | — | Nexus local provider/tool icons (50 files); Vessel/Agents `react-icons`; Growth Hugeicons | Asset duplication/licensing; map provider/tool names to design marks and keep host-specific logos out of generic icons. |
 | Agent memory / billing allowance / app switcher | — | `agent-memory`, `billing-allowance`, `app-switcher` | Nexus MemoryScreen; Vessel agency shell; Growth billing | No D equivalents yet; don't claim full replacement of `@kasitek-labs/ui`. |
 
 ## 3. Migration risk register
@@ -114,7 +114,7 @@ inspection; "manual" risks need runtime confirmation.
 | --- | --- | --- | --- | --- | --- |
 | R-01 | **Unapproved visual direction / unstable API.** | README states early alpha and design repo README says current Console colours/Geist are candidates until #5; `IMPLEMENTATION_PLAN.md` requires #5 before visual foundations and #28 before broader adoption. | High / high | Treat #26/#27 as controlled pilots after #5/#25/#28 gates; keep flags off by default; do not advertise stable install. | Revert dependency/imports; previous artifact stays deployable. |
 | R-02 | **Package is private/alpha and distribution is unconfirmed.** | `packages/design/package.json`: `"private": true`, `0.1.0-alpha.0`; #7/#11/#24 not closed; only tarball consumer test exists. | High / high | Decide local tarball vs workspace vs registry before pilot; pin exact version/tarball and record integrity; #7/#11 must pass in clean room. | Remove dependency and rebuild; no data impact. |
-| R-03 | **Two overlapping shared UI packages.** | `@kasitek-labs/ui` and `@kasitek-labs/design` duplicate controls/appearance; kastek has 0 design references and uses `@kasitek-labs/ui` in Growth/Vessel/Agents/Console/Admin. | High / high | Publish an explicit coexistence/mapping decision in #28/#35; avoid importing both for the same primitive in one screen; plan eventual consolidation or clear ownership boundary (design = presentation, ui = existing agent/business surfaces until migrated). | Keep `@kasitek-labs/ui` untouched; flag off restores old imports. |
+| R-03 | **Two overlapping shared UI packages.** | `@kasitek-labs/ui` and `@kasitek/design` duplicate controls/appearance; kastek has 0 design references and uses `@kasitek-labs/ui` in Growth/Vessel/Agents/Console/Admin. | High / high | Publish an explicit coexistence/mapping decision in #28/#35; avoid importing both for the same primitive in one screen; plan eventual consolidation or clear ownership boundary (design = presentation, ui = existing agent/business surfaces until migrated). | Keep `@kasitek-labs/ui` untouched; flag off restores old imports. |
 | R-04 | **Theme/preference conflicts and reset.** | U accents blue/indigo/violet/cyan/emerald/rose with `kasitek-*` keys; D accents teal/nexus/spectra/ripple/vessel with `.kt-design` `data-*`; Nexus uses `data-theme` + `kasitek-cloud:theme`; Vessel has its own appearance + tenant vars. | High / high | Define a compatibility bridge in pilot: preserve stored mode/accent/density where valid, map unknown accents to documented defaults, keep product theme keys until migration completes, test reload/switch/tenant change. | Flag off restores existing theme bootstrap; user prefs remain in original keys. |
 | R-05 | **CSS cascade / Tailwind / z-index / portal regressions.** | D CSS scoped to `.kt-design`/`.kt-*` with top-layer/floating logic (`floating.ts`, `MenuSurface`); products have global Tailwind/base CSS and local overlays; design `DesignProvider` adds a wrapper div. | High / high | Import compiled `styles.css` once; verify host CSS isolation and no bare selectors; test modals/menus/toasts inside product roots and top layer; check layout height/flex/scroll containers. | Remove stylesheet import and wrapper; old CSS still present during flag phase. |
 | R-06 | **DataTable capability gap blocks dense analytical screens.** | At inspected HEAD, `packages/design/src/table.tsx` had only `rows`, `columns`, `sort`, `onSort`, `empty`; Spectra has dense `.data-table` lists and needs sorting/filtering/pagination/selection/sticky/detail views. Concurrent working-tree changes (e.g. `advancedTable.tsx`, `table.css`) must be re-checked. | High / high | Complete #15 (or explicitly scope pilot to simple tables and keep local tables for complex ones); add acceptance tests for 250 rows, keyboard, 320px, horizontal scroll containment. | Keep existing table markup for affected screens; no data shape change. |
@@ -151,7 +151,7 @@ inspection; "manual" risks need runtime confirmation.
 
 ## Outstanding manual checks for #3
 
-- [ ] Decide the long-term relationship between `@kasitek-labs/design` and `@kasitek-labs/ui`
+- [ ] Decide the long-term relationship between `@kasitek/design` and `@kasitek-labs/ui`
       (ownership, deprecation, or coexistence). This is a product/architecture decision, not
       something to infer from code.
 - [ ] Confirm visual direction #5 and customisation policy #35 before pilot UI review; compare

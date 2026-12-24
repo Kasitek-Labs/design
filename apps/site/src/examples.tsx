@@ -14,15 +14,15 @@ import {
   Text,
   Textarea,
   TextField,
-} from "@kasitek-labs/design";
-import { DataTable, type Sort } from "@kasitek-labs/design/table";
-import { ChatComposer } from "@kasitek-labs/design/chat";
+} from "@kasitek/design";
+import { DataTable, type Sort } from "@kasitek/design/table";
+import { ChatComposer } from "@kasitek/design/chat";
 import {
   ProductMark,
   productBrands,
   type MarkSurface,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   Check,
   CircleAlert,
@@ -30,7 +30,7 @@ import {
   Plus,
   Search,
   UserPlus,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 
 const products: Array<{
   name: Product;
@@ -313,7 +313,7 @@ export function SurfaceDemo() {
         </Text>
         <pre>
           <Text variant="code">
-            import &#123; Card, Text &#125; from '@kasitek-labs/design'
+            import &#123; Card, Text &#125; from '@kasitek/design'
           </Text>
         </pre>
         <Text variant="muted">

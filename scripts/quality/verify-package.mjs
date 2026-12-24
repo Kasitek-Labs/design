@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies the packed @kasitek-labs/design artifact without publishing or
+// Verifies the packed @kasitek/design artifact without publishing or
 // workspace aliases: tarball contents, export map, runtime entry imports,
 // and TypeScript consumer tests against the packed declarations.
 import { cpSync, existsSync, readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { formatBytes } from "./lib.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(here, "../..");
 const typeFixture = join(here, "fixtures/types");
-const packageName = "@kasitek-labs/design";
+const packageName = "@kasitek/design";
 
 function parseArgs(argv) {
   const options = {};

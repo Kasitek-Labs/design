@@ -7,7 +7,7 @@ import {
   Input,
   Switch,
   Text,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   CodeBlock,
   CodeDiff,
@@ -19,7 +19,7 @@ import {
   type ResourceItem,
   type TreeNode,
   type UploadFile,
-} from "@kasitek-labs/design/editor";
+} from "@kasitek/design/editor";
 import {
   ApiKeyField,
   AppShell,
@@ -34,7 +34,7 @@ import {
   type OfflineStateStatus,
   type SidebarSection,
   type WorkspaceOption,
-} from "@kasitek-labs/design/shell";
+} from "@kasitek/design/shell";
 import {
   Copy,
   ExternalLink,
@@ -42,7 +42,7 @@ import {
   LayoutGrid,
   RefreshCw,
   Trash2,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 /* -------------------------------------------------------------------------
@@ -1052,7 +1052,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "TreeView",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Accessible file explorer tree with roving focus, expansion, selection and optional SplitPane previews.",
     previews: [
@@ -1113,7 +1113,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Arrow keys move and expand or collapse; Home and End jump to the first and last visible items.",
       "Enter selects and opens or toggles; Space selects; roving tabindex keeps one tree stop.",
     ],
-    code: `import { TreeView, SplitPane } from '@kasitek-labs/design/editor'
+    code: `import { TreeView, SplitPane } from '@kasitek/design/editor'
 
 <TreeView
   nodes={files}
@@ -1128,7 +1128,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "ResourcePicker",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Searchable single or multi-select resource list with limits, disabled rows, loading, error and retry states.",
     previews: [
@@ -1191,7 +1191,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Loading is announced politely, errors use role='alert' and the selection count is visible.",
       "Disabled resources stay visible but are skipped for selection.",
     ],
-    code: `import { ResourcePicker } from '@kasitek-labs/design/editor'
+    code: `import { ResourcePicker } from '@kasitek/design/editor'
 
 <ResourcePicker
   label="Report resources"
@@ -1210,7 +1210,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "CodeDiff",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Unified line diff with added/removed stats, context folding, syntax tokens and copyable patch.",
     previews: [
@@ -1265,7 +1265,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Copy writes a unified patch with before/after headers and announces Copied to clipboard.",
       "Long lines scroll inside a focusable region rather than widening the page.",
     ],
-    code: `import { CodeDiff } from '@kasitek-labs/design/editor'
+    code: `import { CodeDiff } from '@kasitek/design/editor'
 
 <CodeDiff
   title="src/greet.ts"
@@ -1280,7 +1280,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "Syntax highlighting",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Dependency-free token colouring for CodeBlock and CodeDiff across common languages, using themed variables.",
     previews: [
@@ -1318,7 +1318,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Light and dark token colours are defined with light-dark() and inherit provider themes.",
       "Highlighting adds no fonts, packages or network requests.",
     ],
-    code: `import { CodeBlock } from '@kasitek-labs/design/editor'
+    code: `import { CodeBlock } from '@kasitek/design/editor'
 
 <CodeBlock
   title="src/report.ts"
@@ -1332,7 +1332,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "Markdown toolbar",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Lightweight Markdown authoring toolbar in Editor with selection-aware formatting, code blocks and links.",
     previews: [
@@ -1376,7 +1376,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Formatting restores the textarea selection to the transformed text.",
       "Markdown preview, split resizing and tab keyboard behaviour are unchanged.",
     ],
-    code: `import { Editor } from '@kasitek-labs/design/editor'
+    code: `import { Editor } from '@kasitek/design/editor'
 
 <Editor
   value={notes}
@@ -1390,7 +1390,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "Upload progress",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/editor",
+    exportPath: "@kasitek/design/editor",
     summary:
       "Host-driven UploadFile statuses and progress bars with cancel support in FileUpload lists.",
     previews: [
@@ -1440,7 +1440,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "State text (Queued, Uploading 42%, Uploaded, failure copy) accompanies colour.",
       "Existing validation, drag and drop and focus return behaviour is preserved.",
     ],
-    code: `import { FileUpload } from '@kasitek-labs/design/editor'
+    code: `import { FileUpload } from '@kasitek/design/editor'
 
 <FileUpload
   files={uploads}
@@ -1454,7 +1454,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "ContextMenu",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Right-click and Shift+F10 action menu with viewport clamping, theme inheritance and focus return.",
     previews: [
@@ -1500,7 +1500,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Escape, selection and Tab close and restore focus; outside clicks close without stealing focus.",
       "Portal copies provider tokens and clamps within the viewport on desktop and narrow screens.",
     ],
-    code: `import { ContextMenu } from '@kasitek-labs/design/shell'
+    code: `import { ContextMenu } from '@kasitek/design/shell'
 
 <ContextMenu
   label="File actions"
@@ -1518,7 +1518,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "NotificationCentre",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Notification bell and popover centre with unread count, read/unread states, mark-all and dismiss actions.",
     previews: [
@@ -1570,7 +1570,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Unread status is conveyed with text plus a visible dot and icon tone remains semantic.",
       "Dismiss buttons include the notification title; external click closes without stealing focus.",
     ],
-    code: `import { NotificationCentre } from '@kasitek-labs/design/shell'
+    code: `import { NotificationCentre } from '@kasitek/design/shell'
 
 <NotificationCentre
   notifications={items}
@@ -1585,7 +1585,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "ApiKeyField",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Masked read-only API key field with reveal toggle, copy to clipboard, status announcement and hint or error wiring.",
     previews: [
@@ -1640,7 +1640,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Copy announces Copied to clipboard in a polite status region and falls back to selecting the field.",
       "The masked value stays in the DOM until revealed; clipboard writes the actual key value.",
     ],
-    code: `import { ApiKeyField } from '@kasitek-labs/design/shell'
+    code: `import { ApiKeyField } from '@kasitek/design/shell'
 
 <ApiKeyField
   label="Production API key"
@@ -1654,7 +1654,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "OfflineState",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Offline, disconnected and reconnecting state panel with optional retry loading and compact layout.",
     previews: [
@@ -1698,7 +1698,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "Retry uses the shared Button loading state, disabled while retrying and exposed via aria-busy.",
       "Compact mode wraps controls at narrow widths and keeps text at the shared size floor.",
     ],
-    code: `import { OfflineState } from '@kasitek-labs/design/shell'
+    code: `import { OfflineState } from '@kasitek/design/shell'
 
 <OfflineState
   status="disconnected"
@@ -1711,7 +1711,7 @@ export const resourcesSpecs: ComponentSpec[] = [
     title: "useKeyboardShortcut",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "Shared keyboard shortcut hook with mod/ctrl/meta parsing, editable-target guards, enablement and cleanup.",
     previews: [
@@ -1765,7 +1765,7 @@ export const resourcesSpecs: ComponentSpec[] = [
       "The hook removes its listener on unmount or dependency change and ignores already-prevented events.",
       "Pair with aria-keyshortcuts on visible controls so the shortcut is discoverable.",
     ],
-    code: `import { useKeyboardShortcut } from '@kasitek-labs/design/shell'
+    code: `import { useKeyboardShortcut } from '@kasitek/design/shell'
 
 useKeyboardShortcut('mod+k', () => setFinderOpen(true), {
   enabled: !modalOpen,
@@ -1776,7 +1776,7 @@ useKeyboardShortcut('mod+k', () => setFinderOpen(true), {
     title: "Skip link",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/shell",
+    exportPath: "@kasitek/design/shell",
     summary:
       "AppShell keyboard skip link that appears on focus and moves focus to the main content landmark.",
     previews: [
@@ -1814,7 +1814,7 @@ useKeyboardShortcut('mod+k', () => setFinderOpen(true), {
       "Main receives tabindex='-1' when a skip link is present so programmatic focus works in every browser.",
       "Custom labels can describe product-specific destinations while keeping the same keyboard behaviour.",
     ],
-    code: `import { AppShell } from '@kasitek-labs/design/shell'
+    code: `import { AppShell } from '@kasitek/design/shell'
 
 <AppShell
   skipLink="Skip to workspace content"

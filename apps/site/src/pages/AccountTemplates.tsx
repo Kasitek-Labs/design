@@ -20,14 +20,14 @@ import {
   Select,
   TextField,
   type SelectOption,
-} from "@kasitek-labs/design";
-import { ApiKeyField } from "@kasitek-labs/design/shell";
-import { DataTable, type Column, type Sort } from "@kasitek-labs/design/table";
+} from "@kasitek/design";
+import { ApiKeyField } from "@kasitek/design/shell";
+import { DataTable, type Column, type Sort } from "@kasitek/design/table";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   ChartNoAxesColumn,
   Download,
@@ -37,7 +37,7 @@ import {
   Lock,
   Plus,
   Zap,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import "../account-templates.css";
 
 interface AccountTemplateProps {

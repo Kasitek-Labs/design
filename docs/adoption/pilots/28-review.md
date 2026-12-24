@@ -76,7 +76,7 @@ Create a decision record in the design repo (or link an ADR) containing:
 1. **Decision:** stable API / conditional stable / not stable, with rationale and date.
 2. **Approved exports:** component/subpath list, required props/behavior and version.
 3. **Documented exceptions:** gaps allowed for #29–#31 with owner, expiry and follow-up issue.
-4. **Shared package ownership:** relationship between `@kasitek-labs/design` and
+4. **Shared package ownership:** relationship between `@kasitek/design` and
    `@kasitek-labs/ui`, including which agent/execution surfaces remain with `@kasitek-labs/ui`.
 5. **Adoption order and flags:** #29 Ripple → #30 Vessel → #31 Console/admin/remaining, with
    per-product default-off flags and rollback artifacts.

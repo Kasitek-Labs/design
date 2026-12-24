@@ -12,9 +12,9 @@ import {
   TextField,
   ToastRegion,
   useToasts,
-} from "@kasitek-labs/design";
-import { DataTable, type Sort } from "@kasitek-labs/design/table";
-import { KeyRound, Plus, Trash2 } from "@kasitek-labs/design/icons";
+} from "@kasitek/design";
+import { DataTable, type Sort } from "@kasitek/design/table";
+import { KeyRound, Plus, Trash2 } from "@kasitek/design/icons";
 import "./api-key-screen.css";
 
 type ApiKey = {

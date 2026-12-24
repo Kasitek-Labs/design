@@ -1,6 +1,7 @@
 Copyright (c) 2026 KasiTek Labs. All rights reserved.
 
-This source code and the packages in this repository are proprietary and
-confidential. No permission is granted to use, copy, modify, distribute or
-disclose any part of them except as expressly authorised in writing by
-KasiTek Labs.
+This repository is proprietary and confidential, except for the published
+package in packages/design, which is licensed under the MIT License (see
+packages/design/LICENSE). No permission is granted to use, copy, modify,
+distribute or disclose any other part of this repository except as expressly
+authorised in writing by KasiTek Labs.

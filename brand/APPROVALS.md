@@ -4,7 +4,7 @@ Record brand-owner decisions here before external use. This file currently recor
 
 | Date | Scope / channel | Asset or version / manifest hash | Requested by | Decision owner | Outcome | Conditions / expiry |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | Current alpha baseline | `@kasitek-labs/design` `0.1.0-alpha.0`, manifest schema 1 | — | — | **Pending — no approval recorded** | Review with the design/brand owner (including visual direction #5) before external publication |
+| — | Current alpha baseline | `@kasitek/design` `0.1.0-alpha.0`, manifest schema 1 | — | — | **Pending — no approval recorded** | Review with the design/brand owner (including visual direction #5) before external publication |
 
 ## How to add a decision
 

@@ -6,13 +6,13 @@ import {
   DesignProvider,
   Input,
   Select,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ProviderIcon,
   ToolIcon,
   providerNames,
   toolNames,
-} from "@kasitek-labs/design/integrations";
+} from "@kasitek/design/integrations";
 import type { ComponentSpec } from "./components/DocParts";
 const providerPreview = [
   ["google", "Google"],
@@ -91,7 +91,7 @@ export const integrationsSpecs: ComponentSpec[] = [
     title: "Providers & tools",
     group: "Display",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/integrations",
+    exportPath: "@kasitek/design/integrations",
     summary: "Integration marks from Nexus.",
     previews: [
       {
@@ -135,14 +135,14 @@ export const integrationsSpecs: ComponentSpec[] = [
       { name: "label", type: "string", notes: "Image alternative text." },
     ],
     accessibility: ["Supply a label when the mark appears alone."],
-    code: 'import { ProviderIcon, ToolIcon } from "@kasitek-labs/design/integrations";\n\n<ProviderIcon name="deepseek" label="DeepSeek" />\n<ToolIcon name="linear" label="Linear" />',
+    code: 'import { ProviderIcon, ToolIcon } from "@kasitek/design/integrations";\n\n<ProviderIcon name="deepseek" label="DeepSeek" />\n<ToolIcon name="linear" label="Linear" />',
   },
   {
     id: "preferences",
     title: "Appearance settings",
     group: "Forms",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Preview local theme changes.",
     previews: [
       {
@@ -184,6 +184,6 @@ export const integrationsSpecs: ComponentSpec[] = [
       },
     ],
     accessibility: ["Keep text sizing independent of density."],
-    code: 'import { useState } from "react";\nimport { defaults, DesignProvider, AppearanceSettings } from "@kasitek-labs/design";\n\nfunction Preferences() {\n  const [value, setValue] = useState(defaults);\n  return <DesignProvider {...value}>\n    <AppearanceSettings value={value} onChange={setValue} />\n  </DesignProvider>;\n}',
+    code: 'import { useState } from "react";\nimport { defaults, DesignProvider, AppearanceSettings } from "@kasitek/design";\n\nfunction Preferences() {\n  const [value, setValue] = useState(defaults);\n  return <DesignProvider {...value}>\n    <AppearanceSettings value={value} onChange={setValue} />\n  </DesignProvider>;\n}',
   },
 ];

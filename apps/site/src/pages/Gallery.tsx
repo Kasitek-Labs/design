@@ -11,7 +11,7 @@ import {
   Text,
   Textarea,
   TextField,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ArrowRight,
   CircleCheck,
@@ -20,10 +20,10 @@ import {
   Search,
   Settings2,
   X,
-} from "@kasitek-labs/design/icons";
-import { ProductMark } from "@kasitek-labs/design/brand";
-import { ChatComposer } from "@kasitek-labs/design/chat";
-import { DataTable } from "@kasitek-labs/design/table";
+} from "@kasitek/design/icons";
+import { ProductMark } from "@kasitek/design/brand";
+import { ChatComposer } from "@kasitek/design/chat";
+import { DataTable } from "@kasitek/design/table";
 import type { ComponentSpec } from "../components/DocParts";
 
 // These specimens inherit the site's current DesignProvider. Interaction happens on the linked demo.

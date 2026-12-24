@@ -21,7 +21,7 @@ const repositoryRoot = resolve(here, "../..");
 const CASES = [
   {
     id: "primitives",
-    code: 'import { Button, DesignProvider } from "@kasitek-labs/design";\nconsole.log(Button, DesignProvider);\n',
+    code: 'import { Button, DesignProvider } from "@kasitek/design";\nconsole.log(Button, DesignProvider);\n',
     forbidden: [
       ["kt-chart", "charts"],
       ["kt-codeblock", "editor"],
@@ -32,7 +32,7 @@ const CASES = [
   },
   {
     id: "icons",
-    code: 'import { Plus } from "@kasitek-labs/design/icons";\nconsole.log(Plus);\n',
+    code: 'import { Plus } from "@kasitek/design/icons";\nconsole.log(Plus);\n',
     forbidden: [
       ["kt-chart", "charts"],
       ["kt-codeblock", "editor"],
@@ -42,7 +42,7 @@ const CASES = [
   },
   {
     id: "table",
-    code: 'import { DataTable } from "@kasitek-labs/design/table";\nconsole.log(DataTable);\n',
+    code: 'import { DataTable } from "@kasitek/design/table";\nconsole.log(DataTable);\n',
     forbidden: [
       ["kt-chart", "charts"],
       ["kt-codeblock", "editor"],
@@ -52,7 +52,7 @@ const CASES = [
   },
   {
     id: "charts",
-    code: 'import { Sparkline } from "@kasitek-labs/design/charts";\nconsole.log(Sparkline);\n',
+    code: 'import { Sparkline } from "@kasitek/design/charts";\nconsole.log(Sparkline);\n',
     forbidden: [
       ["kt-codeblock", "editor"],
       ["kt-chat-composer-", "chat"],
@@ -61,7 +61,7 @@ const CASES = [
   },
   {
     id: "editor",
-    code: 'import { Markdown } from "@kasitek-labs/design/editor";\nconsole.log(Markdown);\n',
+    code: 'import { Markdown } from "@kasitek/design/editor";\nconsole.log(Markdown);\n',
     forbidden: [
       ["kt-chart", "charts"],
       ["kt-chat-composer-", "chat"],
@@ -149,7 +149,7 @@ async function main() {
   if (options.help) {
     console.log(`Usage: node scripts/quality/check-selective.mjs [--root <repo>] [--budgets <file>] [--json]
 
-Packs @kasitek-labs/design, builds isolated imports (primitives, icons, table, charts, editor)
+Packs @kasitek/design, builds isolated imports (primitives, icons, table, charts, editor)
 with Vite from the packed artifact and verifies unrelated feature markers are absent.
 Compressed gzip budgets live under "selective" in scripts/quality/budgets.json.`);
     return;

@@ -27,7 +27,7 @@ Phase numbers group related work. Follow the prerequisites in the issue index fo
 
 ## Package and ownership
 
-The proposed entry point is `@kasitek-labs/design`. Import the compiled stylesheet once, choose the product through `DesignProvider` and import React components by name. Expose CSS variables and assets for non-React consumers. Keep icons, brand assets, integrations, the shell and expensive data or editor features separately importable. Confirm distribution and compatibility in #7 before promising an install command.
+The proposed entry point is `@kasitek/design`. Import the compiled stylesheet once, choose the product through `DesignProvider` and import React components by name. Expose CSS variables and assets for non-React consumers. Keep icons, brand assets, integrations, the shell and expensive data or editor features separately importable. Confirm distribution and compatibility in #7 before promising an install command.
 
 The library owns presentation, accessibility and reusable interactions. Products supply data, routing, permissions, identity, storage and external actions. A table can expose sort state while the application fetches records. A chat composer can emit a message while Nexus decides whether to run it. Tenant branding must preserve legibility, status meanings and isolation.
 

@@ -27,7 +27,7 @@ import {
   Textarea,
   TextField,
   type SelectOption,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   AccountMenu,
   AppShell,
@@ -36,7 +36,7 @@ import {
   WorkspaceSwitcher,
   type SettingsTab,
   type SidebarSection,
-} from "@kasitek-labs/design/shell";
+} from "@kasitek/design/shell";
 import {
   ActivityFeed,
   BarChart,
@@ -46,7 +46,7 @@ import {
   type ActivityItem,
   type ChartDatum,
   type TimelineItem,
-} from "@kasitek-labs/design/charts";
+} from "@kasitek/design/charts";
 import {
   Conversation,
   ConversationComposer,
@@ -60,14 +60,14 @@ import {
   type ModelOption,
   type PermissionMode,
   type ToolGroup,
-} from "@kasitek-labs/design/chat";
-import { DataTable, type Column, type Sort } from "@kasitek-labs/design/table";
-import { Markdown } from "@kasitek-labs/design/editor";
+} from "@kasitek/design/chat";
+import { DataTable, type Column, type Sort } from "@kasitek/design/table";
+import { Markdown } from "@kasitek/design/editor";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   Activity,
   AlertTriangle,
@@ -96,7 +96,7 @@ import {
   UserRound,
   Users,
   Zap,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import { BillingTemplate, DeveloperTemplate } from "./AccountTemplates";
 import { FullChatTemplate, SystemTemplate } from "./ExperienceTemplates";
 import {

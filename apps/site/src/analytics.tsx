@@ -5,12 +5,12 @@ import {
   Select,
   Switch,
   type SelectOption,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ChartDataTable,
   MultiSeriesChart,
   type ChartSeries,
-} from "@kasitek-labs/design/charts";
+} from "@kasitek/design/charts";
 import {
   Conversation,
   ConversationComposer,
@@ -22,8 +22,8 @@ import {
   type ExecutionLogEntry,
   type ExecutionStep,
   type ExecutionStepStatus,
-} from "@kasitek-labs/design/chat";
-import { Markdown } from "@kasitek-labs/design/editor";
+} from "@kasitek/design/chat";
+import { Markdown } from "@kasitek/design/editor";
 import type { ComponentSpec } from "./components/DocParts";
 
 /* -------------------------------------------------------------------------- */
@@ -925,7 +925,7 @@ export const analyticsSpecs: ComponentSpec[] = [
     title: "MultiSeriesChart",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Accessible line or grouped bar chart for multiple series with negatives, missing values, units and deltas.",
     previews: [
@@ -998,7 +998,7 @@ export const analyticsSpecs: ComponentSpec[] = [
       "Series are distinguished by dash patterns or hatch patterns as well as tone, and the legend states each latest value and delta with arrow plus hidden direction text.",
       "The optional ChartDataTable mirrors the labels, units, missing cells, negative cells and deltas with row and column headers.",
     ],
-    code: `import { MultiSeriesChart } from '@kasitek-labs/design/charts'
+    code: `import { MultiSeriesChart } from '@kasitek/design/charts'
 
 <MultiSeriesChart
   labels={['W1', 'W2', 'W3', 'W4']}
@@ -1020,7 +1020,7 @@ export const analyticsSpecs: ComponentSpec[] = [
     title: "ChartDataTable",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Semantic table equivalent for chart fixtures with units, missing cells and delta footer.",
     previews: [
@@ -1089,7 +1089,7 @@ export const analyticsSpecs: ComponentSpec[] = [
       "The table sits in a focusable, labelled scroll region so wide fixtures stay inside 320px without widening the page.",
       "Deltas pair arrows with visually hidden direction words, so meaning never depends on colour alone.",
     ],
-    code: `import { ChartDataTable } from '@kasitek-labs/design/charts'
+    code: `import { ChartDataTable } from '@kasitek/design/charts'
 
 <ChartDataTable
   labels={labels}
@@ -1103,7 +1103,7 @@ export const analyticsSpecs: ComponentSpec[] = [
     title: "ExecutionTrace",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Host-controlled execution steps with retry, approval slot, live/sandbox badges and logs.",
     previews: [
@@ -1187,7 +1187,7 @@ export const analyticsSpecs: ComponentSpec[] = [
       "After a retry completes or fails the focused control is preserved or moved to the step toggle, never dropped to the page body.",
       "Approvals, live state and sandbox state are props or slots; the host alone decides and announces outcomes.",
     ],
-    code: `import { ExecutionTrace, ToolApproval } from '@kasitek-labs/design/chat'
+    code: `import { ExecutionTrace, ToolApproval } from '@kasitek/design/chat'
 
 <ExecutionTrace
   title="Evaluation run trace"
@@ -1211,7 +1211,7 @@ export const analyticsSpecs: ComponentSpec[] = [
     title: "ExecutionLog",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Filterable log viewer with explicit levels, timestamps, sources, live announcements and bounded scrolling.",
     previews: [
@@ -1274,7 +1274,7 @@ export const analyticsSpecs: ComponentSpec[] = [
       "Filter buttons expose aria-pressed and visible counts; no-match feedback is a status message.",
       "Timestamps use <time> when dateTime is supplied, long messages wrap locally, and live mode adds polite announcements without moving focus.",
     ],
-    code: `import { ExecutionLog } from '@kasitek-labs/design/chat'
+    code: `import { ExecutionLog } from '@kasitek/design/chat'
 
 <ExecutionLog
   label="Worker log"
@@ -1288,7 +1288,7 @@ export const analyticsSpecs: ComponentSpec[] = [
     title: "Streamed response",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary:
       "Opt-in chat scroll anchoring with streamed Markdown, manual scroll pause, stop, retry and host error recovery.",
     previews: [
@@ -1382,7 +1382,7 @@ export const analyticsSpecs: ComponentSpec[] = [
       "While streaming, Enter or the button stops generation rather than sending a duplicate message; retrying replaces the same assistant reply and keeps action focus.",
       "Markdown drops raw HTML, blocks unsafe link protocols and keeps long code blocks scrolling inside the bubble at 320px.",
     ],
-    code: `import { Conversation, ConversationComposer } from '@kasitek-labs/design/chat'
+    code: `import { Conversation, ConversationComposer } from '@kasitek/design/chat'
 
 <Conversation
   title="Streamed reply"

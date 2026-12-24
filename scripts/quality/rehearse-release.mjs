@@ -98,7 +98,7 @@ function main() {
     console.log(`Usage: node scripts/quality/rehearse-release.mjs [--ref <git-ref>] [--out <dir>] [--network-install] [--json]
 
 Exports <git-ref> (default HEAD) to a clean temporary workspace, runs npm ci
-(offline by default), builds @kasitek-labs/design, packs and verifies a candidate
+(offline by default), builds @kasitek/design, packs and verifies a candidate
 tarball in a clean consumer, then writes checksums/report to --out.
 Default output: artifacts/release-rehearsal/<version>. Nothing is published.`);
     return;
@@ -133,8 +133,8 @@ Default output: artifacts/release-rehearsal/<version>. Nothing is published.`);
     const installMode = installDependencies(sourceDir, {
       networkInstall: options.networkInstall,
     });
-    run("npm", ["run", "build", "-w", "@kasitek-labs/design"], sourceDir, {
-      describe: "build @kasitek-labs/design in clean workspace",
+    run("npm", ["run", "build", "-w", "@kasitek/design"], sourceDir, {
+      describe: "build @kasitek/design in clean workspace",
     });
     pack = packConsumer({
       packageDir: join(sourceDir, "packages/design"),
@@ -214,7 +214,7 @@ Default output: artifacts/release-rehearsal/<version>. Nothing is published.`);
       `- Peer dependencies: react ${manifest.peerDependencies?.react ?? "unspecified"}, react-dom ${manifest.peerDependencies?.["react-dom"] ?? "unspecified"}`,
       `- Runtime: Node 20.19+ (Vite 7 / build tooling), npm lockfile v3; ES2022 build target`,
       `- Public entrypoints: ${Object.keys(exportMap).join(", ")}`,
-      `- Styles: import \`@kasitek-labs/design/styles.css\` once; selectors are scoped to .kt-* and never style host elements`,
+      `- Styles: import \`@kasitek/design/styles.css\` once; selectors are scoped to .kt-* and never style host elements`,
       `- Install offline: \`npm install --offline ${tarballName}\` (or the unpacked path)`,
       `- Registry publication: NOT performed — requires release-owner approval, license decision and pilot sign-off`,
     ].join("\n");
@@ -248,7 +248,7 @@ Default output: artifacts/release-rehearsal/<version>. Nothing is published.`);
     const releaseNotes = `# Release rehearsal — ${manifest.name}@${version}
 
 Candidate built from \`${ref}\` at \`${head}\` in a clean temporary workspace using
-\`npm ci\` (${installMode}) and \`npm run build -w @kasitek-labs/design\`. Nothing was published.
+\`npm ci\` (${installMode}) and \`npm run build -w @kasitek/design\`. Nothing was published.
 
 ## Tarball
 
@@ -266,8 +266,8 @@ ${compatibility}
 \`\`\`bash
 npm install --offline ./${tarballName}
 # In the consumer app, import from public entries only:
-# import { DesignProvider, Button } from "@kasitek-labs/design";
-# import "@kasitek-labs/design/styles.css";
+# import { DesignProvider, Button } from "@kasitek/design";
+# import "@kasitek/design/styles.css";
 \`\`\`
 
 ## Upgrade and rollback preparation

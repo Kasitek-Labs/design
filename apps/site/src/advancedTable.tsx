@@ -1,6 +1,6 @@
 import { useEffect, useState, type Key } from "react";
-import { Badge, Button, EmptyState, Text } from "@kasitek-labs/design";
-import { Archive, Check, Search } from "@kasitek-labs/design/icons";
+import { Badge, Button, EmptyState, Text } from "@kasitek/design";
+import { Archive, Check, Search } from "@kasitek/design/icons";
 import {
   DataTable,
   type Column,
@@ -9,7 +9,7 @@ import {
   type TableDensity,
   type TableErrorInfo,
   type TablePartialFailure,
-} from "@kasitek-labs/design/table";
+} from "@kasitek/design/table";
 import type { ComponentSpec } from "./components/DocParts";
 
 /* -------------------------------------------------------------------------- */
@@ -1041,7 +1041,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
     title: "Advanced data grid",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/table",
+    exportPath: "@kasitek/design/table",
     summary:
       "DataTable extended with controlled selection, bulk actions, sorting, search, filters, column visibility, client pagination, density and responsive overflow.",
     previews: [
@@ -1083,7 +1083,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
       "The table scrolls horizontally inside its focusable labelled region at 320 px without overflowing the page.",
       "Loading, refreshing, error, empty and partial-failure states expose busy, alert or status semantics as appropriate.",
     ],
-    code: `import { DataTable, type Sort } from '@kasitek-labs/design/table'
+    code: `import { DataTable, type Sort } from '@kasitek/design/table'
 
 <DataTable
   label="Evaluation runs"
@@ -1116,7 +1116,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
     title: "Table states",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/table",
+    exportPath: "@kasitek/design/table",
     summary:
       "Live loading skeleton, refreshing, empty, fatal error and partial-failure states with retry for DataTable.",
     previews: [
@@ -1144,7 +1144,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
       "Refreshing keeps existing rows visible while an indeterminate progressbar announces the background update.",
       "Fatal errors render role='alert' with an optional retry action; partial failures use a polite status banner while preserving loaded rows.",
     ],
-    code: `import { DataTable } from '@kasitek-labs/design/table'
+    code: `import { DataTable } from '@kasitek/design/table'
 
 <DataTable
   label="Runs"
@@ -1165,7 +1165,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
     title: "Server data table",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/table",
+    exportPath: "@kasitek/design/table",
     summary:
       "Server-paginated DataTable with controlled search, filters, sort, column visibility, simulated latency, partial failure and retry.",
     previews: [
@@ -1201,7 +1201,7 @@ export const advancedTableSpecs: ComponentSpec[] = [
       "Simulated errors present an alert with retry and a 503-style reference code; partial failures keep rows usable beside the banner.",
       "Search, filter, sort and page-size controls remain keyboard reachable and wrap at narrow widths.",
     ],
-    code: `import { DataTable } from '@kasitek-labs/design/table'
+    code: `import { DataTable } from '@kasitek/design/table'
 
 <DataTable
   label="Audit events"

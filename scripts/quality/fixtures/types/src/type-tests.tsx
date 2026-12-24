@@ -17,16 +17,16 @@ import {
   accents,
   defaults,
   type Appearance,
-} from "@kasitek-labs/design";
-import { DataTable, type Sort } from "@kasitek-labs/design/table";
-import { ChatComposer } from "@kasitek-labs/design/chat";
-import { CodeBlock, Markdown, formatBytes } from "@kasitek-labs/design/editor";
-import { ProductMark } from "@kasitek-labs/design/brand";
-import { ProviderIcon } from "@kasitek-labs/design/integrations";
-import { AppShell } from "@kasitek-labs/design/shell";
-import { Sparkline } from "@kasitek-labs/design/charts";
-import { Plus } from "@kasitek-labs/design/icons";
-import "@kasitek-labs/design/styles.css";
+} from "@kasitek/design";
+import { DataTable, type Sort } from "@kasitek/design/table";
+import { ChatComposer } from "@kasitek/design/chat";
+import { CodeBlock, Markdown, formatBytes } from "@kasitek/design/editor";
+import { ProductMark } from "@kasitek/design/brand";
+import { ProviderIcon } from "@kasitek/design/integrations";
+import { AppShell } from "@kasitek/design/shell";
+import { Sparkline } from "@kasitek/design/charts";
+import { Plus } from "@kasitek/design/icons";
+import "@kasitek/design/styles.css";
 
 export function TypeTests() {
   const [prefs, setPrefs] = useState<Appearance>({

@@ -12,7 +12,7 @@ import { navigationSpecs } from "./navigation";
 import { controlsSpecs } from "./controls";
 import { datetimeSpecs } from "./datetime";
 import type { ReactNode } from "react";
-import type { Appearance } from "@kasitek-labs/design";
+import type { Appearance } from "@kasitek/design";
 import {
   BookOpen,
   Boxes,
@@ -33,7 +33,7 @@ import {
   Type,
   Layers,
   type LucideIcon,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import { ComponentPageLayout, type ComponentSpec } from "./components/DocParts";
 import {
   BrandMarkDemo,
@@ -75,7 +75,7 @@ export const componentRegistry: ComponentSpec[] = [
     title: "Button & IconButton",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Action triggers with loading and disabled states.",
     demo: ButtonsDemo,
     props: [
@@ -109,8 +109,8 @@ export const componentRegistry: ComponentSpec[] = [
       "Loading keeps the button disabled and announces aria-busy='true'.",
       "Visible 2px focus ring respects accent contrast.",
     ],
-    code: `import { Button, IconButton } from '@kasitek-labs/design'
-import { Plus } from '@kasitek-labs/design/icons'
+    code: `import { Button, IconButton } from '@kasitek/design'
+import { Plus } from '@kasitek/design/icons'
 
 <Button variant="primary">Save</Button>
 <IconButton label="Add item"><Plus /></IconButton>`,
@@ -121,7 +121,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "Badge & Callout",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Status indicators and inline notices.",
     demo: FeedbackDemo,
     props: [
@@ -142,7 +142,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "Semantic status hues remain fixed across tenant themes.",
       "Badges clamp to the 11px minimum legibility floor.",
     ],
-    code: `import { Badge, Callout } from '@kasitek-labs/design'
+    code: `import { Badge, Callout } from '@kasitek/design'
 
 <Badge tone="success">Live</Badge>
 <Callout tone="warning" role="status">Rate limit approaching.</Callout>`,
@@ -153,7 +153,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "Card & Text",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Scoped surface containers and role-based type.",
     demo: SurfaceDemo,
     props: [
@@ -174,7 +174,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "Content and code text scale separately from chrome.",
       "High-contrast ink pairs adapt via light-dark().",
     ],
-    code: `import { Card, Text } from '@kasitek-labs/design'
+    code: `import { Card, Text } from '@kasitek/design'
 
 <Card>
   <Text variant="content">Reading text adapts independently.</Text>
@@ -186,7 +186,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "Forms & PasswordField",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Inputs, validation wiring, switches and password reveal.",
     demo: FormsDemo,
     props: [
@@ -220,7 +220,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "PasswordField toggle exposes aria-controls and dynamic label.",
       "Switch supports Space and click toggling with forced-colors fallback.",
     ],
-    code: `import { TextField, PasswordField, Switch } from '@kasitek-labs/design'
+    code: `import { TextField, PasswordField, Switch } from '@kasitek/design'
 
 <TextField type="email" label="Email" required error={error} />
 <PasswordField label="Password" />
@@ -232,7 +232,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "Modal",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary: "Native top-layer dialog with focus restoration.",
     demo: ModalDemo,
     props: [
@@ -266,7 +266,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "Supports [data-autofocus] and restores trigger focus on close.",
       "Scrolls safely within 90dvh at 200% zoom.",
     ],
-    code: `import { Modal, Button } from '@kasitek-labs/design'
+    code: `import { Modal, Button } from '@kasitek/design'
 
 <Modal open={open} title="New project" onClose={() => setOpen(false)}>
   <Button variant="primary" onClick={() => setOpen(false)}>Done</Button>
@@ -278,7 +278,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "DataTable",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/table",
+    exportPath: "@kasitek/design/table",
     summary: "Controlled sorting inside an accessible scroll region.",
     demo: () => <ProjectsDemo search />,
     props: [
@@ -311,7 +311,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "Wrapped in a focusable role='region' so wide tables scroll cleanly.",
       "Sortable headers expose aria-sort='ascending' | 'descending'.",
     ],
-    code: `import { DataTable } from '@kasitek-labs/design/table'
+    code: `import { DataTable } from '@kasitek/design/table'
 
 <DataTable
   label="Products"
@@ -326,7 +326,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "ChatComposer",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     summary: "Auto-growing message composer with streaming stop.",
     demo: ChatDemo,
     props: [
@@ -359,7 +359,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "Respects IME composition before treating Enter as send.",
       "Auto-resizes cleanly as text wraps or font size increases.",
     ],
-    code: `import { ChatComposer } from '@kasitek-labs/design/chat'
+    code: `import { ChatComposer } from '@kasitek/design/chat'
 
 <ChatComposer
   value={draft}
@@ -375,7 +375,7 @@ import { Plus } from '@kasitek-labs/design/icons'
     title: "ProductMark",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/brand",
+    exportPath: "@kasitek/design/brand",
     summary: "Surface-aware SVG marks and export helpers.",
     demo: BrandMarkDemo,
     props: [
@@ -402,7 +402,7 @@ import { Plus } from '@kasitek-labs/design/icons'
       "SVG exposes role='img' and the product's aria-label.",
       "Use productMarkSvg() for standalone downloads with static fills.",
     ],
-    code: `import { ProductMark, productMarkSvg } from '@kasitek-labs/design/brand'
+    code: `import { ProductMark, productMarkSvg } from '@kasitek/design/brand'
 
 <ProductMark product="nexus" size={24} surface="auto" />
 const svg = productMarkSvg('nexus', 'dark')`,

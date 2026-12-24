@@ -439,7 +439,7 @@ try {
       const missing = [];
       for (const [entry, target] of Object.entries(exports)) {
         if (!target.import || entry === "./icons") continue;
-        const library = await import("@kasitek-labs/design" + entry.slice(1));
+        const library = await import("@kasitek/design" + entry.slice(1));
         for (const key of Object.keys(library).filter((name) =>
           /^[A-Z][a-z]/.test(name),
         )) {

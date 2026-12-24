@@ -8,8 +8,8 @@ This file records where the kit's files came from. It does not grant, transfer o
 | --- | --- | --- |
 | KasiTek Labs parent mark | `apps/site/src/kasitek.png` | Copied unchanged to `exports/parent/kasitek-mark-500.png`; resampled into favicon PNG/ICO files and embedded in `favicon.svg` |
 | Product mark geometry | `packages/design/src/brand.tsx` (`productBrands` and `geometry`) | Read by `brand/export.mjs`; exported as static SVGs with the existing path, transform and colour values |
-| Product mark React/SVG API | `packages/design/src/brand.tsx` | Not duplicated as a new API; the hub and consumers continue to use `@kasitek-labs/design/brand` |
-| Provider/tool marks | `packages/design/marks/provider-icons/`, `packages/design/marks/tool-icons/`, `packages/design/marks/NOTICE.txt` | Referenced only; included in `@kasitek-labs/design/integrations`. Follow the notice and each owner's usage guidelines |
+| Product mark React/SVG API | `packages/design/src/brand.tsx` | Not duplicated as a new API; the hub and consumers continue to use `@kasitek/design/brand` |
+| Provider/tool marks | `packages/design/marks/provider-icons/`, `packages/design/marks/tool-icons/`, `packages/design/marks/NOTICE.txt` | Referenced only; included in `@kasitek/design/integrations`. Follow the notice and each owner's usage guidelines |
 | Geist / Geist Mono | Copied from `@fontsource-variable/geist` and `@fontsource/geist-mono` by `packages/design/assets.mjs` | Referenced in guidance only; licence texts ship as `packages/design/dist/geist-LICENSE.txt` and `packages/design/dist/geist-mono-LICENSE.txt` in build output |
 | UI icons | `packages/design/src/icons.ts` (Lucide re-exports) | Referenced in guidance; not claimed as KasiTek-owned artwork |
 

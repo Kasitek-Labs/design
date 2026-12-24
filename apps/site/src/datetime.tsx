@@ -10,7 +10,7 @@ import {
   type DateRange,
   type DateRangePreset,
   type WeekStart,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import type { ComponentSpec } from "./components/DocParts";
 
 const GALLERY_TODAY = new Date(2026, 11, 21);
@@ -307,7 +307,7 @@ export const datetimeSpecs: ComponentSpec[] = [
     title: "Calendar",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Month grid with single or range highlighting, month and year jumps, and full keyboard navigation.",
     demo: CalendarDemo,
@@ -361,7 +361,7 @@ export const datetimeSpecs: ComponentSpec[] = [
       "Range days expose aria-selected on their gridcells; disabled days are skipped by arrow keys and cannot be selected.",
       "Month and year selects plus the previous and next buttons stay in the normal tab order and disable themselves at min/max bounds.",
     ],
-    code: `import { Calendar } from '@kasitek-labs/design'
+    code: `import { Calendar } from '@kasitek/design'
 
 const [date, setDate] = useState<Date | null>(null)
 
@@ -378,7 +378,7 @@ const [date, setDate] = useState<Date | null>(null)
     title: "DatePicker",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Editable date field with a top-layer calendar dialog, typed entry, validation and clear.",
     demo: DatePickerDemo,
@@ -433,7 +433,7 @@ const [date, setDate] = useState<Date | null>(null)
       "Typed entry accepts ISO, numeric and month-name dates; errors are announced through role='alert' and linked with aria-describedby.",
       "Enter commits typed text, ArrowDown opens the calendar, and the calendar keeps the same keyboard grid support as Calendar.",
     ],
-    code: `import { DatePicker } from '@kasitek-labs/design'
+    code: `import { DatePicker } from '@kasitek/design'
 
 const [date, setDate] = useState<Date | null>(null)
 
@@ -452,7 +452,7 @@ const [date, setDate] = useState<Date | null>(null)
     title: "DateRangePicker",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Two-month range dialog with hover preview, presets, clear and keyboard selection.",
     demo: DateRangePickerDemo,
@@ -507,7 +507,7 @@ const [date, setDate] = useState<Date | null>(null)
       "Both months keep Calendar's grid keyboard support; Previous and Next month buttons share one navigation row.",
       "A polite live region announces the pending range while a Clear action and presets appear as regular buttons.",
     ],
-    code: `import { DateRangePicker } from '@kasitek-labs/design'
+    code: `import { DateRangePicker } from '@kasitek/design'
 
 const [range, setRange] = useState({ start: null, end: null })
 

@@ -28,7 +28,7 @@ import {
   type AvatarPerson,
   type ComboboxOption,
   type ToastTone,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   FolderKanban,
   Plus,
@@ -36,7 +36,7 @@ import {
   Search,
   SendHorizontal,
   X,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const grid = {
@@ -1189,7 +1189,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Avatar, Group & Presence",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Initials and image avatars, overlapping groups with overflow and presence dots.",
     demo: AvatarDemo,
@@ -1248,7 +1248,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "AvatarGroup is a labelled group and the overflow chip announces how many people are hidden.",
       "Presence never relies on colour alone: the dot carries an accessible label unless marked decorative.",
     ],
-    code: `import { Avatar, AvatarGroup, Presence } from '@kasitek-labs/design'
+    code: `import { Avatar, AvatarGroup, Presence } from '@kasitek/design'
 
 <Avatar name="Enoch Chirima" tone="p1" size="lg" />
 <AvatarGroup people={members} max={4} />
@@ -1262,7 +1262,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Status & Count",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Dot and pill status indicators with optional pulse, plus compact numeric counts.",
     demo: StatusDemo,
@@ -1309,7 +1309,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "The pulse animation stops when prefers-reduced-motion is set.",
       "Count uses tabular numerals and accepts a descriptive aria-label such as '12 unread'.",
     ],
-    code: `import { Status, Count } from '@kasitek-labs/design'
+    code: `import { Status, Count } from '@kasitek/design'
 
 <Status tone="active" pill>Active</Status>
 <Status tone="info" pulse>Syncing</Status>
@@ -1322,7 +1322,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Checkbox & Radio",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Tri-state checkboxes and keyboard-native radio groups with plain or card layouts.",
     demo: SelectionDemo,
@@ -1370,7 +1370,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "RadioGroup renders a fieldset and legend, wiring hints and errors through aria-describedby.",
       "Card radios move the focus ring to the whole choice so the outline is never clipped.",
     ],
-    code: `import { Checkbox, Radio, RadioGroup } from '@kasitek-labs/design'
+    code: `import { Checkbox, Radio, RadioGroup } from '@kasitek/design'
 
 <Checkbox label="Select all" indeterminate={some} checked={all} onChange={toggleAll} />
 <RadioGroup label="Visibility" value={value} onValueChange={setValue} variant="card">
@@ -1384,7 +1384,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Combobox",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Searchable single-select combobox with grouped options and full keyboard control.",
     demo: ComboboxDemo,
@@ -1426,7 +1426,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "Disabled options are skipped by the keyboard and pointer.",
       "An empty result is announced through a polite status message.",
     ],
-    code: `import { Combobox } from '@kasitek-labs/design'
+    code: `import { Combobox } from '@kasitek/design'
 
 <Combobox
   label="Model"
@@ -1442,7 +1442,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Select",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Custom listbox select with a floating, themeable menu and full keyboard control.",
     demo: SelectDemo,
@@ -1499,7 +1499,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "Disabled options are skipped by the keyboard and pointer and announced with aria-disabled.",
       "NativeSelect stays exported as an escape hatch when a platform-native picker is preferred.",
     ],
-    code: `import { Select } from '@kasitek-labs/design'
+    code: `import { Select } from '@kasitek/design'
 
 <Select
   label="Role"
@@ -1518,7 +1518,7 @@ export const controlsSpecs: ComponentSpec[] = [
     title: "Toast",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Theme-aware notifications with icons, actions, close, timing and live regions.",
     demo: ToastDemo,
@@ -1566,7 +1566,7 @@ export const controlsSpecs: ComponentSpec[] = [
       "Timers pause while hovered or focused and resume with the remaining time.",
       "Every close button is labelled 'Dismiss notification' by default.",
     ],
-    code: `import { Toast, ToastRegion, useToasts } from '@kasitek-labs/design'
+    code: `import { Toast, ToastRegion, useToasts } from '@kasitek/design'
 
 const { toasts, notify, dismiss } = useToasts()
 notify({ tone: 'success', message: 'Changes saved.', action: { label: 'Undo', onClick: undo } })
@@ -1579,7 +1579,7 @@ notify({ tone: 'success', message: 'Changes saved.', action: { label: 'Undo', on
     title: "Skeleton, Spinner & Progress",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Shimmer placeholders, spinners and determinate or indeterminate progress.",
     demo: LoadingDemo,
@@ -1627,7 +1627,7 @@ notify({ tone: 'success', message: 'Changes saved.', action: { label: 'Undo', on
       "Progress uses role='progressbar' with aria-valuemin, aria-valuemax, aria-valuenow and aria-valuetext.",
       "Shimmer, indeterminate slide and width transitions stop under prefers-reduced-motion.",
     ],
-    code: `import { Skeleton, Spinner, Progress } from '@kasitek-labs/design'
+    code: `import { Skeleton, Spinner, Progress } from '@kasitek/design'
 
 <Skeleton variant="circle" width={32} height={32} />
 <Skeleton width="60%" />
@@ -1641,7 +1641,7 @@ notify({ tone: 'success', message: 'Changes saved.', action: { label: 'Undo', on
     title: "Empty, Error & Permission states",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design",
+    exportPath: "@kasitek/design",
     summary:
       "Empty, error and access-denied panels with clear recovery actions.",
     demo: StatesDemo,
@@ -1689,7 +1689,7 @@ notify({ tone: 'success', message: 'Changes saved.', action: { label: 'Undo', on
       "Recovery actions wrap and stay reachable at 320px and enlarged text sizes.",
       "Announce async retries and access requests through a separate polite status region.",
     ],
-    code: `import { EmptyState, ErrorState, PermissionDenied } from '@kasitek-labs/design'
+    code: `import { EmptyState, ErrorState, PermissionDenied } from '@kasitek/design'
 
 <EmptyState icon={<FolderKanban />} title="No projects yet" actions={<Button>Create project</Button>} />
 <ErrorState title="Couldn't load analytics" description="The request timed out." code="ERR_TIMEOUT" actions={<Button>Try again</Button>} />

@@ -2,7 +2,7 @@
 
 Working brand master guidance, exports and communication templates for the KasiTek Labs family. This kit reuses the genuine parent mark and product marks already in this repository; it does not redraw or replace them.
 
-**Status:** alpha baseline (`@kasitek-labs/design` `0.1.0-alpha.0`). No owner sign-off, trademark clearance or external release approval is recorded in this checkout. Treat colours, marks and templates as the current implementation baseline until the approval register is updated. See [APPROVALS.md](APPROVALS.md).
+**Status:** alpha baseline (`@kasitek/design` `0.1.0-alpha.0`). No owner sign-off, trademark clearance or external release approval is recorded in this checkout. Treat colours, marks and templates as the current implementation baseline until the approval register is updated. See [APPROVALS.md](APPROVALS.md).
 
 ## Contents
 
@@ -21,7 +21,7 @@ Working brand master guidance, exports and communication templates for the KasiT
 ## Quick start
 
 1. Use the masters or generated files in [exports/](exports/). Do not trace, redraw or generate replacement marks.
-2. For product code, import from `@kasitek-labs/design/brand` (`ProductMark`, `productBrands`, `productMarkSvg`) and use the hub Brand pages for downloads and snippets.
+2. For product code, import from `@kasitek/design/brand` (`ProductMark`, `productBrands`, `productMarkSvg`) and use the hub Brand pages for downloads and snippets.
 3. For websites and docs, use the favicons in `exports/parent/` and product SVGs in `exports/products/`. The parent favicon set includes SVG, ICO (16/32/48) and PNG sizes (16, 32, 48, 180, 192, 512).
 4. Regenerate exports after changing a master:
 

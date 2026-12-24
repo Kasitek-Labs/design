@@ -44,7 +44,7 @@ export function linkWorkspaceDependencies(workspaceRoot, consumerDir) {
     );
   }
   for (const entry of readdirSync(source)) {
-    if (entry === "@kasitek-labs" || entry === ".bin" || entry === ".cache")
+    if (entry === "@kasitek" || entry === "@kasitek-labs" || entry === ".bin" || entry === ".cache")
       continue;
     const from = join(source, entry);
     const to = join(target, entry);
@@ -94,7 +94,7 @@ export function packConsumer({ packageDir, workspaceRoot }) {
     const consumer = join(tmp, "consumer");
     mkdirSync(consumer, { recursive: true });
     linkWorkspaceDependencies(workspaceRoot, consumer);
-    const scopeDir = join(consumer, "node_modules", "@kasitek-labs");
+    const scopeDir = join(consumer, "node_modules", "@kasitek");
     mkdirSync(scopeDir, { recursive: true });
     const nameParts = manifest.name?.split("/") ?? [];
     const installName = nameParts[0]?.startsWith("@")

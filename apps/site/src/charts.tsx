@@ -6,7 +6,7 @@ import {
   type SelectOption,
   Switch,
   Text,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   ActivityFeed,
   BarChart,
@@ -18,7 +18,7 @@ import {
   type ChartDatum,
   type ChartTone,
   type TimelineItem,
-} from "@kasitek-labs/design/charts";
+} from "@kasitek/design/charts";
 import {
   CircleAlert,
   FileText,
@@ -26,7 +26,7 @@ import {
   Plus,
   RefreshCw,
   Settings2,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import type { ComponentSpec } from "./components/DocParts";
 
 const LOGS = [
@@ -468,7 +468,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "LineChart",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Responsive SVG trend line with optional area, hover and keyboard values.",
     previews: [
@@ -545,7 +545,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Pointer hover, tap and keyboard changes are announced through a polite live region.",
       "Ticks use type tokens with an 11px floor; the SVG scales to its container.",
     ],
-    code: `import { LineChart } from '@kasitek-labs/design/charts'
+    code: `import { LineChart } from '@kasitek/design/charts'
 
 <LineChart
   data={daily}
@@ -560,7 +560,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "BarChart",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Responsive SVG column chart with highlighted hover and keyboard values.",
     previews: [
@@ -629,7 +629,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Hover, tap and keyboard changes highlight the bar and update a polite live region.",
       "Bars share a zero baseline and a responsive SVG grid with 11px-floor labels.",
     ],
-    code: `import { BarChart } from '@kasitek-labs/design/charts'
+    code: `import { BarChart } from '@kasitek/design/charts'
 
 <BarChart
   data={weekdays}
@@ -643,7 +643,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "Sparkline",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Inline SVG trend with tone tokens and optional interactive value inspection.",
     previews: [
@@ -711,7 +711,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Static sparklines expose role='img' with latest, low and high values.",
       "Tone never carries meaning alone; values remain available as text.",
     ],
-    code: `import { Sparkline } from '@kasitek-labs/design/charts'
+    code: `import { Sparkline } from '@kasitek/design/charts'
 
 <Sparkline
   data={daily}
@@ -726,7 +726,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "Metric",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Compact stat tile with delta, optional sparkline and empty state.",
     previews: [
@@ -789,7 +789,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Missing values show an em dash and a data-empty state.",
       "Values use tabular figures and scale with provider type tokens.",
     ],
-    code: `import { Metric } from '@kasitek-labs/design/charts'
+    code: `import { Metric } from '@kasitek/design/charts'
 
 <Metric
   label="Total events"
@@ -803,7 +803,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "Timeline",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Ordered event history with tones, times, descriptions and empty state.",
     previews: [
@@ -858,7 +858,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Markers are decorative and tone is reinforced by the event text.",
       "The empty state is exposed with role='status'.",
     ],
-    code: `import { Timeline } from '@kasitek-labs/design/charts'
+    code: `import { Timeline } from '@kasitek/design/charts'
 
 <Timeline
   title="Recent activity"
@@ -872,7 +872,7 @@ export const chartsSpecs: ComponentSpec[] = [
     title: "ActivityFeed",
     group: "Components",
     status: "Implemented",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     summary:
       "Audit-style activity list with actors, actions, targets, icons and times.",
     previews: [
@@ -927,7 +927,7 @@ export const chartsSpecs: ComponentSpec[] = [
       "Icons and markers are decorative; tone is paired with the activity wording.",
       "The empty state is exposed with role='status'.",
     ],
-    code: `import { ActivityFeed } from '@kasitek-labs/design/charts'
+    code: `import { ActivityFeed } from '@kasitek/design/charts'
 
 <ActivityFeed
   title="Workspace activity"

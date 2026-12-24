@@ -85,7 +85,7 @@ test("failing fixture reports every rule with file, line, column and fix", () =>
   );
   assert.match(
     find("no-deprecated-import", "src/BadCode.tsx", 2).hint,
-    /@kasitek-labs\/design/,
+    /@kasitek\/design/,
   );
   assert.ok(
     find("no-duplicate-primitive", "src/BadCode.tsx", 1),

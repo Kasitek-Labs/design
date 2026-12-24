@@ -6,14 +6,14 @@ import {
   Card,
   Text,
   type Appearance,
-} from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
+} from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
-import { Lock } from "@kasitek-labs/design/icons";
+} from "@kasitek/design/brand";
+import { Lock } from "@kasitek/design/icons";
 
 import { Snippet } from "../components/DocParts";
 import { ChatDemo, ProjectsDemo } from "../examples";
@@ -93,8 +93,8 @@ export function PlaygroundPage({
   );
 }
 
-const installCode = `import { DesignProvider, Button, TextField } from '@kasitek-labs/design'
-import '@kasitek-labs/design/styles.css'
+const installCode = `import { DesignProvider, Button, TextField } from '@kasitek/design'
+import '@kasitek/design/styles.css'
 
 export function App() {
   return (
@@ -107,44 +107,44 @@ export function App() {
 
 const exportsList = [
   {
-    entry: "@kasitek-labs/design",
+    entry: "@kasitek/design",
     contents: "Theming, controls, identity, feedback, navigation and overlays",
   },
   {
-    entry: "@kasitek-labs/design/editor",
+    entry: "@kasitek/design/editor",
     contents: "Markdown, CodeBlock, SplitPane, Editor and FileUpload",
   },
   {
-    entry: "@kasitek-labs/design/shell",
+    entry: "@kasitek/design/shell",
     contents: "AppShell, Sidebar, menus, switchers and SettingsLayout",
   },
   {
-    entry: "@kasitek-labs/design/charts",
+    entry: "@kasitek/design/charts",
     contents:
       "LineChart, BarChart, Sparkline, Metric, Timeline and ActivityFeed",
   },
   {
-    entry: "@kasitek-labs/design/table",
+    entry: "@kasitek/design/table",
     contents: "DataTable with controlled sorting",
   },
   {
-    entry: "@kasitek-labs/design/chat",
+    entry: "@kasitek/design/chat",
     contents: "Composers, pickers, messages, approvals and conversations",
   },
   {
-    entry: "@kasitek-labs/design/brand",
+    entry: "@kasitek/design/brand",
     contents: "ProductMark, productBrands, productMarkSvg",
   },
   {
-    entry: "@kasitek-labs/design/integrations",
+    entry: "@kasitek/design/integrations",
     contents: "ProviderIcon, ToolIcon and available names",
   },
   {
-    entry: "@kasitek-labs/design/icons",
+    entry: "@kasitek/design/icons",
     contents: "Re-exported Lucide icon set (1.7px stroke)",
   },
   {
-    entry: "@kasitek-labs/design/styles.css",
+    entry: "@kasitek/design/styles.css",
     contents: "Scoped .kt-* styles, tokens & embedded Geist fonts",
   },
 ];

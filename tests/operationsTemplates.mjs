@@ -342,13 +342,13 @@ try {
       "MonitoringTemplate should receive product and workspaceName",
     );
     assert(
-      /@kasitek-labs\/design\/integrations/.test(tsx) &&
+      /@kasitek\/design\/integrations/.test(tsx) &&
         /ProviderIcon/.test(tsx) &&
         /ToolIcon/.test(tsx),
       "must use public provider and tool icons",
     );
     assert(
-      !/@kasitek-labs\/design\/(?:dist|src)|["']kasitek-design/.test(tsx),
+      !/@kasitek\/design\/(?:dist|src)|["']kasitek-design/.test(tsx),
       "must use public design package entries only",
     );
     assert(

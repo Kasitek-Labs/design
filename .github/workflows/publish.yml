@@ -1,14 +1,22 @@
 name: Publish package
 
-# Manual publish of @kasitek-labs/design to the private GitHub Packages npm
-# registry. Uses the workflow GITHUB_TOKEN (packages: write); no long-lived
-# publish token is stored in the repository.
+# Manual publish of @kasitek/design to the public npm registry.
+# Requires the NPM_TOKEN repository or organisation secret with publish access
+# to the @kasitek scope. No publish token is stored in the repository.
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: npm dist-tag (use alpha for prereleases)
+        required: true
+        default: alpha
+        type: choice
+        options:
+          - alpha
+          - latest
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: publish-package
@@ -20,7 +28,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: release
-      url: https://github.com/Kasitek-Labs/design/pkgs/npm/design
+      url: https://www.npmjs.com/package/@kasitek/design
     env:
       CI: "1"
     steps:
@@ -30,34 +38,32 @@ jobs:
         with:
           node-version: "20.19.0"
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: "@kasitek-labs"
+          registry-url: https://registry.npmjs.org
+          scope: "@kasitek"
 
       - name: Frozen install
         run: npm ci
 
       - name: Build package
-        run: npm run build -w @kasitek-labs/design
+        run: npm run build -w @kasitek/design
 
       - name: Verify packed artifact
         run: npm run quality:package
 
-      - name: Publish to GitHub Packages
+      - name: Publish to npm
         working-directory: packages/design
         env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
-        run: npm publish --tag alpha
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --tag "${{ inputs.tag }}"
 
       - name: Verify registry entry
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
           VERSION="$(node -p "require('./packages/design/package.json').version")"
           for attempt in 1 2 3 4 5; do
-            if npm view "@kasitek-labs/design@${VERSION}" version dist.tarball --registry=https://npm.pkg.github.com; then
+            if npm view "@kasitek/design@${VERSION}" version dist.tarball dist-tags --registry=https://registry.npmjs.org; then
               exit 0
             fi
             sleep 5
           done
-          echo "Published version was not readable from GitHub Packages" >&2
+          echo "Published version was not readable from npm" >&2
           exit 1

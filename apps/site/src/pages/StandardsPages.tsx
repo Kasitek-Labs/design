@@ -6,15 +6,15 @@ import {
   Card,
   Switch,
   Text,
-} from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
-import { ProductMark } from "@kasitek-labs/design/brand";
+} from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
+import { ProductMark } from "@kasitek/design/brand";
 import {
   CircleCheck,
   Lock,
   Monitor,
   Smartphone,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import { Snippet } from "../components/DocParts";
 
 const principles = [
@@ -41,7 +41,7 @@ const principles = [
   {
     name: "Consistency",
     rule: "One component library and shared terminology across products.",
-    check: "Does it reuse @kasitek-labs/design before adding custom CSS?",
+    check: "Does it reuse @kasitek/design before adding custom CSS?",
   },
   {
     name: "Confidence",
@@ -331,8 +331,8 @@ export function ResponsivePage() {
 }
 
 const aiRules = `# KasiTek UI Rules (for coding agents)
-1. Import components from @kasitek-labs/design and its subpaths (/table, /chat, /brand, /icons).
-2. Import @kasitek-labs/design/styles.css once at the app root. Never style bare host elements.
+1. Import components from @kasitek/design and its subpaths (/table, /chat, /brand, /icons).
+2. Import @kasitek/design/styles.css once at the app root. Never style bare host elements.
 3. Wrap views in <DesignProvider mode accent density uiSize contentSize codeSize>.
 4. Keep copy quiet: if the heading and button explain the task, omit helper paragraphs.
 5. Never override focus outlines, status tones or the 11px minimum text floor.

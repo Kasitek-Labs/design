@@ -16,7 +16,7 @@ import {
   IconButton,
   Input,
   SegmentedControl,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   AttachmentList,
   ConversationComposer,
@@ -26,13 +26,13 @@ import {
   type ChatAttachment,
   type MessageFeedback,
   type ModelOption,
-} from "@kasitek-labs/design/chat";
-import { Markdown } from "@kasitek-labs/design/editor";
+} from "@kasitek/design/chat";
+import { Markdown } from "@kasitek/design/editor";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   ArrowUpRight,
   Bell,
@@ -53,7 +53,7 @@ import {
   ShieldCheck,
   UserRound,
   X,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import "../experience-templates.css";
 
 export interface ExperienceTemplateProps {

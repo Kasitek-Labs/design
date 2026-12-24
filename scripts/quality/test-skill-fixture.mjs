@@ -56,16 +56,16 @@ function staticImportAudit() {
   );
   const allowed = (specifier) =>
     specifier === "react" ||
-    specifier === "@kasitek-labs/design" ||
-    specifier.startsWith("@kasitek-labs/design/") ||
+    specifier === "@kasitek/design" ||
+    specifier.startsWith("@kasitek/design/") ||
     specifier.startsWith("./");
   assert.ok(
     imports.every(allowed),
     `fixture imports must stay on public package entries: ${imports.join(", ")}`,
   );
-  assert.match(main, /import\s+"@kasitek-labs\/design\/styles\.css"/);
+  assert.match(main, /import\s+"@kasitek\/design\/styles\.css"/);
   assert.equal(
-    (source.match(/@kasitek-labs\/design\/styles\.css/g) ?? []).length,
+    (source.match(/@kasitek\/design\/styles\.css/g) ?? []).length,
     0,
     "styles imported once at the app root, not duplicated in the component",
   );

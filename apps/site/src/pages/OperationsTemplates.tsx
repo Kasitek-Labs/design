@@ -16,14 +16,14 @@ import {
   TextField,
   type SelectOption,
   type Tone,
-} from "@kasitek-labs/design";
+} from "@kasitek/design";
 import {
   BarChart,
   LineChart,
   Metric,
   type ChartDatum,
-} from "@kasitek-labs/design/charts";
-import { DataTable, type Column, type Sort } from "@kasitek-labs/design/table";
+} from "@kasitek/design/charts";
+import { DataTable, type Column, type Sort } from "@kasitek/design/table";
 import {
   ProviderIcon,
   ToolIcon,
@@ -31,18 +31,18 @@ import {
   toolNames,
   type ProviderName,
   type ToolName,
-} from "@kasitek-labs/design/integrations";
+} from "@kasitek/design/integrations";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   CheckCircle2,
   ChevronDown,
   RefreshCw,
   Search,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import "../operations-templates.css";
 
 export interface OperationsTemplateProps {

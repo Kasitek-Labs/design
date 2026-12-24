@@ -26,31 +26,31 @@ const pages = [
   {
     id: "multi-series-chart",
     title: "MultiSeriesChart",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     tile: "Multi-series chart",
   },
   {
     id: "chart-data-table",
     title: "ChartDataTable",
-    exportPath: "@kasitek-labs/design/charts",
+    exportPath: "@kasitek/design/charts",
     tile: "Chart data table",
   },
   {
     id: "execution-trace",
     title: "ExecutionTrace",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     tile: "Execution trace",
   },
   {
     id: "execution-log",
     title: "ExecutionLog",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     tile: "Execution log",
   },
   {
     id: "streamed-response",
     title: "Streamed response",
-    exportPath: "@kasitek-labs/design/chat",
+    exportPath: "@kasitek/design/chat",
     tile: "Streamed response",
   },
 ];
@@ -299,8 +299,8 @@ try {
       resolve(root, "apps/site/src/analytics.tsx"),
       "utf8",
     );
-    assert.match(analytics, /from "@kasitek-labs\/design\/charts"/);
-    assert.match(analytics, /from "@kasitek-labs\/design\/chat"/);
+    assert.match(analytics, /from "@kasitek\/design\/charts"/);
+    assert.match(analytics, /from "@kasitek\/design\/chat"/);
     assert.match(analytics, /export const analyticsSpecs: ComponentSpec\[\]/);
     assert(
       !/packages\/design\/src|\.\.\/\.\.\//.test(analytics),

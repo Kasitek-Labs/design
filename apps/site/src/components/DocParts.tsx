@@ -5,9 +5,9 @@ import {
   Card,
   IconButton,
   Text,
-} from "@kasitek-labs/design";
-import { DataTable } from "@kasitek-labs/design/table";
-import { Check, Copy } from "@kasitek-labs/design/icons";
+} from "@kasitek/design";
+import { DataTable } from "@kasitek/design/table";
+import { Check, Copy } from "@kasitek/design/icons";
 
 export interface PropRow {
   name: string;

@@ -1,4 +1,4 @@
-import { Button, DesignProvider, TextField } from "@kasitek-labs/design";
+import { Button, DesignProvider, TextField } from "@kasitek/design";
 import "./clean.css";
 
 export function Clean() {

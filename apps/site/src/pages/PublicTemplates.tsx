@@ -16,13 +16,13 @@ import {
   Progress,
   Tabs,
   TextField,
-} from "@kasitek-labs/design";
-import { CodeBlock } from "@kasitek-labs/design/editor";
+} from "@kasitek/design";
+import { CodeBlock } from "@kasitek/design/editor";
 import {
   ProductMark,
   productBrands,
   type Product,
-} from "@kasitek-labs/design/brand";
+} from "@kasitek/design/brand";
 import {
   ArrowRight,
   Building2,
@@ -40,7 +40,7 @@ import {
   ShieldCheck,
   Users,
   type LucideIcon,
-} from "@kasitek-labs/design/icons";
+} from "@kasitek/design/icons";
 import "../public-templates.css";
 
 export interface PublicTemplateProps {

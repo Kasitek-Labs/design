@@ -6,7 +6,7 @@ stable install command before `#28`/`#34` approval.
 
 ## Boundaries and public contract
 
-- Package: `@kasitek-labs/design` (`0.1.0-alpha.0`, private until approved),
+- Package: `@kasitek/design` (`0.1.0-alpha.0`, private until approved),
   ESM-only `"type": "module"`, TypeScript declarations emitted beside JS.
 - Peer dependencies: `react` and `react-dom` `^18.3.1 || ^19.0.0`. The library
   must not bundle a second React; consumers provide one copy.

@@ -27,7 +27,7 @@ capabilities against the exact package selected for the pilots.
 
 | Check | Result |
 | --- | --- |
-| `@kasitek-labs/design` references in `kastek` products/apps/packages | 0 matches |
+| `@kasitek/design` references in `kastek` products/apps/packages | 0 matches |
 | Design package source | 27 files, 19,620 lines across `src/*.{ts,tsx,css}`; `private: true`, `0.1.0-alpha.0` |
 | Design tests | 9 Chromium suites in `tests/*.mjs`; no Firefox/WebKit/axe/visual-snapshot tooling found |
 | Local UI file counts in `kastek` | Vessel 58; Growth 26 (22 one-line `@kasitek-labs/ui` re-exports); Agents 10 (9 re-exports); Admin 16 |
