@@ -1,11 +1,21 @@
 {
   "name": "@kasitek-labs/design",
   "version": "0.1.0-alpha.0",
-  "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "files": [
     "dist"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kasitek-Labs/design.git",
+    "directory": "packages/design"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted",
+    "tag": "alpha"
+  },
   "sideEffects": [
     "**/*.css"
   ],

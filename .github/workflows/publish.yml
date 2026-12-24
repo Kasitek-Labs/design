@@ -1,0 +1,63 @@
+name: Publish package
+
+# Manual publish of @kasitek-labs/design to the private GitHub Packages npm
+# registry. Uses the workflow GITHUB_TOKEN (packages: write); no long-lived
+# publish token is stored in the repository.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-package
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: release
+      url: https://github.com/Kasitek-Labs/design/pkgs/npm/design
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19.0"
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@kasitek-labs"
+
+      - name: Frozen install
+        run: npm ci
+
+      - name: Build package
+        run: npm run build -w @kasitek-labs/design
+
+      - name: Verify packed artifact
+        run: npm run quality:package
+
+      - name: Publish to GitHub Packages
+        working-directory: packages/design
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: npm publish --tag alpha
+
+      - name: Verify registry entry
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./packages/design/package.json').version")"
+          for attempt in 1 2 3 4 5; do
+            if npm view "@kasitek-labs/design@${VERSION}" version dist.tarball --registry=https://npm.pkg.github.com; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Published version was not readable from GitHub Packages" >&2
+          exit 1
