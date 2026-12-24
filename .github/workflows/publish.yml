@@ -56,16 +56,26 @@ jobs:
         working-directory: packages/design
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public --tag "${{ inputs.tag }}"
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "@kasitek/design@${VERSION}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "@kasitek/design@${VERSION} is already published; skipping publish."
+          else
+            npm publish --provenance --access public --tag "${{ inputs.tag }}"
+          fi
 
       - name: Verify registry entry
         run: |
           VERSION="$(node -p "require('./packages/design/package.json').version")"
-          for attempt in 1 2 3 4 5; do
-            if npm view "@kasitek/design@${VERSION}" version dist.tarball dist-tags --registry=https://registry.npmjs.org; then
+          # npm's first publish of a new package name is processed asynchronously
+          # (with a temporary 0.0.0-stage placeholder), so allow several minutes.
+          for attempt in $(seq 1 20); do
+            if npm view "@kasitek/design@${VERSION}" version dist.tarball --registry=https://registry.npmjs.org; then
+              RESOLVED="$(npm view "@kasitek/design@${{ inputs.tag }}" version --registry=https://registry.npmjs.org 2>/dev/null || true)"
+              echo "dist-tag ${{ inputs.tag }} -> ${RESOLVED}"
               exit 0
             fi
-            sleep 5
+            sleep 10
           done
           echo "Published version was not readable from npm" >&2
           exit 1
