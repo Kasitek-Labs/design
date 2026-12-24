@@ -47,9 +47,9 @@ latency or token cost with/without an MCP server.
 
 **Defer.** Reasons:
 
-- The package is private/alpha and has no registry; a served catalogue or MCP
-  server would add auth, versioning, deployment and monitoring cost for a
-  surface that is still changing.
+- The package is still alpha; a served catalogue or MCP server would add
+  hosting, versioning, deployment and monitoring cost for a surface that is
+  still changing.
 - Documentation and TypeScript declarations already cover discovery; the
   prototype shows a generated read-only JSON is feasible later, but manual
   maintenance is a staleness risk unless generated from declarations.

@@ -2,7 +2,7 @@
 
 Shared brand identity, design standards, themes and accessible components for Nexus, Spectra, Ripple, Vessel and the wider KasiTek family.
 
-**Status** — Early alpha (`0.1.0-alpha.0`), published privately to **GitHub Packages** under the `@kasitek-labs` scope (`alpha` tag, restricted access). The library also builds, packs and installs from a tarball, and the **KasiTek Brand & Design Hub** (`apps/site`) consumes it as a real dependency. The hub is not deployed yet and product repositories have not been migrated.
+**Status** — Early alpha (`0.1.0-alpha.0`), published publicly on **npm** as **`@kasitek/design`** under the MIT licence with a signed npm provenance attestation. The library also builds, packs and installs from a tarball, and the **KasiTek Brand & Design Hub** (`apps/site`) consumes it as a real dependency. The hub is not deployed yet and product repositories have not been migrated.
 
 - [Master implementation plan](IMPLEMENTATION_PLAN.md)
 - [Live checklist for all 12 phases](https://github.com/Kasitek-Labs/design/issues/1)
@@ -32,16 +32,12 @@ Build output defaults to a single offline file (`apps/site/dist/index.html`). Se
 
 ## Quick start
 
-Install from the private GitHub Packages registry (pin the exact prerelease version; the token needs `read:packages` and the consuming repository needs read access to the package):
-
-```ini
-# .npmrc
-@kasitek-labs:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+Install from the public npm registry (no registry override or token needed; pin the exact prerelease version):
 
 ```bash
 npm install @kasitek/design@0.1.0-alpha.0
+# or track the prerelease channel:
+npm install @kasitek/design@alpha
 ```
 
 ```tsx

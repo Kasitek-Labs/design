@@ -1,13 +1,16 @@
 # Governance, versioning and distribution (#24)
 
-Status: **private alpha published; stable release on hold**.
-`@kasitek/design@0.1.0-alpha.0` was published on 2026-12-24 to the private
-GitHub Packages npm registry (`https://npm.pkg.github.com`, `@kasitek-labs`
-scope, `alpha` dist-tag, restricted access) from commit `688d8b9` by
-[`.github/workflows/publish.yml`](../../.github/workflows/publish.yml) (run
-`51576590350`) using the workflow `GITHUB_TOKEN`. No domain deployment has
-happened and product repositories have not been migrated. The package remains
-installable from the workspace or a local tarball.
+Status: **public alpha published; stable release on hold**.
+`@kasitek/design@0.1.0-alpha.0` was published on 2026-12-24 to the public npm
+registry (`https://registry.npmjs.org`, `@kasitek` scope, MIT licence, public
+access, `alpha` and `latest` dist-tags, signed npm provenance) from commit
+`ec0e6d7` by [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml)
+(publish run `51584775257`; idempotent verification run `51585298267`). A clean
+install from npm was verified without any `.npmrc` override or token. The
+earlier private `@kasitek-labs/design@0.1.0-alpha.0` GitHub Packages version
+(run `51576590350`) is superseded and will not be updated. No domain deployment
+has happened and product repositories have not been migrated. The package
+remains installable from the workspace or a local tarball.
 
 ## Review roles
 
@@ -17,7 +20,7 @@ installable from the workspace or a local tarball.
 | API & compatibility reviewer | Public export map, TypeScript contract, semver/breaking classification, consumer build compatibility. | Design maintainers; required on any `package.json`, declaration or component API change. |
 | Accessibility reviewer | WCAG 2.2 AA manual review, focus, contrast, motion and assistive-technology evidence. | Named reviewer per release/pilot; checklist sign-off required before stable. |
 | Release owner | Version bump, lockfile/package checks, candidate rehearsal evidence, publication approval and rollback instructions. | KasiTek Design maintainers; must use protected release environment. |
-| Security/privacy reviewer | Secrets, tenant isolation, provenance, dependency licences and asset notices. | Required before stable release; not yet signed off (the private alpha is restricted to the organisation). |
+| Security/privacy reviewer | Secrets, tenant isolation, provenance, dependency licences and asset notices. | Required before stable release; not yet signed off (the public alpha carries npm provenance). |
 
 Every approval is recorded in the release issue/PR with commit SHA, artifact
 checksum, date and outstanding risks. No single person should approve and
@@ -25,9 +28,10 @@ publish a stable release without the checklist evidence.
 
 ## Licensing and third-party inputs
 
-- The root and package now declare `"license": "UNLICENSED"` with proprietary
-  `LICENSE` files (added 2026-12-24 for the private alpha). The owner should
-  confirm the long-term licence before stable or wider distribution.
+- The published package uses the **MIT** licence (`packages/design/LICENSE`);
+  the root `LICENSE` keeps the rest of the repository proprietary and records
+  that exception. The owner may revisit the licence before stable, but MIT is
+  the approved licence for the public alpha.
 - Bundled fonts ship with their upstream licences (`dist/geist-LICENSE.txt`,
   `dist/geist-mono-LICENSE.txt`). Brand/integration marks carry
   `dist/marks-NOTICE.txt` and `packages/design/marks/NOTICE.txt`; those notices
@@ -68,30 +72,34 @@ consumer team.
 
 ## Distribution and registry access plan
 
-- **Current alpha channel:** private GitHub Packages registry plus local
-  `npm pack` tarball and workspace consumption. Offline install is verified by
-  `tests/consumer.mjs` and `scripts/quality/rehearse-release.mjs` (see
-  [`release-rehearsal.md`](release-rehearsal.md)). Consumers configure
-  `@kasitek-labs:registry=https://npm.pkg.github.com` and authenticate with a
-  token carrying `read:packages` (in Actions, `GITHUB_TOKEN` with
-  `packages: read` and repository access to the package).
-- **Registry (confirmed):** GitHub Packages npm registry under the
-  `Kasitek-Labs` organisation, package `@kasitek/design`, restricted
-  visibility. Repository access is controlled through GitHub package settings;
-  consuming repositories such as `kastek` must be granted read access.
-- **Access and publishing:** CI reads use read-only tokens. Publishing runs
-  through `.github/workflows/publish.yml` (`workflow_dispatch` only,
-  `packages: write`, protected `release` environment) with the short-lived
-  workflow `GITHUB_TOKEN`; no long-lived publish token is committed. Local
-  publication requires an organisation member token with `write:packages`.
-- **Published versions:** `0.1.0-alpha.0` published 2026-12-24 with `--tag alpha`
-  and restricted access. Future prereleases must publish under `alpha`/`beta`
+- **Current alpha channel:** public npm registry plus local `npm pack` tarball
+  and workspace consumption. Consumers need no registry override or token.
+  Offline install is verified by `tests/consumer.mjs` and
+  `scripts/quality/rehearse-release.mjs` (see
+  [`release-rehearsal.md`](release-rehearsal.md)).
+- **Registry (confirmed):** public npm (`https://registry.npmjs.org`), scope
+  `@kasitek`, package `@kasitek/design`, `access: "public"`. The source
+  repository `Kasitek-Labs/design` is public so GitHub Actions can publish with
+  the organisation `NPM_TOKEN` secret (org secrets only reach public repos on
+  the current plan) and attach npm provenance.
+- **Access and publishing:** publishing runs through
+  `.github/workflows/publish.yml` (`workflow_dispatch` only, protected
+  `release` environment, `id-token: write` for provenance) with the
+  organisation `NPM_TOKEN` secret; no publish token is stored in the
+  repository. The job skips the publish step when the package version already
+  exists, then verifies the registry entry. Local publication requires a
+  valid npm login/token.
+- **Published versions:** `0.1.0-alpha.0` published 2026-12-24 under MIT with
+  `--tag alpha` and npm provenance; because it was the first version, npm also
+  set `latest` to it. npm's asynchronous first-publish processing created a
+  temporary `0.0.0-stage` placeholder before the real version appeared — that
+  placeholder is not a release. Future prereleases publish under `alpha`/`beta`
   tags (never `latest`), after the quality workflow is green and the packed
   artifact is verified; record the version, tag, run and commit in the release
-  issue. `latest` and stable releases remain gated by the approval status below.
-- **Public boundary:** brand masters/internal roadmap stay in the private hub;
-  only approved `package` files and public docs/templates leave the boundary.
-  Do not include the hub `apps/site` content or internal status in the package.
+  issue. Stable releases remain gated by the approval status below.
+- **Public boundary:** the npm tarball ships only the built package files
+  (`dist`, `LICENSE`, `package.json`). Do not include the hub `apps/site`
+  content, fixtures or internal status in the package.
 
 ## Changelog and upgrade PRs
 
@@ -110,8 +118,8 @@ consumer team.
 ## Approval status for stable release
 
 Stable release remains **on hold** until #28 pilot/API review, accessibility
-manual review evidence, long-term licence confirmation, consumer access review
-and the owner role sign-offs are recorded. Registry scope (GitHub Packages
-under `Kasitek-Labs`) is confirmed. See
+manual review evidence, security/privacy sign-off and the owner role sign-offs
+are recorded. Registry scope (public npm under `@kasitek`), the MIT licence and
+publication of the `0.1.0-alpha.0` public alpha are confirmed. See
 [`release-rehearsal.md`](release-rehearsal.md) for the offline rehearsal and
 approval schedule.

@@ -4,9 +4,10 @@ Status: **candidate build preparation only — stable release remains on hold**.
 Nothing in this workflow publishes, deploys or uses registry credentials.
 Prerequisites #22, #24, #25 and #28 (pilot/API review) are not all closed, so the
 rehearsal produces evidence for a later release decision, not a release. (A
-private alpha `0.1.0-alpha.0` was published to GitHub Packages on 2026-12-24
-through [`.github/workflows/publish.yml`](../../.github/workflows/publish.yml);
-the offline rehearsal below remains read-only and makes no registry calls.)
+public alpha `0.1.0-alpha.0` was published to npm on 2026-12-24 through
+[`.github/workflows/publish.yml`](../../.github/workflows/publish.yml) — publish
+run `51584775257`, verification run `51585298267`; the offline rehearsal below
+remains read-only and makes no registry calls.)
 
 ## Command
 
@@ -69,11 +70,10 @@ published.
 
 ## Release decision record (to complete at approval time)
 
-- Decision: **HOLD** for stable — private alpha published 2026-12-24
-  (`0.1.0-alpha.0`, GitHub Packages, `alpha` tag, restricted); outstanding
-  risks: #28 pilot/API sign-off, manual WCAG review record, long-term licence
-  confirmation, consumer repository access review, real upgrade/rollback
-  evidence.
+- Decision: **HOLD** for stable — public alpha published 2026-12-24
+  (`@kasitek/design@0.1.0-alpha.0`, public npm, MIT, signed provenance,
+  `alpha`/`latest` tags); outstanding risks: #28 pilot/API sign-off, manual WCAG
+  review record, security/privacy sign-off, real upgrade/rollback evidence.
 - Approval roles: brand owner, API/compatibility reviewer, accessibility
   reviewer, release owner, security/privacy reviewer (see policy table).
 - Review schedule: revisit after #28; review exceptions/baseline by their
