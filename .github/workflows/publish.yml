@@ -1,8 +1,9 @@
 name: Publish package
 
 # Manual publish of @kasitek/design to the public npm registry.
-# Requires the NPM_TOKEN repository or organisation secret with publish access
-# to the @kasitek scope. No publish token is stored in the repository.
+# Uses the organisation NPM_TOKEN secret (available to public repositories) and
+# requests id-token: write so npm can attach provenance attestations.
+# No publish token is stored in the repository.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: publish-package
@@ -54,7 +56,7 @@ jobs:
         working-directory: packages/design
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --tag "${{ inputs.tag }}"
+        run: npm publish --provenance --access public --tag "${{ inputs.tag }}"
 
       - name: Verify registry entry
         run: |
