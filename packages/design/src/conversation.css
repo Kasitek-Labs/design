@@ -6,7 +6,6 @@
   --kt-chat-ink2: color-mix(in srgb, var(--kt-ink) 80%, var(--kt-muted));
   --kt-chat-faint: color-mix(in srgb, var(--kt-muted) 78%, transparent);
   --kt-chat-quiet: color-mix(in srgb, var(--kt-surface) 55%, var(--kt-bg));
-  --kt-chat-ring: color-mix(in srgb, var(--kt-accent) 24%, transparent);
   --kt-chat-danger-soft: color-mix(in srgb, var(--kt-red) 10%, transparent);
   --kt-chat-success-soft: color-mix(in srgb, var(--kt-green) 11%, transparent);
   --kt-chat-shadow: 0 8px 24px
@@ -152,8 +151,7 @@
     background 0.14s;
 }
 .kt-chat-composer:focus-within {
-  border-color: var(--kt-accent);
-  box-shadow: 0 0 0 3px var(--kt-chat-ring);
+  border-color: color-mix(in srgb, var(--kt-accent) 65%, var(--kt-strong));
 }
 .kt-chat-composer[data-disabled="true"] {
   border-color: var(--kt-line);
@@ -611,8 +609,7 @@
     background 0.14s;
 }
 .kt-composer:focus-within {
-  border-color: var(--kt-accent);
-  box-shadow: 0 0 0 3px var(--kt-chat-ring);
+  border-color: color-mix(in srgb, var(--kt-accent) 65%, var(--kt-strong));
 }
 .kt-composer textarea {
   display: block;

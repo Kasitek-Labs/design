@@ -2762,7 +2762,7 @@ export function ConversationComposer({
                 ) : (
                   <Maximize2 aria-hidden="true" />
                 )}
-                <span>{expanded ? "Collapse" : "Expand"}</span>
+                {expanded && <span>Collapse</span>}
               </button>
             ) : null}
             {voiceSupported &&
@@ -3116,20 +3116,19 @@ export function MessageBubble({
     onEditSave?.();
   }
 
+  const errorText =
+    error != null && error !== false && error !== "" ? error : null;
   const showActivity = activity != null && !(busy && activity === "streaming");
   const activityText =
     activity === "failed"
-      ? (activityLabel ?? error ?? "Response failed")
+      ? (activityLabel ?? errorText ?? "Response failed")
       : activity === "interrupted"
         ? (activityLabel ?? "Response interrupted")
         : activity === "cancelled"
           ? (activityLabel ?? "Response stopped")
           : (activityLabel ?? "Streaming…");
   const showError =
-    error != null &&
-    error !== false &&
-    error !== "" &&
-    !(activity === "failed" && activityLabel == null);
+    errorText != null && !(activity === "failed" && activityLabel == null);
 
   return (
     <article className={cx("kt-msg", role, className)}>
@@ -5438,65 +5437,9 @@ export function ExecutionActivity({
                 className="kt-exec-steps kt-activity-completed"
                 aria-label={`${labelText} completed steps`}
               >
-                {completed.map((step) => (
-                  <li
-                    className="kt-exec-step kt-activity-step"
-                    key={step.id}
-                    data-status={step.status ?? "success"}
-                    data-step-id={step.id}
-                    data-kind={step.kind}
-                  >
-                    <div className="kt-exec-step-head">
-                      <div className="kt-exec-step-toggle kt-activity-completed-row">
-                        <span className="kt-exec-step-ic" aria-hidden="true">
-                          {step.icon ?? EXEC_STATUS[step.status ?? "success"]?.icon}
-                        </span>
-                        <span className="kt-exec-step-copy">
-                          <span className="kt-exec-step-name">{step.name}</span>
-                          {step.description != null ? (
-                            <span className="kt-exec-step-desc">
-                              {step.description}
-                            </span>
-                          ) : null}
-                        </span>
-                        <span className="kt-exec-step-meta">
-                          {step.duration != null ||
-                          typeof step.durationMs === "number" ? (
-                            <span className="kt-exec-step-duration">
-                              {step.duration ??
-                                (typeof step.durationMs === "number"
-                                  ? formatElapsedMs(step.durationMs)
-                                  : null)}
-                            </span>
-                          ) : null}
-                          <Badge
-                            tone={
-                              (EXEC_STATUS[step.status ?? "success"] ??
-                                EXEC_STATUS.success).tone
-                            }
-                            className="kt-exec-step-status"
-                          >
-                            <span
-                              className="kt-exec-step-status-ic"
-                              aria-hidden="true"
-                            >
-                              {
-                                (EXEC_STATUS[step.status ?? "success"] ??
-                                  EXEC_STATUS.success).icon
-                              }
-                            </span>
-                            <span>
-                              {
-                                (EXEC_STATUS[step.status ?? "success"] ??
-                                  EXEC_STATUS.success).label
-                              }
-                            </span>
-                          </Badge>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                ))}
+                {completed.map((step) =>
+                  renderNode({ step, children: [] }, 1),
+                )}
               </ol>
             </details>
           ) : null}

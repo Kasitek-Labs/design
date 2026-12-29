@@ -1431,15 +1431,17 @@ function ChatReplay() {
     >
       <div className="kt-chat-demo-head">
         <Badge>Simulation</Badge>
-        <NativeSelect
-          aria-label="Scenario"
-          value={scenario}
-          onChange={(event) => setScenario(event.target.value as Scenario)}
-        >
-          <option value="approval">Approval</option>
-          <option value="failure">Tool failure</option>
-          <option value="interrupted">Interruption</option>
-        </NativeSelect>
+        <div style={{ maxWidth: "100%" }}>
+          <NativeSelect
+            aria-label="Scenario"
+            value={scenario}
+            onChange={(event) => setScenario(event.target.value as Scenario)}
+          >
+            <option value="approval">Approval</option>
+            <option value="failure">Tool failure</option>
+            <option value="interrupted">Interruption</option>
+          </NativeSelect>
+        </div>
         <Button
           onClick={() => setLayout(layout === "narrow" ? "full" : "narrow")}
         >

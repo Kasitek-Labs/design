@@ -974,6 +974,17 @@ try {
     const replay = demo(page, "chat-replay");
     const editor = replay.getByLabel("Message assistant", { exact: true });
     try {
+      const model = replay.getByRole("button", { name: /Model: GPT-5.1/ });
+      await model.focus();
+      await model.press("Enter");
+      const search = page.getByRole("combobox", { name: "Search models" });
+      await search.fill("gpt-5.1");
+      await search.press("ArrowDown");
+      await search.press("Enter");
+      const medium = page.getByRole("radio", { name: "Medium" });
+      await medium.press("ArrowRight");
+      await page.keyboard.press("Enter");
+      await replay.getByRole("button", { name: /reasoning High/ }).waitFor();
       const original = await editor.elementHandle();
       const draft = "Plan the next release.\n".repeat(12);
       await editor.fill(draft);
@@ -1093,6 +1104,42 @@ try {
     }
   });
 
+  await test("reading older text pauses follow until Jump to latest", async () => {
+    const { context, page } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 768,
+      height: 650,
+    });
+    page.setDefaultTimeout(4000);
+    try {
+      const replay = demo(page, "chat-replay");
+      const editor = replay.getByLabel("Message assistant", { exact: true });
+      await editor.fill("Release notes and milestones. ".repeat(220));
+      await editor.press("Enter");
+      const stage = replay.locator(".kt-conv-layout-stage");
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .waitFor();
+      assert(await stage.evaluate((el) => el.scrollTop > 0));
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .click();
+      await stage.evaluate((el) => (el.scrollTop = 0));
+      const jump = replay.getByRole("button", { name: "Jump to latest" });
+      await jump.waitFor();
+      await replay.getByText(/checklist for release day/).waitFor();
+      assert.equal(await stage.evaluate((el) => el.scrollTop), 0);
+      await jump.click();
+      assert(
+        await stage.evaluate(
+          (el) => el.scrollHeight - el.clientHeight - el.scrollTop < 2,
+        ),
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("chat replay keeps one turn through approval, failure and interruption", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
@@ -1159,10 +1206,10 @@ try {
       .click();
     assert.equal(await branchSelect.innerText(), "Branch 1");
     await branchSelect.click();
-    assert.deepEqual(await page.getByRole("listbox").getByRole("option").allInnerTexts(), [
-      "main",
-      "Branch 1",
-    ]);
+    assert.deepEqual(
+      await page.getByRole("listbox").getByRole("option").allInnerTexts(),
+      ["main", "Branch 1"],
+    );
     await page.keyboard.press("Escape");
     await waitStatus(thread, "Branched to Branch 1");
     assert.equal(await thread.locator(".kt-msg").count(), 2);

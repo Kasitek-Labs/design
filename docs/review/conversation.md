@@ -118,3 +118,17 @@ Run from the isolated copy after `npm run build`:
 - `node tests/resources.mjs` — 15/15 passed.
 - `node tests/analytics.mjs` — 10/10 passed.
 - `node scripts/quality/check-design.mjs` — passed.
+
+## Issue #40 visual evidence
+
+Captured from the standard composer and Conversation simulation in dark mode.
+
+| Viewport | Original composer | Updated composer | Empty chat |
+| --- | --- | --- | --- |
+| Desktop | [Before](chat-40/before-1320.png) | [After](chat-40/after-1320.png) | [New chat](chat-40/chat-1320.png) |
+| Mobile | [Before](chat-40/before-390.png) | [After](chat-40/after-390.png) | [New chat](chat-40/chat-390.png) |
+
+The focused Chromium checks cover the composer variants, touch emulation,
+expanded editing, dialog clipping, reasoning selection, replay and scroll
+following. The Hub fit 320, 390, 768, 1320 and 1440 CSS pixels. Physical
+mobile keyboards and screen reader output still need manual review.
