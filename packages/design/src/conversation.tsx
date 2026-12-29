@@ -3129,13 +3129,13 @@ export function MessageBubble({
     errorText != null && !(activity === "failed" && activityLabel == null);
 
   return (
-    <article className={cx("kt-msg", role, className)}>
-      <span className="kt-msg-avatar" aria-hidden="true">
+    <article className={cx("kt-msg", role, className)} aria-label={typeof author === "string" ? author : isUser ? "You" : "Assistant"}>
+      <span className="kt-msg-avatar" data-default={avatar == null || undefined} aria-hidden="true">
         {avatar ?? (isUser ? <User /> : <Bot />)}
       </span>
       <div className="kt-msg-main">
         <div className="kt-msg-top">
-          <b>{author ?? (isUser ? "You" : "Assistant")}</b>
+          <b data-default={author == null || undefined}>{author ?? (isUser ? "You" : "Assistant")}</b>
           {time ? <span className="kt-msg-time">{time}</span> : null}
           {badge}
           {regenerated > 0 ? (
@@ -5111,38 +5111,18 @@ export function ExecutionActivity({
       : "Activity");
 
   const completed: ExecutionStep[] = [];
-  const collectCompleted = (
-    nodes: readonly ExecutionStepNode[],
-  ): ExecutionStep[] => {
-    const result: ExecutionStep[] = [];
-    for (const node of nodes) {
-      const status = node.step.status ?? "success";
-      if (ACTIVITY_COMPLETED.has(status)) {
-        result.push(node.step);
-        result.push(...collectCompleted(node.children));
-      } else {
-        result.push(...collectCompleted(node.children));
-      }
-    }
-    return result;
-  };
+  // A settled parent can still have a running or blocked child.
   const collect = (nodes: readonly ExecutionStepNode[]): ExecutionStepNode[] => {
-    const result: ExecutionStepNode[] = [];
-    for (const node of nodes) {
-      const status = node.step.status ?? "success";
-      if (ACTIVITY_COMPLETED.has(status)) {
-        completed.push(node.step);
-        if (node.children.length) {
-          completed.push(...collectCompleted(node.children));
-        }
-        continue;
+    const visible: ExecutionStepNode[] = [];
+    for (const {step,children} of nodes) {
+      if (ACTIVITY_COMPLETED.has(step.status ?? "success")) {
+        completed.push(step);
+        visible.push(...collect(children));
+      } else {
+        visible.push({step, children: collect(children)});
       }
-      result.push({
-        step: node.step,
-        children: collect(node.children),
-      });
     }
-    return result;
+    return visible;
   };
   const visibleTree = collect(tree);
 
@@ -5267,6 +5247,7 @@ export function ExecutionActivity({
             }}
             type="button"
             className="kt-exec-step-toggle"
+            disabled={!hasDetails}
             aria-expanded={hasDetails ? isOpen : undefined}
             aria-controls={hasDetails ? panelId : undefined}
             onClick={() => {
@@ -5290,16 +5271,7 @@ export function ExecutionActivity({
               {duration != null ? (
                 <span className="kt-exec-step-duration">{duration}</span>
               ) : null}
-              <Badge tone={state.tone} className="kt-exec-step-status">
-                {status === "running" ? (
-                  <span className="kt-spinner" aria-hidden="true" />
-                ) : (
-                  <span className="kt-exec-step-status-ic" aria-hidden="true">
-                    {state.icon}
-                  </span>
-                )}
-                <span>{state.label}</span>
-              </Badge>
+              <span className={status === "success" || status === "running" ? "kt-visually-hidden" : "kt-muted"}>{state.label}</span>
             </span>
             {hasDetails ? (
               <span
@@ -5352,20 +5324,9 @@ export function ExecutionActivity({
     );
   }
 
-  const measuredMs =
-    typeof elapsedMs === "number" && Number.isFinite(elapsedMs)
-      ? elapsedMs
-      : (() => {
-          const durations = completed
-            .map((step) => step.durationMs)
-            .filter(
-              (value): value is number =>
-                typeof value === "number" && Number.isFinite(value),
-            );
-          return durations.length
-            ? durations.reduce((total, value) => total + value, 0)
-            : undefined;
-        })();
+  // Parallel step durations cannot be added to infer wall-clock time.
+  const measuredMs = typeof elapsedMs === "number" && Number.isFinite(elapsedMs)
+    ? elapsedMs : undefined;
   const elapsed =
     measuredMs != null ? formatElapsedMs(measuredMs) : undefined;
   const summaryInfo: ExecutionActivitySummary = {
@@ -5378,8 +5339,7 @@ export function ExecutionActivity({
     `${completed.length} ${completed.length === 1 ? "step" : "steps"} completed${
       elapsed ? ` · ${elapsed}` : ""
     }`;
-  const showHead =
-    title != null || description != null || actions != null || live;
+  const showHead = title != null || description != null || actions != null;
 
   return (
     <section
@@ -5443,7 +5403,7 @@ export function ExecutionActivity({
           ) : null}
         </>
       ) : (
-        <div className="kt-exec-empty" role="status">
+        approval == null && <div className="kt-exec-empty" role="status">
           {emptyMessage}
         </div>
       )}

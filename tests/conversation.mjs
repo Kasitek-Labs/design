@@ -986,7 +986,7 @@ try {
       await page.keyboard.press("Enter");
       await replay.getByRole("button", { name: /reasoning High/ }).waitFor();
       const original = await editor.elementHandle();
-      const draft = "Plan the next release.\n".repeat(12);
+      const draft = "Prepare a handoff.\n".repeat(12);
       await editor.fill(draft);
       await editor.dispatchEvent("keydown", {
         key: "Enter",
@@ -1114,7 +1114,7 @@ try {
     try {
       const replay = demo(page, "chat-replay");
       const editor = replay.getByLabel("Message assistant", { exact: true });
-      await editor.fill("Release notes and milestones. ".repeat(220));
+      await editor.fill("Prepare a handoff. ".repeat(220));
       await editor.press("Enter");
       const stage = replay.locator(".kt-conv-layout-stage");
       await replay
@@ -1140,6 +1140,42 @@ try {
     }
   });
 
+  await test("automatic chat shows only the activity and approvals a turn needs", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+    });
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByLabel("Message assistant", { exact: true });
+    page.setDefaultTimeout(5500);
+    try {
+      await editor.fill("Hi");
+      await editor.press("Enter");
+      await replay.getByText(/review the reports\?/).waitFor();
+      assert.equal(await replay.locator(".kt-exec-activity").count(), 0);
+      await editor.fill("Summarize the reports");
+      await editor.press("Enter");
+      await replay.getByText(/remaining task is the handoff/).waitFor();
+      assert.equal(await replay.locator(".kt-approval").count(), 0);
+      const summary = replay.getByText("Reviewed 3 reports", { exact: true });
+      await summary.click();
+      await replay.getByRole("button", { name: /Read three reports/i }).click();
+      await replay.getByText(/Engineering, QA/).waitFor();
+      await editor.fill("Prepare a handoff");
+      await editor.press("Enter");
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .waitFor();
+      assert.equal(await replay.locator(".kt-approval").count(), 1);
+      assert.equal(
+        await replay.locator('[data-status="awaiting-approval"]').count(),
+        0,
+      );
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("chat replay keeps one turn through approval, failure and interruption", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
@@ -1150,7 +1186,7 @@ try {
     const button = (name) => replay.getByRole("button", { name, exact: true });
     page.setDefaultTimeout(5500);
     try {
-      await editor.fill("Read the reports");
+      await editor.fill("Prepare a handoff");
       await editor.press("Shift+Enter");
       await editor.press("End");
       await editor.press("Enter");

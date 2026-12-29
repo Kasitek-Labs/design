@@ -45,7 +45,10 @@ before choosing Jump to latest.
 
 ### Hub walkthrough
 
-Open Components → Conversation. In the simulation, type two lines with
+Open Components → Conversation. Automatic mode uses local examples. Try
+“Hi” for a direct reply, “Summarize the reports” for a collapsible activity
+summary, and “Check the calendar” for a read-only lookup. For an action,
+choose “Prepare a handoff” and add a second line with
 Shift+Enter, attach an image under 5 MB, and wait for the local progress
 indicator. Expand and collapse the editor. Choose a model and a supported
 effort, then send. Check the same editor docks below the conversation.

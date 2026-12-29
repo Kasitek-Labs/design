@@ -1,6 +1,12 @@
 import { Markdown } from "@kasitek/design/editor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { advance, retry, type Scenario, type Turn } from "./chat-replay";
+import {
+  advance,
+  retry,
+  startTurn,
+  type Scenario,
+  type Turn,
+} from "./chat-replay";
 import { Badge, Button, Switch, Modal, NativeSelect } from "@kasitek/design";
 import {
   ExecutionActivity,
@@ -1159,7 +1165,7 @@ const replayModels: readonly ModelOption[] = models.map((model) =>
 function ChatReplay() {
   const demo = useComposerDemo("agent");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [scenario, setScenario] = useState<Scenario>("approval");
+  const [scenario, setScenario] = useState<Scenario>("auto");
   const [layout, setLayout] = useState<"full" | "narrow" | "modal">("full");
   const [effort, setEffort] = useState("medium");
   const [voice, setVoice] = useState<
@@ -1243,71 +1249,61 @@ function ChatReplay() {
       {
         id,
         role: "assistant",
-        author: "Assistant",
-        tools: (
-          <ExecutionActivity
-            steps={[
-              {
-                id: "review",
-                name: "Release review",
-                kind: "subagent",
-                status: searching
-                  ? "running"
-                  : failed
-                    ? "error"
-                    : stopped && !text
-                      ? "cancelled"
-                      : "success",
-              },
-              {
-                id: "schedule",
-                name: "Check release calendar",
-                status: searching ? "running" : "success",
-                output: "Friday is available.",
-              },
-              {
-                parentId: "review",
-                id: "reports",
-                name: searching ? "Reading reports" : "Read reports",
-                status: searching
-                  ? "running"
-                  : failed
-                    ? "error"
-                    : stopped && !text
-                      ? "cancelled"
-                      : "success",
-                error: failed ? "Reports unavailable" : undefined,
-                output:
-                  !searching && !failed && (!stopped || text)
-                    ? "Reviewed three release reports."
-                    : undefined,
-              },
-              ...(!searching && !failed && (!stopped || text)
-                ? [
-                    {
-                      id: "handoff",
-                      name: "Prepare handoff",
-                      status: pending
-                        ? ("awaiting-approval" as const)
-                        : denied
-                          ? ("denied" as const)
-                          : ("success" as const),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        ),
-        approval: pending ? (
-          <ToolApproval
-            title="Prepare the release handoff?"
-            detail="Create a private note from the three reports."
-            onApprove={() => decide(true)}
-            onDeny={() => decide(false)}
-          />
-        ) : undefined,
         content: (
           <>
+            {turn.path !== "chat" && !failed && !(stopped && !text) && (
+              <ExecutionActivity
+                steps={[
+                  ...(turn.path !== "calendar"
+                    ? [
+                        {
+                          id: "reports",
+                          name: searching
+                            ? "Reading three reports…"
+                            : "Read three reports",
+                          status: searching
+                            ? ("running" as const)
+                            : ("success" as const),
+                          output: searching
+                            ? undefined
+                            : "Engineering, QA and operations each proposed Friday.",
+                        },
+                      ]
+                    : []),
+                  ...(turn.path !== "reports"
+                    ? [
+                        {
+                          id: "calendar",
+                          name: searching
+                            ? "Checking availability…"
+                            : "Checked release calendar",
+                          status: searching
+                            ? ("running" as const)
+                            : ("success" as const),
+                          output: searching
+                            ? undefined
+                            : "Friday is available.",
+                        },
+                      ]
+                    : []),
+                ]}
+                completedSummary={() =>
+                  turn.path === "calendar"
+                    ? "Checked release calendar"
+                    : turn.path === "reports"
+                      ? "Reviewed 3 reports"
+                      : "Reviewed 3 reports and checked the calendar"
+                }
+              />
+            )}
+            {pending && (
+              <ToolApproval
+                title="Create a release handoff?"
+                detail="Save a private note with the three reports and Friday’s release checklist."
+                onApprove={() => decide(true)}
+                onDeny={() => decide(false)}
+              />
+            )}
             {text && <Markdown source={text} />}
             {denied && <p>Skipped the handoff. No note was created.</p>}
             {(failed || stopped) && (
@@ -1374,20 +1370,18 @@ function ChatReplay() {
       disabled={waiting}
       streaming={running}
       onStop={() =>
-        current && update(current.id, (item) => ({ ...item, phase: "stopped" }))
+        current &&
+        update(current.id, (item) =>
+          item.phase === "searching" || item.phase === "writing"
+            ? { ...item, resumeFrom: item.phase, phase: "stopped" }
+            : item,
+        )
       }
       onSend={(message) => {
         if (running || waiting) return;
         setTurns((items) => [
           ...items,
-          {
-            id: String(items.length + 1),
-            prompt: message,
-            attachments,
-            scenario,
-            phase: "searching",
-            text: "",
-          },
+          startTurn(String(items.length + 1), message, attachments, scenario),
         ]);
         demo.setDraft("");
         demo.attachments.forEach((file) => demo.removeAttachment(file.id));
@@ -1414,6 +1408,18 @@ function ChatReplay() {
       <ConversationLayout
         label="Release assistant"
         heading="What can I help with?"
+        suggestions={
+          scenario === "auto"
+            ? [
+                "Summarize the reports",
+                "Check the calendar",
+                "Prepare a handoff",
+              ].map((label) => ({
+                label,
+                onSelect: () => demo.setDraft(label),
+              }))
+            : undefined
+        }
         active={turns.length > 0}
         embedded={layout !== "full"}
         status={waiting ? "Approval required" : running ? "Working" : undefined}
@@ -1437,6 +1443,7 @@ function ChatReplay() {
             value={scenario}
             onChange={(event) => setScenario(event.target.value as Scenario)}
           >
+            <option value="auto">Automatic</option>
             <option value="approval">Approval</option>
             <option value="failure">Tool failure</option>
             <option value="interrupted">Interruption</option>
@@ -1458,7 +1465,7 @@ function ChatReplay() {
             demo.cancelVoice();
             demo.setDraft("");
             demo.attachments.forEach((file) => demo.removeAttachment(file.id));
-            setScenario("approval");
+            setScenario("auto");
           }}
         >
           Reset
