@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { advance, retry, type Scenario, type Turn } from "./chat-replay";
 import { Badge, Button, Switch, Modal, NativeSelect } from "@kasitek/design";
 import {
-  ExecutionTrace,
+  ExecutionActivity,
+  ConversationLayout,
   AttachmentList,
   ContextPicker,
   Conversation,
@@ -515,6 +516,7 @@ function useComposerDemo(mode: ComposerMode) {
     cancelVoice,
     insertVoice,
     attachments,
+    setAttachments,
     addFiles,
     removeAttachment,
     send,
@@ -1142,11 +1144,62 @@ function initialBranches(): DemoBranch[] {
   ];
 }
 
+const replayModels: readonly ModelOption[] = models.map((model) =>
+  model.id === "gpt5"
+    ? {
+        ...model,
+        efforts: ["Low", "Medium", "High"].map((label) => ({
+          id: label.toLowerCase(),
+          label,
+        })),
+      }
+    : model,
+);
+
 function ChatReplay() {
   const demo = useComposerDemo("agent");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [scenario, setScenario] = useState<Scenario>("approval");
   const [layout, setLayout] = useState<"full" | "narrow" | "modal">("full");
+  const [effort, setEffort] = useState("medium");
+  const [voice, setVoice] = useState<
+    "idle" | "permission-pending" | "recording" | "processing"
+  >("idle");
+  const [attachmentError, setAttachmentError] = useState("");
+  const { attachments, setAttachments } = demo;
+  const uploading = attachments.some((file) => file.status === "uploading");
+  useEffect(() => {
+    if (!uploading) return;
+    const timer = window.setInterval(
+      () =>
+        setAttachments((items) =>
+          items.map((file) => {
+            if (file.status !== "uploading") return file;
+            const progress = (file.progress ?? 0) + 20;
+            return {
+              ...file,
+              progress,
+              status: progress === 100 ? "ready" : "uploading",
+            };
+          }),
+        ),
+      200,
+    );
+    return () => window.clearInterval(timer);
+  }, [uploading, setAttachments]);
+  useEffect(() => {
+    if (voice !== "permission-pending" && voice !== "processing") return;
+    const timer = window.setTimeout(() => {
+      if (voice === "permission-pending") {
+        demo.startVoice();
+        setVoice("recording");
+      } else {
+        demo.insertVoice();
+        setVoice("idle");
+      }
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [voice]);
   const current = turns.at(-1);
   const running =
     current?.phase === "searching" || current?.phase === "writing";
@@ -1181,16 +1234,39 @@ function ChatReplay() {
           : item,
       );
     return [
-      { id: id + "-request", role: "user", content: turn.prompt },
+      {
+        id: id + "-request",
+        role: "user",
+        content: turn.prompt,
+        attachments: turn.attachments,
+      },
       {
         id,
         role: "assistant",
         author: "Assistant",
         tools: (
-          <ExecutionTrace
-            compact
+          <ExecutionActivity
             steps={[
               {
+                id: "review",
+                name: "Release review",
+                kind: "subagent",
+                status: searching
+                  ? "running"
+                  : failed
+                    ? "error"
+                    : stopped && !text
+                      ? "cancelled"
+                      : "success",
+              },
+              {
+                id: "schedule",
+                name: "Check release calendar",
+                status: searching ? "running" : "success",
+                output: "Friday is available.",
+              },
+              {
+                parentId: "review",
                 id: "reports",
                 name: searching ? "Reading reports" : "Read reports",
                 status: searching
@@ -1212,7 +1288,7 @@ function ChatReplay() {
                       id: "handoff",
                       name: "Prepare handoff",
                       status: pending
-                        ? ("pending" as const)
+                        ? ("awaiting-approval" as const)
                         : denied
                           ? ("denied" as const)
                           : ("success" as const),
@@ -1258,18 +1334,42 @@ function ChatReplay() {
       placeholder="Ask anything…"
       value={demo.draft}
       onChange={demo.setDraft}
-      models={models}
+      models={replayModels}
+      effort={effort}
+      onEffortChange={setEffort}
       model={demo.model}
       onModelChange={demo.setModel}
       attachments={demo.attachments}
-      onAttach={demo.addFiles}
+      allowAttachmentOnly
+      onAttach={(files) => {
+        const accepted = files.filter((file) => file.size <= 5 * 1024 * 1024);
+        setAttachmentError(
+          accepted.length === files.length
+            ? ""
+            : "Choose files under 5 MB for this demo.",
+        );
+        demo.addFiles(accepted);
+        setAttachments((items) =>
+          items.map((file) =>
+            file.status ? file : { ...file, status: "uploading", progress: 0 },
+          ),
+        );
+      }}
+      attachmentError={attachmentError}
+      onDismissAttachmentError={() => setAttachmentError("")}
+      onCancelAttachment={demo.removeAttachment}
       onRemoveAttachment={demo.removeAttachment}
       voice={{
-        recording: demo.voiceRecording,
+        state: voice,
+        recording: voice === "recording",
         seconds: demo.voiceSeconds,
-        onStart: demo.startVoice,
-        onCancel: demo.cancelVoice,
-        onInsert: demo.insertVoice,
+        onStart: () => setVoice("permission-pending"),
+        onStop: () => setVoice("processing"),
+        onCancel: () => {
+          setVoice("idle");
+          demo.cancelVoice();
+        },
+        onInsert: () => setVoice("processing"),
       }}
       disabled={waiting}
       streaming={running}
@@ -1278,14 +1378,12 @@ function ChatReplay() {
       }
       onSend={(message) => {
         if (running || waiting) return;
-        const prompt = [message, ...demo.attachments.map((file) => file.name)]
-          .filter(Boolean)
-          .join(" · ");
         setTurns((items) => [
           ...items,
           {
             id: String(items.length + 1),
-            prompt,
+            prompt: message,
+            attachments,
             scenario,
             phase: "searching",
             text: "",
@@ -1298,11 +1396,10 @@ function ChatReplay() {
   );
   const chat = (
     <Conversation
-      title="Release assistant"
+      variant="plain"
+      header={false}
       branches={[{ id: "main", label: "Main", messages }]}
       activeBranch="main"
-      scrollAnchor
-      empty={<h2>What can I help with?</h2>}
     />
   );
   const surface = (
@@ -1314,8 +1411,16 @@ function ChatReplay() {
         minWidth: 0,
       }}
     >
-      {chat}
-      {composer}
+      <ConversationLayout
+        label="Release assistant"
+        heading="What can I help with?"
+        active={turns.length > 0}
+        embedded={layout !== "full"}
+        status={waiting ? "Approval required" : running ? "Working" : undefined}
+        composer={composer}
+      >
+        {turns.length > 0 && chat}
+      </ConversationLayout>
     </div>
   );
   return (
@@ -1344,6 +1449,10 @@ function ChatReplay() {
         <Button
           onClick={() => {
             setTurns([]);
+            setEffort("medium");
+            demo.setModel("gpt5");
+            setVoice("idle");
+            setAttachmentError("");
             demo.cancelVoice();
             demo.setDraft("");
             demo.attachments.forEach((file) => demo.removeAttachment(file.id));
@@ -1903,6 +2012,16 @@ export const conversationSpecs: ComponentSpec[] = [
         notes: "Inline alert with retry and dismiss actions",
       },
       {
+        name: "expandable / expanded / onExpandedChange",
+        type: "boolean / boolean / (open: boolean) => void",
+        notes: "Allow expanded editing, optionally controlled by the host.",
+      },
+      {
+        name: "effort / onEffortChange",
+        type: "string / (id: string) => void",
+        notes: "Use the selected model’s supported reasoning levels.",
+      },
+      {
         name: "label / placeholder / maxHeight",
         type: "string / string / number",
         defaultValue: "'Message' / — / 132",
@@ -1924,6 +2043,14 @@ export const conversationSpecs: ComponentSpec[] = [
   value={draft}
   onChange={setDraft}
   onSend={send}
+  streaming={streaming}
+  onStop={stop}
+  attachments={files}
+  onAttach={addFiles}
+  onRemoveAttachment={removeFile}
+  voice={voice}
+  effort={effort}
+  onEffortChange={setEffort}
   models={models}
   model={model}
   onModelChange={setModel}
@@ -2033,6 +2160,8 @@ export const conversationSpecs: ComponentSpec[] = [
   models={models}
   value={model}
   onChange={setModel}
+  effort={effort}
+  onEffortChange={setEffort}
   label="Model"
   searchPlaceholder="Search models…"
 />`,
@@ -2518,9 +2647,17 @@ import { Markdown } from '@kasitek/design/editor'
       "Branch selection uses the shared Select listbox; each branch owns independent messages and approvals.",
       "Every message action is a controlled callback, so copy, retry, edit, feedback and branching stay with the product.",
     ],
-    code: `import { Conversation } from '@kasitek/design/chat'
+    code: `import { Conversation, ConversationLayout } from '@kasitek/design/chat'
 
+<ConversationLayout
+  heading="What can I help with?"
+  active={messages.length > 0}
+  composer={composer}
+  status={status}
+>
 <Conversation
+  variant="plain"
+  header={false}
   title="Release blockers"
   branches={branches}
   activeBranch={active}
@@ -2533,7 +2670,7 @@ import { Markdown } from '@kasitek/design/editor'
   onEditChange={changeEdit}
   onEditSave={saveEdit}
   onEditCancel={cancelEdit}
-  status={status}
-/>`,
+/>
+</ConversationLayout>`,
   },
 ];

@@ -1,5 +1,66 @@
 # Chat, conversation and editor component review
 
+## Shared chat adoption (#40)
+
+Import from `@kasitek/design/chat` inside the existing DesignProvider. Keep
+`ChatComposer` for a text-only prompt. Use `ConversationComposer` for
+standard, agent, minimal or inline surfaces. Existing standalone pickers,
+message cards, traces and branch controls remain usable separately.
+
+For a new chat, put the editor in the `composer` prop of
+`ConversationLayout`. Set `active` from the presence of messages and keep
+the layout and composer mounted as the first message arrives. Use
+`embedded` in a narrow inspector or modal. Use a plain `Conversation`
+without its header inside the layout so there is one scrolling transcript.
+Give the enclosing application pane a bounded height. Leave scroll following
+to one owner. A reader who scrolls up should be able to finish reading
+before choosing Jump to latest.
+
+### Host responsibilities
+
+- Pass draft text in `value` and apply `onChange` immediately. Accept a
+  message in `onSend`, clear the draft only after acceptance and retain it
+  on failure. Set `sending` while awaiting acceptance, then `streaming`
+  during generation. Use `onStop` and `stopping` for cancellation. Supply
+  `error` and `onRetry` for recoverable send errors.
+- Supply `models`, `model`, `onModelChange` and, where supported,
+  `effort` and `onEffortChange`. Populate each model’s `efforts` from
+  its actual capabilities. Omit unsupported controls. The host owns
+  pagination, account permissions, fetching and model persistence.
+- Handle file selection, drop and paste in `onAttach`. Validate files
+  before upload, keep stable IDs in `attachments`, update progress and
+  handle cancel, retry and removal. Opt in to `allowAttachmentOnly` only
+  if the destination supports it. Release preview URLs when unused.
+- Supply `voice` only when available. The host requests permission, records,
+  stops, transcribes and inserts the transcript into the current draft.
+  The Hub simulates this locally. It never opens the microphone.
+- Use stable message and step IDs. Apply each incoming event to the same
+  turn, deduplicate replays before rendering and pass only sanitized
+  public summaries to `ExecutionActivity`. Use `parentId` for nested work.
+  Supply elapsed time only when measured. Keep the live status short,
+  announcing changes of phase rather than every partial token.
+- Provide `ToolApproval` with the requested action, context and explicit
+  approve and deny callbacks. The host enforces authorization, controls
+  pending and failure states and reconciles retries before resuming.
+
+### Hub walkthrough
+
+Open Components → Conversation. In the simulation, type two lines with
+Shift+Enter, attach an image under 5 MB, and wait for the local progress
+indicator. Expand and collapse the editor. Choose a model and a supported
+effort, then send. Check the same editor docks below the conversation.
+Approve the handoff and watch the text arrive. Try Deny on a second turn.
+Select Tool failure and retry, then Interruption and resume. Each recovery
+should finish the same turn. Reset clears the local session.
+
+Try Narrow and In dialog. On desktop, Enter sends, Shift+Enter inserts a
+line and composition keys must finish input before submission. On a touch
+keyboard use Send explicitly. Escape closes the innermost picker before
+collapsing the expanded editor. Check that the last model result remains
+reachable and that input focus survives the transition.
+
+## Earlier review
+
 Scope: `packages/design/src/chat.tsx`, `conversation.{tsx,css}`,
 `editor.{tsx,css}`, the conversation/editor/resource demos in
 `apps/site/src/{conversation,editor,resources}.tsx`, and

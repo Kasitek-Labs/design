@@ -1,3 +1,5 @@
+import type { ChatAttachment } from "@kasitek/design/chat";
+
 /** A local Design Hub example. No product session or external calls. */
 export type Scenario = "approval" | "failure" | "interrupted";
 export type Phase =
@@ -11,6 +13,7 @@ export type Phase =
 export interface Turn {
   id: string;
   prompt: string;
+  attachments: ChatAttachment[];
   scenario: Scenario;
   phase: Phase;
   text: string;
