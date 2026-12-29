@@ -3449,3 +3449,99 @@ button.kt-msg-file {
 .kt-conv-layout[data-centered="false"][data-active="false"] .kt-conv-layout-dock {
   padding-top: 16px;
 }
+
+/* Shared seam additions: headers, dividers, read-only model, approvals, loading & details. */
+.kt-conv-layout-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--kt-line);
+}
+.kt-conv-layout-leading {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+.kt-conv-layout-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 160px;
+  padding: 24px 16px;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+}
+.kt-conv-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+}
+.kt-conv-divider::before,
+.kt-conv-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--kt-line);
+}
+.kt-conv-divider-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.kt-model-readonly {
+  cursor: default;
+  color: var(--kt-muted);
+}
+.kt-model-readonly:hover {
+  background: transparent;
+  color: var(--kt-muted);
+}
+.kt-model-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-top: 1px solid var(--kt-line);
+  font-size: var(--kt-caption);
+}
+.kt-chat-tools-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.kt-approval-meta {
+  margin-top: 4px;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+  font-variant-numeric: tabular-nums;
+}
+.kt-approval-readonly {
+  margin-top: 8px;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+}
+.kt-approval[data-status="expired"] .kt-approval-result {
+  color: var(--kt-muted);
+}
+.kt-activity-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  color: var(--kt-muted);
+  font-size: var(--kt-caption);
+}
+.kt-exec-step-details {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}

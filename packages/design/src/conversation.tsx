@@ -12,7 +12,9 @@ import {
   type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  type Ref,
   type RefObject,
 } from "react";
 import {
@@ -46,6 +48,7 @@ import {
   X,
 } from "lucide-react";
 import { Badge } from "./primitives.js";
+import { useDesignRuntime } from "./provider.js";
 import { Select } from "./controls.js";
 import { Markdown } from "./editor.js";
 import {
@@ -434,6 +437,16 @@ export interface ModelPickerProps {
   sheetTitle?: ReactNode;
   closeLabel?: string;
   unavailableLabel?: string;
+  /** Optional footer slot at the bottom of the picker panel (e.g. reset or manage connections). */
+  footer?: ReactNode;
+  /** True while a model change is persisting asynchronously. */
+  saving?: boolean;
+  /** Render the selected model as a non-interactive label. */
+  readOnly?: boolean;
+  /** Label shown when `readOnly` is true (defaults to the selected model name). */
+  readOnlyLabel?: ReactNode;
+  /** Optional custom trigger label shown when no matching option is in `models`. */
+  triggerLabel?: ReactNode;
 }
 
 function modelEfforts(model: ModelOption | undefined) {
@@ -547,7 +560,13 @@ export function ModelPicker({
   sheetTitle,
   closeLabel = "Close model picker",
   unavailableLabel,
+  footer,
+  saving = false,
+  readOnly = false,
+  readOnlyLabel,
+  triggerLabel,
 }: ModelPickerProps) {
+  const { portalContainer } = useDesignRuntime();
   const baseId = uid(useId());
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -585,7 +604,13 @@ export function ModelPicker({
   );
   const loadingLabel =
     typeof loadingText === "string" ? loadingText : "Loading models…";
-  const showTrigger = Boolean(selected || loading || hasError);
+  const showTrigger = Boolean(
+    selected ||
+      loading ||
+      hasError ||
+      triggerLabel != null ||
+      (readOnly && readOnlyLabel != null),
+  );
   const activeModel = (() => {
     const tokens = query
       .trim()
@@ -630,6 +655,7 @@ export function ModelPicker({
   }
 
   function openPicker() {
+    if (readOnly || saving) return;
     setDialogHost(
       triggerRef.current?.closest<HTMLElement>("dialog[open]") ?? null,
     );
@@ -642,6 +668,7 @@ export function ModelPicker({
   }
 
   function togglePicker() {
+    if (readOnly || saving) return;
     if (open) closePicker(false);
     else openPicker();
   }
@@ -654,11 +681,11 @@ export function ModelPicker({
   });
 
   useEffect(() => {
-    if (!disabled || !open) return;
+    if ((!disabled && !readOnly && !saving) || !open) return;
     setOpen(false);
     onOpenChange?.(false);
     setFocusEffortsFor(null);
-  }, [disabled, open]);
+  }, [disabled, readOnly, saving, open]);
 
   useLayoutEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function")
@@ -800,19 +827,27 @@ export function ModelPicker({
     : undefined;
   const triggerText = selected
     ? selected.name
-    : loading
-      ? loadingLabel
-      : placeholder;
+    : triggerLabel != null
+      ? triggerLabel
+      : loading
+        ? loadingLabel
+        : placeholder;
+  const triggerTextLabel =
+    typeof triggerText === "string" || typeof triggerText === "number"
+      ? String(triggerText)
+      : undefined;
   const accessibleName = selected
     ? `${label}: ${selected.name}, ${providerLabel}${
         selectedEffort ? `, reasoning ${selectedEffort.label}` : ""
       }`
-    : `${label}: ${triggerText}`;
+    : triggerTextLabel
+      ? `${label}: ${triggerTextLabel}`
+      : label;
   const triggerTitle = selected
     ? `${selected.name}${
         selectedEffort ? ` · ${selectedEffort.label}` : ""
       } · ${providerLabel}`
-    : triggerText;
+    : triggerTextLabel ?? label;
 
   function pickModel(model: ModelOption) {
     if (isModelUnavailable(model)) return;
@@ -910,36 +945,66 @@ export function ModelPicker({
 
   return (
     <div className={cx("kt-picker", className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="kt-chat-model kt-model-trigger"
-        disabled={disabled}
-        aria-haspopup={sheet ? "dialog" : "listbox"}
-        aria-expanded={open}
-        aria-controls={open ? (sheet ? panelId : listId) : undefined}
-        aria-label={accessibleName}
-        title={triggerTitle}
-        onClick={togglePicker}
-        onKeyDown={(event) => {
-          if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-            event.preventDefault();
-            openPicker();
-          }
-        }}
-      >
-        <ProviderIcon provider={selected?.provider ?? "local"} />
-        <span className="kt-chat-model-name">{triggerText}</span>
-        {selectedEffort ? (
-          <>
-            <span className="kt-model-sep" aria-hidden="true">
-              {" · "}
-            </span>
-            <span className="kt-model-effort-label">{selectedEffort.label}</span>
-          </>
-        ) : null}
-        <ChevronDown aria-hidden="true" />
-      </button>
+      {readOnly ? (
+        <div
+          className="kt-chat-model kt-model-readonly"
+          data-readonly="true"
+          aria-label={accessibleName}
+          title={triggerTitle}
+        >
+          <ProviderIcon provider={selected?.provider ?? "local"} />
+          <span className="kt-chat-model-name">
+            {readOnlyLabel ?? triggerText}
+          </span>
+          {selectedEffort ? (
+            <>
+              <span className="kt-model-sep" aria-hidden="true">
+                {" · "}
+              </span>
+              <span className="kt-model-effort-label">
+                {selectedEffort.label}
+              </span>
+            </>
+          ) : null}
+        </div>
+      ) : (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="kt-chat-model kt-model-trigger"
+          disabled={disabled || saving}
+          data-saving={saving ? "true" : undefined}
+          aria-busy={saving || undefined}
+          aria-haspopup={sheet ? "dialog" : "listbox"}
+          aria-expanded={open}
+          aria-controls={open ? (sheet ? panelId : listId) : undefined}
+          aria-label={accessibleName}
+          title={triggerTitle}
+          onClick={togglePicker}
+          onKeyDown={(event) => {
+            if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+              event.preventDefault();
+              openPicker();
+            }
+          }}
+        >
+          <ProviderIcon provider={selected?.provider ?? "local"} />
+          <span className="kt-chat-model-name">{triggerText}</span>
+          {selectedEffort ? (
+            <>
+              <span className="kt-model-sep" aria-hidden="true">
+                {" · "}
+              </span>
+              <span className="kt-model-effort-label">{selectedEffort.label}</span>
+            </>
+          ) : null}
+          {saving ? (
+            <span className="kt-spinner" aria-hidden="true" />
+          ) : (
+            <ChevronDown aria-hidden="true" />
+          )}
+        </button>
+      )}
       {open
         ? (() => {
             const overlay = (
@@ -1187,11 +1252,15 @@ export function ModelPicker({
                 </div>
               </div>
             ) : null}
+            {footer != null ? (
+              <div className="kt-model-footer">{footer}</div>
+            ) : null}
           </div>
               </>
             );
-            return dialogHost
-              ? createPortal(overlay, dialogHost)
+            const portalTarget = dialogHost ?? portalContainer;
+            return portalTarget
+              ? createPortal(overlay, portalTarget)
               : overlay;
           })()
         : null}
@@ -1820,6 +1889,14 @@ export interface ConversationComposerProps {
   errorTitle?: ReactNode;
   onRetry?: () => void;
   onDismissError?: () => void;
+  maxLength?: number;
+  textareaRef?: Ref<HTMLTextAreaElement>;
+  /** Optional non-interactive model label shown when `models` is absent. */
+  readOnlyModelLabel?: ReactNode;
+  /** Optional host action slot placed on the leading side of the toolbar. */
+  leadingTools?: ReactNode;
+  /** Optional host action slot placed before voice/send controls. */
+  trailingTools?: ReactNode;
 }
 
 type ComposerPanel = "context" | "tools";
@@ -1877,6 +1954,11 @@ export function ConversationComposer({
   errorTitle,
   onRetry,
   onDismissError,
+  maxLength,
+  textareaRef: externalTextareaRef,
+  readOnlyModelLabel,
+  leadingTools,
+  trailingTools,
 }: ConversationComposerProps) {
   const baseId = uid(useId());
   const rich = variant === "standard" || variant === "agent";
@@ -1891,6 +1973,18 @@ export function ConversationComposer({
   const composingRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const setTextareaNode = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      textareaRef.current = node;
+      if (typeof externalTextareaRef === "function") {
+        externalTextareaRef(node);
+      } else if (externalTextareaRef) {
+        (externalTextareaRef as { current: HTMLTextAreaElement | null }).current =
+          node;
+      }
+    },
+    [externalTextareaRef],
+  );
   const mirrorRef = useRef<HTMLDivElement>(null);
   const barLeftRef = useRef<HTMLDivElement>(null);
   const barRightRef = useRef<HTMLDivElement>(null);
@@ -2379,10 +2473,11 @@ export function ConversationComposer({
         {resolvedLabel}
       </label>
       <textarea
-        ref={textareaRef}
+        ref={setTextareaNode}
         id={inputId}
         className="kt-chat-input"
         rows={1}
+        maxLength={maxLength}
         placeholder={resolvedPlaceholder}
         disabled={disabled}
         value={value}
@@ -2484,7 +2579,17 @@ export function ConversationComposer({
           aria-busy={sending || streaming ? true : undefined}
           onKeyDown={onRootKeyDown}
         >
+          {leadingTools != null ? (
+            <div className="kt-chat-tools-slot kt-chat-tools-leading">
+              {leadingTools}
+            </div>
+          ) : null}
           {textarea}
+          {trailingTools != null ? (
+            <div className="kt-chat-tools-slot kt-chat-tools-trailing">
+              {trailingTools}
+            </div>
+          ) : null}
           {actionButton}
         </div>
         {errorBlock}
@@ -2663,6 +2768,11 @@ export function ConversationComposer({
                 <AtSign aria-hidden="true" />
               </button>
             ) : null}
+            {leadingTools != null ? (
+              <div className="kt-chat-tools-slot kt-chat-tools-leading">
+                {leadingTools}
+              </div>
+            ) : null}
             {attachmentError ? (
               <span className="kt-chat-attach-error" role="alert">
                 <CircleAlert aria-hidden="true" />
@@ -2708,6 +2818,13 @@ export function ConversationComposer({
                     onModelPickerOpenChange?.(open);
                   }}
                 />
+              </span>
+            ) : readOnlyModelLabel != null ? (
+              <span
+                className="kt-chat-model kt-model-readonly"
+                data-readonly="true"
+              >
+                {readOnlyModelLabel}
               </span>
             ) : null}
             {toolGroups?.length ? (
@@ -2762,6 +2879,11 @@ export function ConversationComposer({
                 )}
                 {expanded && <span>Collapse</span>}
               </button>
+            ) : null}
+            {trailingTools != null ? (
+              <div className="kt-chat-tools-slot kt-chat-tools-trailing">
+                {trailingTools}
+              </div>
             ) : null}
             {voiceSupported &&
             (activeVoice?.onStart || voiceState !== "idle") ? (
@@ -3496,13 +3618,22 @@ export function ToolCall({
 /* ToolApproval                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type ApprovalStatus = "pending" | "approved" | "denied" | "failed";
+export type ApprovalStatus =
+  | "pending"
+  | "approved"
+  | "denied"
+  | "failed"
+  | "expired";
 
 export interface ToolApprovalProps {
   title: ReactNode;
   detail?: ReactNode;
   /** Additional requested-action context, command or scope. */
   context?: ReactNode;
+  /** Optional supplementary metadata such as an expiry countdown. */
+  meta?: ReactNode;
+  /** When set on a pending approval, hides action buttons and shows this reason. */
+  readOnlyReason?: ReactNode;
   status?: ApprovalStatus;
   onApprove?: () => void;
   onDeny?: () => void;
@@ -3512,6 +3643,7 @@ export interface ToolApprovalProps {
   approvedText?: ReactNode;
   deniedText?: ReactNode;
   failedText?: ReactNode;
+  expiredText?: ReactNode;
   onRetry?: () => void;
   retryLabel?: string;
   icon?: ReactNode;
@@ -3522,6 +3654,8 @@ export function ToolApproval({
   title,
   detail,
   context,
+  meta,
+  readOnlyReason,
   status = "pending",
   onApprove,
   onDeny,
@@ -3531,6 +3665,7 @@ export function ToolApproval({
   approvedText = "Approved",
   deniedText = "Denied",
   failedText = "Approval failed",
+  expiredText = "Expired",
   onRetry,
   retryLabel = "Retry",
   icon,
@@ -3549,6 +3684,7 @@ export function ToolApproval({
   const pending = status === "pending";
   const approved = status === "approved";
   const failed = status === "failed";
+  const expired = status === "expired";
   const activeAction = acting?.status === status ? acting.action : null;
 
   useEffect(() => {
@@ -3564,8 +3700,8 @@ export function ToolApproval({
 
   function runAction(action: "approve" | "deny" | "retry") {
     if (actingRef.current?.status === status) return;
-    if (action === "approve" && (!onApprove || !pending)) return;
-    if (action === "deny" && (!onDeny || !pending)) return;
+    if (action === "approve" && (!onApprove || !pending || readOnlyReason != null)) return;
+    if (action === "deny" && (!onDeny || !pending || readOnlyReason != null)) return;
     if (action === "retry" && (!onRetry || !failed)) return;
     const next = { action, status };
     actingRef.current = next;
@@ -3593,47 +3729,54 @@ export function ToolApproval({
           {context != null ? (
             <div className="kt-approval-context">{context}</div>
           ) : null}
+          {meta != null ? <div className="kt-approval-meta">{meta}</div> : null}
         </div>
       </div>
       {pending ? (
-        <>
-          <div className="kt-approval-actions">
-            <button
-              type="button"
-              className="kt-chat-btn kt-chat-btn-secondary kt-chat-btn-sm"
-              disabled={!onDeny}
-              aria-disabled={!onDeny || busy || undefined}
-              aria-busy={activeAction === "deny" || undefined}
-              onClick={() => runAction("deny")}
-            >
-              {activeAction === "deny" ? (
-                <span className="kt-spinner" aria-hidden="true" />
-              ) : null}
-              <span>{denyLabel}</span>
-            </button>
-            <button
-              type="button"
-              className="kt-chat-btn kt-chat-btn-primary kt-chat-btn-sm"
-              disabled={!onApprove}
-              aria-disabled={!onApprove || busy || undefined}
-              aria-busy={activeAction === "approve" || undefined}
-              onClick={() => runAction("approve")}
-            >
-              {activeAction === "approve" ? (
-                <span className="kt-spinner" aria-hidden="true" />
-              ) : (
-                <Check aria-hidden="true" />
-              )}
-              <span>{approveLabel}</span>
-            </button>
+        readOnlyReason != null ? (
+          <div className="kt-approval-readonly" role="status">
+            {readOnlyReason}
           </div>
-          {busy || pendingText != null ? (
-            <div className="kt-approval-pending" role="status">
-              {busy ? <span className="kt-spinner" aria-hidden="true" /> : null}
-              <span>{pendingText ?? "Submitting…"}</span>
+        ) : (
+          <>
+            <div className="kt-approval-actions">
+              <button
+                type="button"
+                className="kt-chat-btn kt-chat-btn-secondary kt-chat-btn-sm"
+                disabled={!onDeny}
+                aria-disabled={!onDeny || busy || undefined}
+                aria-busy={activeAction === "deny" || undefined}
+                onClick={() => runAction("deny")}
+              >
+                {activeAction === "deny" ? (
+                  <span className="kt-spinner" aria-hidden="true" />
+                ) : null}
+                <span>{denyLabel}</span>
+              </button>
+              <button
+                type="button"
+                className="kt-chat-btn kt-chat-btn-primary kt-chat-btn-sm"
+                disabled={!onApprove}
+                aria-disabled={!onApprove || busy || undefined}
+                aria-busy={activeAction === "approve" || undefined}
+                onClick={() => runAction("approve")}
+              >
+                {activeAction === "approve" ? (
+                  <span className="kt-spinner" aria-hidden="true" />
+                ) : (
+                  <Check aria-hidden="true" />
+                )}
+                <span>{approveLabel}</span>
+              </button>
             </div>
-          ) : null}
-        </>
+            {busy || pendingText != null ? (
+              <div className="kt-approval-pending" role="status">
+                {busy ? <span className="kt-spinner" aria-hidden="true" /> : null}
+                <span>{pendingText ?? "Submitting…"}</span>
+              </div>
+            ) : null}
+          </>
+        )
       ) : failed ? (
         <>
           <div
@@ -3674,9 +3817,11 @@ export function ToolApproval({
           role="status"
         >
           <span className="kt-approval-result-ic" aria-hidden="true">
-            {approved ? <CircleCheck /> : <X />}
+            {approved ? <CircleCheck /> : expired ? <Clock /> : <X />}
           </span>
-          <span>{approved ? approvedText : deniedText}</span>
+          <span>
+            {approved ? approvedText : expired ? expiredText : deniedText}
+          </span>
         </div>
       )}
     </div>
@@ -4063,11 +4208,39 @@ export interface ConversationLayoutProps {
   scrollAnchorThreshold?: number;
   jumpLabel?: string;
   messagesLabel?: string;
+  /** Optional header rendered above the scrollable message stage. */
+  header?: ReactNode;
+  /** Optional content rendered at the top of the message list (e.g. pagination controls). */
+  leading?: ReactNode;
+  /** Optional key that resets scroll-follow when switching conversations. */
+  resetKey?: string | number;
+  /** Show a loading indicator when the thread has not loaded messages yet. */
+  loading?: boolean;
+  loadingContent?: ReactNode;
   status?: ReactNode;
   className?: string;
   children?: ReactNode;
   activity?: ReactNode;
   composer?: ReactNode;
+}
+
+export interface ConversationDividerProps {
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Quiet inline separator for transcript events (e.g. version transitions). */
+export function ConversationDivider({
+  children,
+  className,
+}: ConversationDividerProps) {
+  return (
+    <div className={cx("kt-conv-divider", className)} role="separator">
+      {children != null ? (
+        <span className="kt-conv-divider-label">{children}</span>
+      ) : null}
+    </div>
+  );
 }
 
 export function ConversationLayout({
@@ -4086,6 +4259,11 @@ export function ConversationLayout({
   scrollAnchorThreshold = 32,
   jumpLabel = "Jump to latest",
   messagesLabel,
+  header,
+  leading,
+  resetKey,
+  loading = false,
+  loadingContent,
   status,
   className,
   children,
@@ -4117,7 +4295,7 @@ export function ConversationLayout({
     if (!anchor || !isActive) return;
     const el = stageRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [anchor, isActive]);
+  }, [anchor, isActive, resetKey]);
 
   useLayoutEffect(() => {
     if (!anchor || !isActive) return;
@@ -4192,10 +4370,14 @@ export function ConversationLayout({
       data-active={isActive ? "true" : "false"}
       data-embedded={embedded ? "true" : "false"}
       data-centered={centered ? "true" : "false"}
+      data-loading={loading ? "true" : undefined}
       data-following={anchor ? (following ? "true" : "false") : undefined}
       data-scroll-anchor={anchor ? "true" : undefined}
       style={layoutStyle}
     >
+      {header != null ? (
+        <div className="kt-conv-layout-header">{header}</div>
+      ) : null}
       <div className="kt-conv-layout-main">
         <div
           ref={stageRef}
@@ -4203,7 +4385,20 @@ export function ConversationLayout({
           tabIndex={anchor && isActive ? 0 : undefined}
           onScroll={anchor && isActive ? handleScroll : undefined}
         >
-          {!isActive ? (
+          {loading && !isActive ? (
+            <div
+              className="kt-conv-layout-loading"
+              role="status"
+              aria-live="polite"
+            >
+              {loadingContent ?? (
+                <>
+                  <span className="kt-spinner" aria-hidden="true" />
+                  <span>Loading conversation…</span>
+                </>
+              )}
+            </div>
+          ) : !isActive ? (
             <div className="kt-conv-layout-hero">
               <span className="kt-conv-layout-hero-ic" aria-hidden="true">
                 {icon ?? <MessageSquare />}
@@ -4264,6 +4459,9 @@ export function ConversationLayout({
               role="log"
               aria-label={messagesLabel ?? label}
             >
+              {leading != null ? (
+                <div className="kt-conv-layout-leading">{leading}</div>
+              ) : null}
               {children}
               {activity != null ? (
                 <div className="kt-conv-layout-activity">{activity}</div>
@@ -4549,6 +4747,8 @@ export interface ExecutionStep {
   output?: ReactNode;
   error?: ReactNode;
   meta?: ReactNode;
+  /** Optional rich detail body rendered only in ExecutionTrace (never in ExecutionActivity). */
+  details?: ReactNode;
   logs?: readonly ExecutionLogEntry[];
   defaultOpen?: boolean;
 }
@@ -4688,6 +4888,9 @@ function ExecutionStepDetails({
       ) : null}
       {step.meta != null ? (
         <div className="kt-exec-step-meta-copy">{step.meta}</div>
+      ) : null}
+      {step.details != null ? (
+        <div className="kt-exec-step-details">{step.details}</div>
       ) : null}
       {step.logs?.length ? (
         <ExecutionLog
@@ -4855,6 +5058,7 @@ export function ExecutionTrace({
       step.input != null ||
       step.output != null ||
       step.meta != null ||
+      step.details != null ||
       Boolean(step.logs?.length);
     const duration =
       step.duration ??
@@ -5047,6 +5251,17 @@ export interface ExecutionActivityProps {
   actions?: ReactNode;
   /** Measured elapsed time for the completed summary. */
   elapsedMs?: number;
+  /** Optional start epoch (ms) used to display live elapsed time while `live` is true. */
+  startedAtMs?: number;
+  /** Controlled open state for the completed activity group. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Show a loading state inside the expandable group (e.g. lazy-loaded historical details). */
+  loading?: boolean;
+  loadingText?: ReactNode;
+  /** Optional custom content rendered inside the expandable summary group alongside completed steps. */
+  summaryContent?: ReactNode;
   completedSummary?: (info: ExecutionActivitySummary) => ReactNode;
   defaultLogsOpen?: boolean;
   className?: string;
@@ -5074,6 +5289,13 @@ export function ExecutionActivity({
   retryLabel = "Retry",
   actions,
   elapsedMs,
+  startedAtMs,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  loading = false,
+  loadingText,
+  summaryContent,
   completedSummary,
   defaultLogsOpen = false,
   className,
@@ -5082,6 +5304,9 @@ export function ExecutionActivity({
 }: ExecutionActivityProps) {
   const stepItems: readonly ExecutionStep[] = Array.isArray(steps) ? steps : [];
   const tree = buildExecutionTree(stepItems);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const isGroupOpen = openProp ?? uncontrolledOpen;
+  const [tickNow, setTickNow] = useState(() => Date.now());
   const [retrying, setRetrying] = useState<Set<string>>(() => new Set());
   const retryingRef = useRef<Set<string>>(new Set());
   const retryFocusRef = useRef<string | null>(null);
@@ -5220,7 +5445,11 @@ export function ExecutionActivity({
             </button>
           ) : null}
         </div>
-        {step.error != null && (status === "error" || status === "blocked") ? (
+        {step.error != null &&
+        (status === "error" ||
+          status === "blocked" ||
+          status === "denied" ||
+          status === "cancelled") ? (
           <div className="kt-exec-step-error" role="note">{step.error}</div>
         ) : null}
         {node.children.length ? (
@@ -5235,9 +5464,27 @@ export function ExecutionActivity({
     );
   }
 
+  useEffect(() => {
+    if (
+      !live ||
+      elapsedMs != null ||
+      typeof startedAtMs !== "number" ||
+      !Number.isFinite(startedAtMs)
+    ) {
+      return;
+    }
+    setTickNow(Date.now());
+    const id = window.setInterval(() => setTickNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [live, elapsedMs, startedAtMs]);
+
   // Parallel step durations cannot be added to infer wall-clock time.
-  const measuredMs = typeof elapsedMs === "number" && Number.isFinite(elapsedMs)
-    ? elapsedMs : undefined;
+  const measuredMs =
+    typeof elapsedMs === "number" && Number.isFinite(elapsedMs)
+      ? elapsedMs
+      : live && typeof startedAtMs === "number" && Number.isFinite(startedAtMs)
+        ? Math.max(0, tickNow - startedAtMs)
+        : undefined;
   const elapsed =
     measuredMs != null ? formatElapsedMs(measuredMs) : undefined;
   const summaryInfo: ExecutionActivitySummary = {
@@ -5251,6 +5498,16 @@ export function ExecutionActivity({
       elapsed ? ` · ${elapsed}` : ""
     }`;
   const showHead = title != null || description != null || actions != null;
+  const showSummaryGroup =
+    completed.length > 0 ||
+    (completedSummary != null &&
+      (loading || onOpenChange != null || summaryContent != null));
+  const toggleGroup = (event: ReactMouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    const next = !isGroupOpen;
+    if (openProp === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
 
   return (
     <section
@@ -5284,16 +5541,21 @@ export function ExecutionActivity({
           />
         </div>
       ) : null}
-      {stepItems.length ? (
+      {stepItems.length || showSummaryGroup ? (
         <>
           {visibleTree.length ? (
             <ol className="kt-exec-steps" aria-label={`${labelText} steps`}>
               {visibleTree.map((node) => renderNode(node, 0))}
             </ol>
           ) : null}
-          {completed.length ? (
-            <details className="kt-activity-group">
-              <summary ref={summaryRef} className="kt-activity-group-summary">
+          {showSummaryGroup ? (
+            <details className="kt-activity-group" open={isGroupOpen}>
+              <summary
+                ref={summaryRef}
+                className="kt-activity-group-summary"
+                aria-expanded={isGroupOpen}
+                onClick={toggleGroup}
+              >
                 <span
                   className="kt-activity-group-chevron"
                   aria-hidden="true"
@@ -5302,14 +5564,30 @@ export function ExecutionActivity({
                 </span>
                 <span>{summaryText}</span>
               </summary>
-              <ol
-                className="kt-exec-steps kt-activity-completed"
-                aria-label={`${labelText} completed steps`}
-              >
-                {completed.map((step) =>
-                  renderNode({ step, children: [] }, 1),
-                )}
-              </ol>
+              {openProp === undefined || isGroupOpen ? (
+                <>
+                  {loading && !completed.length ? (
+                    <div className="kt-activity-loading" role="status">
+                      <span className="kt-spinner" aria-hidden="true" />
+                      <span>{loadingText ?? "Loading activity…"}</span>
+                    </div>
+                  ) : (
+                    <>
+                      {summaryContent}
+                      {completed.length ? (
+                        <ol
+                          className="kt-exec-steps kt-activity-completed"
+                          aria-label={`${labelText} completed steps`}
+                        >
+                          {completed.map((step) =>
+                            renderNode({ step, children: [] }, 1),
+                          )}
+                        </ol>
+                      ) : null}
+                    </>
+                  )}
+                </>
+              ) : null}
             </details>
           ) : null}
         </>

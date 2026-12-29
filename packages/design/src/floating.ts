@@ -289,20 +289,24 @@ export function useDismiss(options: {
   }, [open, outside, escape, anchorRef, layerRef]);
 }
 
+import { useDesignRuntime } from "./provider.js";
+
 export function usePortalContainer(
   active: boolean,
   anchorRef: RefObject<HTMLElement | null>,
 ) {
+  const { portalContainer } = useDesignRuntime();
   const [container, setContainer] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     if (!active) return;
     const anchor = anchorRef.current;
     const next =
       anchor?.closest<HTMLElement>("dialog[open]") ??
+      portalContainer ??
       anchor?.closest<HTMLElement>(".kt-design") ??
       document.body;
     setContainer(next);
-  }, [active, anchorRef]);
+  }, [active, anchorRef, portalContainer]);
   return container;
 }
 
@@ -353,6 +357,8 @@ export function useFloatingLayer(options: {
     matchWidth = false,
   } = options;
 
+  const { floatingMode } = useDesignRuntime();
+
   useLayoutEffect(() => {
     if (!open || !container) return;
     const layer = layerRef.current;
@@ -364,7 +370,7 @@ export function useFloatingLayer(options: {
       showPopover?: () => void;
       hidePopover?: () => void;
     };
-    if (typeof candidate.showPopover === "function") {
+    if (floatingMode !== "fixed" && typeof candidate.showPopover === "function") {
       layer.setAttribute("popover", "manual");
       try {
         if (!layer.matches(":popover-open")) candidate.showPopover();
@@ -492,7 +498,7 @@ export function useFloatingLayer(options: {
         layer.removeAttribute("popover");
       }
     };
-  }, [open, container, anchorRef, layerRef, placement, offset, matchWidth]);
+  }, [open, container, anchorRef, layerRef, placement, offset, matchWidth, floatingMode]);
 }
 
 /* -------------------------------------------------------------------------- */

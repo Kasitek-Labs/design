@@ -1,4 +1,10 @@
-import type { CSSProperties, ComponentPropsWithoutRef } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type CSSProperties,
+  type ComponentPropsWithoutRef,
+} from "react";
 
 export const accents = [
   "teal",
@@ -47,10 +53,31 @@ export interface TenantBrand {
   accent?: string | TenantAccent;
 }
 
+export type FloatingMode = "popover" | "fixed";
+
+interface DesignRuntimeValue {
+  portalContainer: HTMLElement | null;
+  floatingMode: FloatingMode;
+}
+
+const DesignRuntimeContext = createContext<DesignRuntimeValue>({
+  portalContainer: null,
+  floatingMode: "popover",
+});
+
+/** Reads runtime portal and floating-layer settings from the nearest DesignProvider. */
+export function useDesignRuntime(): DesignRuntimeValue {
+  return useContext(DesignRuntimeContext);
+}
+
 export type DesignProviderProps = Partial<Appearance> &
   ComponentPropsWithoutRef<"div"> & {
     /** Constrained accent override, applied only when accent is "vessel". */
     tenantBrand?: TenantBrand | null;
+    /** Optional external portal container for floating overlays and pickers. */
+    portalContainer?: HTMLElement | null;
+    /** Use "fixed" when embedding inside a host overlay stack (e.g. Radix Dialog/Sheet). */
+    floatingMode?: FloatingMode;
   };
 
 // Treat sizes as CSS px at the browser's default 16px root, respecting user overrides.
@@ -173,13 +200,20 @@ export function DesignProvider({
   contrast: contrastInput = defaults.contrast,
   motion: motionInput = defaults.motion,
   tenantBrand,
+  portalContainer = null,
+  floatingMode = "popover",
   className = "",
   style,
+  children,
   ...rest
 }: DesignProviderProps) {
   const contrast = normalizeContrast(contrastInput);
   const motion = normalizeMotion(motionInput);
   const tenant = tenantAccent(accent, tenantBrand);
+  const runtime = useMemo<DesignRuntimeValue>(
+    () => ({ portalContainer, floatingMode }),
+    [portalContainer, floatingMode],
+  );
   const tokens = {
     "--kt-ui": relative(uiSize, defaults.uiSize),
     "--kt-content": relative(contentSize, defaults.contentSize),
@@ -190,16 +224,20 @@ export function DesignProvider({
     ...style,
   } as CSSProperties;
   return (
-    <div
-      {...rest}
-      className={"kt-design " + className}
-      data-mode={mode}
-      data-accent={accent}
-      data-density={density}
-      data-contrast={contrast === "system" ? undefined : contrast}
-      data-motion={motion === "reduce" ? "reduce" : undefined}
-      data-tenant-accent={tenant?.status}
-      style={tokens}
-    />
+    <DesignRuntimeContext.Provider value={runtime}>
+      <div
+        {...rest}
+        className={"kt-design " + className}
+        data-mode={mode}
+        data-accent={accent}
+        data-density={density}
+        data-contrast={contrast === "system" ? undefined : contrast}
+        data-motion={motion === "reduce" ? "reduce" : undefined}
+        data-tenant-accent={tenant?.status}
+        style={tokens}
+      >
+        {children}
+      </div>
+    </DesignRuntimeContext.Provider>
   );
 }

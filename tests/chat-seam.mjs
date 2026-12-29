@@ -1,0 +1,251 @@
+// Focused unit & CSS-isolation checks for Phase 1 chat seam primitives.
+// Run after `npm run build -w @kasitek/design`.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createElement as h } from "react";
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { DesignProvider } from "../packages/design/dist/index.js";
+import {
+  ConversationComposer,
+  ConversationDivider,
+  ConversationLayout,
+  ExecutionActivity,
+  ExecutionTrace,
+  ModelPicker,
+  ToolApproval,
+} from "../packages/design/dist/chat.js";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const pkgDir = join(root, "packages/design");
+const checks = [];
+
+function check(label, fn) {
+  fn();
+  checks.push(label);
+  console.log("  ok", label);
+}
+
+function inProvider(child, props = {}) {
+  return render(
+    h(DesignProvider, { mode: "light", accent: "nexus", floatingMode: "fixed", ...props }, child),
+  );
+}
+
+check("dist/styles.css selectors are strictly scoped to .kt-*", () => {
+  let css = readFileSync(join(pkgDir, "dist/styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  css = css.replace(/@font-face\s*\{[^}]*\}/g, "");
+  css = css.replace(/@keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, "");
+  css = css.replace(/@(?:media|supports|container)[^{]*\{/g, "");
+  const selectors = [...css.matchAll(/([^{}]+)\{/g)]
+    .flatMap((match) => {
+      const parts = [];
+      let depth = 0;
+      let start = 0;
+      for (let i = 0; i < match[1].length; i++) {
+        if (match[1][i] === "(") depth++;
+        else if (match[1][i] === ")") depth--;
+        else if (match[1][i] === "," && depth === 0) {
+          parts.push(match[1].slice(start, i));
+          start = i + 1;
+        }
+      }
+      parts.push(match[1].slice(start));
+      return parts;
+    })
+    .map((selector) => selector.trim())
+    .filter(Boolean);
+  assert(selectors.length > 40, `expected >40 selectors, found ${selectors.length}`);
+  const leaks = selectors.filter((selector) => !selector.split(/\s+/)[0].includes(".kt-"));
+  assert.deepEqual(leaks, [], "every library selector must be scoped to .kt-*");
+});
+
+check("DesignProvider accepts floatingMode='fixed' without leaking DOM attributes", () => {
+  const html = inProvider(h("span", null, "ok"));
+  assert.match(html, /class="kt-design /);
+  assert.doesNotMatch(html, /floatingMode=|portalContainer=/);
+});
+
+check("ConversationLayout supports header, leading, loading, and ConversationDivider", () => {
+  const loadingHtml = inProvider(
+    h(ConversationLayout, {
+      label: "Chat",
+      header: h("div", { className: "hdr" }, "Header bar"),
+      loading: true,
+      loadingContent: h("span", null, "Fetching history…"),
+    }),
+  );
+  assert.match(loadingHtml, /kt-conv-layout-header/);
+  assert.match(loadingHtml, /Header bar/);
+  assert.match(loadingHtml, /data-loading="true"/);
+  assert.match(loadingHtml, /Fetching history…/);
+
+  const activeHtml = inProvider(
+    h(
+      ConversationLayout,
+      {
+        label: "Chat",
+        resetKey: "thread-2",
+        leading: h("button", { type: "button" }, "Load older"),
+      },
+      h(ConversationDivider, null, "Updated to Live v2"),
+    ),
+  );
+  assert.match(activeHtml, /kt-conv-layout-leading/);
+  assert.match(activeHtml, /Load older/);
+  assert.match(activeHtml, /role="separator"/);
+  assert.match(activeHtml, /Updated to Live v2/);
+});
+
+check("ConversationComposer renders maxLength, readOnlyModelLabel, leadingTools, and trailingTools", () => {
+  const html = inProvider(
+    h(ConversationComposer, {
+      value: "hi",
+      onChange: () => {},
+      onSend: () => {},
+      maxLength: 500,
+      readOnlyModelLabel: "Pinned model",
+      leadingTools: h("button", { type: "button" }, "Lead"),
+      trailingTools: h("button", { type: "button" }, "Trail"),
+    }),
+  );
+  assert.match(html, /maxLength="500"/);
+  assert.match(html, /data-readonly="true"/);
+  assert.match(html, /Pinned model/);
+  assert.match(html, /kt-chat-tools-leading/);
+  assert.match(html, /kt-chat-tools-trailing/);
+});
+
+check("ModelPicker supports triggerLabel, readOnly, readOnlyLabel, and saving", () => {
+  const lazy = inProvider(
+    h(ModelPicker, {
+      models: [],
+      value: "",
+      onChange: () => {},
+      triggerLabel: "gpt-4.1-mini",
+    }),
+  );
+  assert.match(lazy, /gpt-4\.1-mini/);
+  assert.match(lazy, /aria-label="Model: gpt-4\.1-mini"/);
+
+  const readOnly = inProvider(
+    h(ModelPicker, {
+      models: [],
+      value: "",
+      onChange: () => {},
+      readOnly: true,
+      readOnlyLabel: "Locked Live model",
+    }),
+  );
+  assert.match(readOnly, /data-readonly="true"/);
+  assert.match(readOnly, /Locked Live model/);
+  assert.doesNotMatch(readOnly, /<button/);
+
+  const saving = inProvider(
+    h(ModelPicker, {
+      models: [{ id: "m1", name: "Model One", provider: "openai" }],
+      value: "m1",
+      onChange: () => {},
+      saving: true,
+    }),
+  );
+  assert.match(saving, /data-saving="true"/);
+  assert.match(saving, /aria-busy="true"/);
+  assert.match(saving, /disabled=""/);
+});
+
+check("ToolApproval supports expired status, meta, and readOnlyReason", () => {
+  const pendingReadOnly = inProvider(
+    h(ToolApproval, {
+      title: "Delete record",
+      meta: "Expires in 42s",
+      readOnlyReason: "Only the run owner can decide this request.",
+      onApprove: () => {},
+      onDeny: () => {},
+    }),
+  );
+  assert.match(pendingReadOnly, /Expires in 42s/);
+  assert.match(pendingReadOnly, /Only the run owner can decide this request\./);
+  assert.doesNotMatch(pendingReadOnly, /<button/);
+
+  const expired = inProvider(
+    h(ToolApproval, {
+      title: "Delete record",
+      status: "expired",
+      expiredText: "Expired",
+    }),
+  );
+  assert.match(expired, /data-status="expired"/);
+  assert.match(expired, /Expired/);
+  assert.doesNotMatch(expired, /<button/);
+});
+
+check("ExecutionActivity controls summary group, shows denied errors, and never leaks payloads", () => {
+  const closed = inProvider(
+    h(ExecutionActivity, {
+      steps: [],
+      open: false,
+      onOpenChange: () => {},
+      completedSummary: () => "Completed · 4 steps",
+      summaryContent: h("div", null, "SHOULD_NOT_SHOW_CLOSED"),
+    }),
+  );
+  assert.match(closed, /aria-expanded="false"/);
+  assert.match(closed, /Completed · 4 steps/);
+  assert.doesNotMatch(closed, /SHOULD_NOT_SHOW_CLOSED/);
+
+  const loading = inProvider(
+    h(ExecutionActivity, {
+      steps: [],
+      open: true,
+      loading: true,
+      loadingText: "Loading run details…",
+      completedSummary: () => "Activity",
+    }),
+  );
+  assert.match(loading, /aria-expanded="true"/);
+  assert.match(loading, /Loading run details…/);
+
+  const withPayloads = inProvider(
+    h(ExecutionActivity, {
+      open: true,
+      steps: [
+        {
+          id: "s1",
+          name: "Denied delete",
+          status: "denied",
+          error: "Policy denied",
+          input: "SECRET_INPUT",
+          output: "SECRET_OUTPUT",
+          details: "SECRET_DETAILS",
+        },
+      ],
+      summaryContent: h("button", { type: "button" }, "Show earlier steps"),
+      completedSummary: () => "Completed · 1 step",
+    }),
+  );
+  assert.match(withPayloads, /Policy denied/);
+  assert.match(withPayloads, /Show earlier steps/);
+  assert.doesNotMatch(withPayloads, /SECRET_INPUT|SECRET_OUTPUT|SECRET_DETAILS/);
+});
+
+check("ExecutionTrace renders step.details inside expanded step", () => {
+  const html = inProvider(
+    h(ExecutionTrace, {
+      steps: [
+        {
+          id: "step-1",
+          name: "Step 1 · agent",
+          status: "success",
+          defaultOpen: true,
+          details: h("div", { className: "custom-details" }, "Reasoning body"),
+        },
+      ],
+    }),
+  );
+  assert.match(html, /kt-exec-step-details/);
+  assert.match(html, /Reasoning body/);
+});
+
+console.log(`\n[chat-seam] ${checks.length} checks passed`);
