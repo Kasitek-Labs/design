@@ -962,6 +962,114 @@ try {
     await context.close();
   });
 
+  await test("chat composer preserves draft, file, selection and mounted editor while docking", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 768,
+      height: 650,
+    });
+    page.setDefaultTimeout(4500);
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByLabel("Message assistant", { exact: true });
+    try {
+      const original = await editor.elementHandle();
+      const draft = "Plan the next release.\n".repeat(12);
+      await editor.fill(draft);
+      await editor.dispatchEvent("keydown", {
+        key: "Enter",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      assert.equal(await editor.inputValue(), draft);
+      await replay
+        .locator("input[type=file]")
+        .setInputFiles({
+          name: "sample.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(PNG, "base64"),
+        });
+      await replay.getByRole("button", { name: /Remove sample.png/ }).waitFor();
+      await editor.focus();
+      await editor.evaluate((el) => el.setSelectionRange(3, 9));
+      await replay
+        .getByRole("button", { name: /Expand/i })
+        .first()
+        .click();
+      await replay
+        .getByRole("button", { name: /Collapse/i })
+        .first()
+        .waitFor();
+      await page.keyboard.press("Escape");
+      await replay
+        .getByRole("button", { name: /Expand/i })
+        .first()
+        .waitFor();
+      assert.equal(await editor.inputValue(), draft);
+      assert.deepEqual(
+        await editor.evaluate((el) => [el.selectionStart, el.selectionEnd]),
+        [3, 9],
+      );
+      await editor.press("Enter");
+      await replay.locator(".kt-msg.user").waitFor();
+      assert(
+        await original.evaluate((el) => el.isConnected),
+        "editor remounted",
+      );
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .click();
+      await replay.getByText(/checklist for release day/).waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("model picker inside a short dialog can reach its final option", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 390,
+      height: 540,
+      prefs: DARK,
+    });
+    page.setDefaultTimeout(4500);
+    try {
+      await demo(page, "chat-replay")
+        .getByRole("button", { name: "In dialog" })
+        .click();
+      const dialog = page.getByRole("dialog").first();
+      await dialog.getByRole("button", { name: /Model: /i }).click();
+      const search = page.getByRole("combobox", { name: "Search models" });
+      await search.fill("local");
+      const option = page
+        .getByRole("option")
+        .filter({ hasText: "Nexus Local 8B" })
+        .last();
+      await option.scrollIntoViewIfNeeded();
+      assert(
+        await option.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.bottom <= innerHeight + 1 &&
+            el.contains(
+              document.elementFromPoint(r.x + r.width / 2, r.bottom - 3),
+            )
+          );
+        }),
+        "last option clipped or covered",
+      );
+      await option.click();
+      await dialog
+        .getByRole("button", { name: /Model: Nexus Local/ })
+        .waitFor();
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("chat replay keeps one turn through approval, failure and interruption", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
