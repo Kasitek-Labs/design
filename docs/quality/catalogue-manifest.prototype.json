@@ -3,7 +3,7 @@
   "experiment": "#23",
   "status": "read-only prototype — not a published API or MCP server",
   "package": "@kasitek/design",
-  "packageVersion": "0.1.0-alpha.0",
+  "packageVersion": "0.1.0-alpha.1",
   "provenance": {
     "sources": [
       "packages/design/package.json exports",
@@ -118,6 +118,30 @@
           "example": {
             "title": "Host controls streaming and sending",
             "code": "import { ChatComposer } from \"@kasitek/design/chat\";\n<ChatComposer value={draft} onChange={setDraft} onSend={send} onStop={stop} streaming={streaming} />"
+          }
+        },
+        {
+          "name": "ConversationDivider",
+          "props": ["children", "className"],
+          "example": {
+            "title": "Quiet transcript separator",
+            "code": "import { ConversationDivider } from \"@kasitek/design/chat\";\n<ConversationDivider>Version 3</ConversationDivider>"
+          }
+        },
+        {
+          "name": "ConversationLayout",
+          "props": ["label", "heading", "description", "suggestions", "active", "centered", "embedded", "header", "leading", "loading", "status", "className", "children", "activity", "composer"],
+          "example": {
+            "title": "Accessible full-height transcript and composer layout",
+            "code": "import { ConversationLayout, ChatComposer } from \"@kasitek/design/chat\";\n<ConversationLayout heading=\"Agent\" active={streaming} composer={<ChatComposer value={draft} onChange={setDraft} onSend={send} />} />"
+          }
+        },
+        {
+          "name": "ExecutionActivity",
+          "props": ["steps", "title", "description", "label", "live", "approval", "logs", "onRetryStep", "retryLabel", "actions", "elapsedMs", "startedAtMs", "open", "defaultOpen", "onOpenChange", "thinking", "pinErrors", "loading", "summaryContent", "completedSummary", "className"],
+          "example": {
+            "title": "Live thinking and concise action summary",
+            "code": "import { ExecutionActivity } from \"@kasitek/design/chat\";\n<ExecutionActivity steps={steps} live={streaming} thinking={thinking} pinErrors={hasBlockingErrors} />"
           }
         }
       ]

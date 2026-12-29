@@ -48,6 +48,7 @@ function track(page, label, problems) {
 async function openPage(
   browser,
   {
+    hasTouch = false,
     width = 1320,
     height = 900,
     hash = "components/conversation-composer",
@@ -57,6 +58,7 @@ async function openPage(
   } = {},
 ) {
   const context = await browser.newContext({
+    hasTouch,
     viewport: { width, height },
     colorScheme,
     permissions,
@@ -962,6 +964,292 @@ try {
     await context.close();
   });
 
+  await test("chat composer preserves draft, file, selection and mounted editor while docking", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 768,
+      height: 650,
+    });
+    page.setDefaultTimeout(4500);
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByLabel("Message assistant", { exact: true });
+    try {
+      const model = replay.getByRole("button", { name: /Model: GPT-5.1/ });
+      await model.focus();
+      await model.press("Enter");
+      const search = page.getByRole("combobox", { name: "Search models" });
+      await search.fill("gpt-5.1");
+      await search.press("ArrowDown");
+      await search.press("Enter");
+      const medium = page.getByRole("radio", { name: "Medium" });
+      await medium.press("ArrowRight");
+      await page.keyboard.press("Enter");
+      await replay.getByRole("button", { name: /reasoning High/ }).waitFor();
+      const original = await editor.elementHandle();
+      const draft = "Prepare a handoff.\n".repeat(12);
+      await editor.fill(draft);
+      await editor.dispatchEvent("keydown", {
+        key: "Enter",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      assert.equal(await editor.inputValue(), draft);
+      await replay.locator("input[type=file]").setInputFiles({
+        name: "sample.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(PNG, "base64"),
+      });
+      await replay.getByRole("button", { name: /Remove sample.png/ }).waitFor();
+      await editor.focus();
+      await editor.evaluate((el) => el.setSelectionRange(3, 9));
+      await replay
+        .getByRole("button", { name: /Expand/i })
+        .first()
+        .click();
+      await replay
+        .getByRole("button", { name: /Collapse/i })
+        .first()
+        .waitFor();
+      await page.keyboard.press("Escape");
+      await replay
+        .getByRole("button", { name: /Expand/i })
+        .first()
+        .waitFor();
+      assert.equal(await editor.inputValue(), draft);
+      assert.deepEqual(
+        await editor.evaluate((el) => [el.selectionStart, el.selectionEnd]),
+        [3, 9],
+      );
+      await editor.press("Enter");
+      await replay.locator(".kt-msg.user").waitFor();
+      assert(
+        await original.evaluate((el) => el.isConnected),
+        "editor remounted",
+      );
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .click();
+      await replay.getByText(/checklist for release day/).waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("model picker inside a short dialog can reach its final option", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 390,
+      height: 540,
+      prefs: DARK,
+    });
+    page.setDefaultTimeout(4500);
+    try {
+      await demo(page, "chat-replay")
+        .getByRole("button", { name: "In dialog" })
+        .click();
+      const dialog = page.getByRole("dialog").first();
+      await dialog.getByRole("button", { name: /Model: /i }).click();
+      const search = page.getByRole("combobox", { name: "Search models" });
+      await search.fill("local");
+      const option = page
+        .getByRole("option")
+        .filter({ hasText: "Nexus Local 8B" })
+        .last();
+      await option.scrollIntoViewIfNeeded();
+      assert(
+        await option.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.bottom <= innerHeight + 1 &&
+            el.contains(
+              document.elementFromPoint(r.x + r.width / 2, r.bottom - 3),
+            )
+          );
+        }),
+        "last option clipped or covered",
+      );
+      await option.click();
+      await dialog
+        .getByRole("button", { name: /Model: Nexus Local/ })
+        .waitFor();
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("touch Enter adds a line and explicit Send starts one turn", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 320,
+      height: 560,
+      hasTouch: true,
+    });
+    page.setDefaultTimeout(4000);
+    try {
+      const replay = demo(page, "chat-replay");
+      const input = replay.getByLabel("Message assistant", { exact: true });
+      await input.fill("Meeting notes");
+      await input.press("Enter");
+      assert.equal(await input.inputValue(), "Meeting notes\n");
+      await replay.getByRole("button", { name: /^Send( message)?$/i }).click();
+      await replay.locator(".kt-msg.user").waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("reading older text pauses follow until Jump to latest", async () => {
+    const { context, page } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 768,
+      height: 650,
+    });
+    page.setDefaultTimeout(4000);
+    try {
+      const replay = demo(page, "chat-replay");
+      const editor = replay.getByLabel("Message assistant", { exact: true });
+      await editor.fill("Prepare a handoff. ".repeat(220));
+      await editor.press("Enter");
+      const stage = replay.locator(".kt-conv-layout-stage");
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .waitFor();
+      assert(await stage.evaluate((el) => el.scrollTop > 0));
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .click();
+      await stage.evaluate((el) => (el.scrollTop = 0));
+      const jump = replay.getByRole("button", { name: "Jump to latest" });
+      await jump.waitFor();
+      await replay.getByText(/checklist for release day/).waitFor();
+      assert.equal(await stage.evaluate((el) => el.scrollTop), 0);
+      await jump.click();
+      assert(
+        await stage.evaluate(
+          (el) => el.scrollHeight - el.clientHeight - el.scrollTop < 2,
+        ),
+      );
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("only the inspector renders tool payloads for the same step", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { ExecutionActivity, ExecutionTrace } =
+      await import("@kasitek/design/chat");
+    const props = {
+      steps: [
+        {
+          id: "read",
+          name: "Read report",
+          status: "success",
+          defaultOpen: true,
+          input: "sample-argument",
+          output: "sample-result",
+        },
+      ],
+    };
+    const markup = (component) =>
+      renderToStaticMarkup(createElement(component, props));
+    assert.doesNotMatch(
+      markup(ExecutionActivity),
+      /sample-argument|sample-result/,
+    );
+    assert.match(markup(ExecutionTrace), /sample-argument.*sample-result/s);
+  });
+
+  await test("automatic chat shows only the activity and approvals a turn needs", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+    });
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByLabel("Message assistant", { exact: true });
+    page.setDefaultTimeout(5500);
+    try {
+      await editor.fill("Hi");
+      await editor.press("Enter");
+      await replay.getByText(/review the reports\?/).waitFor();
+      assert.equal(await replay.locator(".kt-exec-activity").count(), 0);
+      await editor.fill("Summarize the reports");
+      await editor.press("Enter");
+      await replay.getByText(/remaining task is the handoff/).waitFor();
+      assert.equal(await replay.locator(".kt-approval").count(), 0);
+      const summary = replay.getByText("Reviewed 3 reports", { exact: true });
+      await summary.click();
+      const activity = replay.locator(".kt-exec-activity");
+      assert.deepEqual(
+        await activity.locator(".kt-exec-step-name").allTextContents(),
+        ["Read engineering report", "Read QA report", "Read operations report"],
+      );
+      assert.equal(
+        await activity.locator("pre,button,.kt-exec-step-label").count(),
+        0,
+      );
+      await editor.fill("Prepare a handoff");
+      await editor.press("Enter");
+      await replay
+        .getByRole("button", { name: "Approve", exact: true })
+        .waitFor();
+      assert.equal(await replay.locator(".kt-approval").count(), 1);
+      assert.equal(
+        await replay.locator('[data-status="awaiting-approval"]').count(),
+        0,
+      );
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await test("chat replay keeps one turn through approval, failure and interruption", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      prefs: DARK,
+    });
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByRole("textbox", { name: "Message assistant" });
+    const button = (name) => replay.getByRole("button", { name, exact: true });
+    page.setDefaultTimeout(5500);
+    try {
+      await editor.fill("Prepare a handoff");
+      await editor.press("Shift+Enter");
+      await editor.press("End");
+      await editor.press("Enter");
+      await button("Deny").click();
+      await replay.getByText(/No note was created/).waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      await replay.getByLabel("Scenario").selectOption("failure");
+      await editor.fill("Second request");
+      await editor.press("Enter");
+      await button("Retry").click();
+      await button("Approve").click();
+      await replay.getByText(/checklist for release day/).waitFor();
+      await replay.getByLabel("Scenario").selectOption("interrupted");
+      await editor.fill("Third request");
+      await editor.press("Enter");
+      await button("Resume").click();
+      await replay
+        .getByText(/checklist for release day/)
+        .nth(1)
+        .waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 3);
+      assert.equal(await replay.locator(".kt-msg.assistant").count(), 3);
+      await button("Reset").click();
+      await replay.getByText("What can I help with?").waitFor();
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("Conversation branches, approvals, feedback, copy, retry and edit stay controlled", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
@@ -975,7 +1263,7 @@ try {
 
     assert.equal(await branchSelect.innerText(), "main");
     assert.equal(await thread.locator(".kt-msg").count(), 2);
-    assert.equal(await assistant.locator("details.kt-tool-call").count(), 2);
+    assert.equal(await assistant.locator(".kt-activity-step").count(), 2);
     assert.equal(
       await assistant.getByRole("button", { name: "Approve" }).count(),
       1,
@@ -987,10 +1275,10 @@ try {
       .click();
     assert.equal(await branchSelect.innerText(), "Branch 1");
     await branchSelect.click();
-    assert.deepEqual(await page.getByRole("option").allInnerTexts(), [
-      "main",
-      "Branch 1",
-    ]);
+    assert.deepEqual(
+      await page.getByRole("listbox").getByRole("option").allInnerTexts(),
+      ["main", "Branch 1"],
+    );
     await page.keyboard.press("Escape");
     await waitStatus(thread, "Branched to Branch 1");
     assert.equal(await thread.locator(".kt-msg").count(), 2);
@@ -1088,19 +1376,12 @@ try {
     assert.equal((await activeInfo(page)).label, "Edit message");
     await waitStatus(thread, "Message updated");
 
-    // Tool disclosure works inside the thread.
-    const firstTool = thread
-      .locator(".kt-msg.assistant details.kt-tool-call")
-      .first();
-    assert(!(await firstTool.evaluate((el) => el.open)));
-    await firstTool.locator("summary").click();
-    assert(await firstTool.evaluate((el) => el.open));
-    assert(
-      (await firstTool.locator("pre").textContent()).includes(
-        "Nexus 1.4 blockers",
-      ),
-    );
-    await firstTool.locator("summary").click();
+    const activity = assistant.locator("details.kt-activity-group");
+    assert(!(await activity.evaluate((el) => el.open)));
+    await activity.locator("summary").click();
+    await activity.getByText("Read docs/release-notes.md").waitFor();
+    assert.equal(await activity.locator("pre").count(), 0);
+    await activity.locator("summary").click();
 
     // Branch 1 keeps the original user text and no regenerated badge.
     await pickOption(page, branchSelect, "Branch 1");
@@ -1292,28 +1573,16 @@ try {
       },
     });
     const thread = demo(page, "conversation");
-    const names = thread.locator(".kt-tool-name");
+    await thread.locator(".kt-activity-group-summary").click();
+    const names = thread.locator(".kt-activity-step .kt-exec-step-name");
     assert.equal(await names.count(), 2);
     for (const name of await names.all()) {
-      const lines = await name.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getClientRects().length;
-      });
-      assert.equal(
-        lines,
-        1,
-        `tool name should not break mid-word: ${await name.textContent()}`,
+      assert(
+        await name.evaluate(
+          (el) => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1,
+        ),
       );
     }
-    const summary = thread.locator(".kt-tool-summary").first();
-    const status = thread.locator(".kt-tool-status").first();
-    const summaryBox = await summary.boundingBox();
-    const statusBox = await status.boundingBox();
-    assert(
-      statusBox.x + statusBox.width <= summaryBox.x + summaryBox.width + 0.5,
-    );
-    assert(statusBox.y >= summaryBox.y - 0.5);
     const metrics = await pageMetrics(page);
     assert.equal(metrics.overflow, 0);
     assert.deepEqual(problems, []);

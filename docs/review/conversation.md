@@ -1,5 +1,72 @@
 # Chat, conversation and editor component review
 
+## Shared chat adoption (#40)
+
+Import from `@kasitek/design/chat` inside the existing DesignProvider. Keep
+`ChatComposer` for a text-only prompt. Use `ConversationComposer` for
+standard, agent, minimal or inline surfaces. Existing standalone pickers,
+message cards, traces and branch controls remain usable separately.
+
+For a new chat, put the editor in the `composer` prop of
+`ConversationLayout`. Set `active` from the presence of messages and keep
+the layout and composer mounted as the first message arrives. Use
+`embedded` in a narrow inspector or modal. Use a plain `Conversation`
+without its header inside the layout so there is one scrolling transcript.
+Give the enclosing application pane a bounded height. Leave scroll following
+to one owner. A reader who scrolls up should be able to finish reading
+before choosing Jump to latest.
+
+### Host responsibilities
+
+- Pass draft text in `value` and apply `onChange` immediately. Accept a
+  message in `onSend`, clear the draft only after acceptance and retain it
+  on failure. Set `sending` while awaiting acceptance, then `streaming`
+  during generation. Use `onStop` and `stopping` for cancellation. Supply
+  `error` and `onRetry` for recoverable send errors.
+- Supply `models`, `model`, `onModelChange` and, where supported,
+  `effort` and `onEffortChange`. Populate each model’s `efforts` from
+  its actual capabilities. Omit unsupported controls. The host owns
+  pagination, account permissions, fetching and model persistence.
+- Handle file selection, drop and paste in `onAttach`. Validate files
+  before upload, keep stable IDs in `attachments`, update progress and
+  handle cancel, retry and removal. Opt in to `allowAttachmentOnly` only
+  if the destination supports it. Release preview URLs when unused.
+- Supply `voice` only when available. The host requests permission, records,
+  stops, transcribes and inserts the transcript into the current draft.
+  The Hub simulates this locally. It never opens the microphone.
+- Use stable message and step IDs. Apply each incoming event to the same
+  turn, deduplicate replays before rendering and pass only sanitized
+  public summaries to `ExecutionActivity`. Use `parentId` for nested work.
+  Chat shows actions and status. It ignores step inputs, outputs, metadata
+  and diagnostic logs. Render findings in the assistant message and reserve
+  sanitized payload inspection for `ExecutionTrace`.
+  Supply elapsed time only when measured. Keep the live status short,
+  announcing changes of phase rather than every partial token.
+- Provide `ToolApproval` with the requested action, context and explicit
+  approve and deny callbacks. The host enforces authorization, controls
+  pending and failure states and reconciles retries before resuming.
+
+### Hub walkthrough
+
+Open Components → Conversation. Automatic mode uses local examples. Try
+“Hi” for a direct reply, “Summarize the reports” for a collapsible activity
+summary, and “Check the calendar” for a read-only lookup. For an action,
+choose “Prepare a handoff” and add a second line with
+Shift+Enter, attach an image under 5 MB, and wait for the local progress
+indicator. Expand and collapse the editor. Choose a model and a supported
+effort, then send. Check the same editor docks below the conversation.
+Approve the handoff and watch the text arrive. Try Deny on a second turn.
+Select Tool failure and retry, then Interruption and resume. Each recovery
+should finish the same turn. Reset clears the local session.
+
+Try Narrow and In dialog. On desktop, Enter sends, Shift+Enter inserts a
+line and composition keys must finish input before submission. On a touch
+keyboard use Send explicitly. Escape closes the innermost picker before
+collapsing the expanded editor. Check that the last model result remains
+reachable and that input focus survives the transition.
+
+## Earlier review
+
 Scope: `packages/design/src/chat.tsx`, `conversation.{tsx,css}`,
 `editor.{tsx,css}`, the conversation/editor/resource demos in
 `apps/site/src/{conversation,editor,resources}.tsx`, and
@@ -57,3 +124,31 @@ Run from the isolated copy after `npm run build`:
 - `node tests/resources.mjs` — 15/15 passed.
 - `node tests/analytics.mjs` — 10/10 passed.
 - `node scripts/quality/check-design.mjs` — passed.
+
+## Issue #40 visual evidence
+
+Captured from the standard composer and Conversation simulation in dark mode.
+
+| Viewport | Original composer | Updated composer | Empty chat |
+| --- | --- | --- | --- |
+| Desktop | [Before](chat-40/before-1320.png) | [After](chat-40/after-1320.png) | [New chat](chat-40/chat-1320.png) |
+| Mobile | [Before](chat-40/before-390.png) | [After](chat-40/after-390.png) | [New chat](chat-40/chat-390.png) |
+
+The focused Chromium checks cover the composer variants, touch emulation,
+expanded editing, dialog clipping, reasoning selection, replay and scroll
+following. The Hub fit 320, 390, 768, 1320 and 1440 CSS pixels. Physical
+mobile keyboards and screen reader output still need manual review.
+
+Verification on source 316f2f9 used the package and Hub build, design compliance,
+and the conversation browser suite with focused reruns of changed assertions.
+All 18 behavior checks passed across those runs. They cover existing variants,
+IME, touch Enter, expanded editor selection and file preservation, reasoning
+keyboard selection, model sheet reachability in a short dialog, replay
+approval/denial/retry/resume, and reading position while output grows.
+The added reasoning test initially selected GPT-5 mini through a broad search;
+the corrected search selects GPT-5.1 before checking its advertised effort.
+
+Broad unrelated suites, package budgets and automated accessibility baselines
+were not rerun. Physical mobile keyboards, screen reader announcements and
+200% browser zoom remain unverified. Issue #40 keeps those combined acceptance
+items open. Screenshots illustrate the implementation, not device certification.

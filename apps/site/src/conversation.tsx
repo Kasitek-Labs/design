@@ -1,7 +1,16 @@
 import { Markdown } from "@kasitek/design/editor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Switch } from "@kasitek/design";
 import {
+  advance,
+  retry,
+  startTurn,
+  type Scenario,
+  type Turn,
+} from "./chat-replay";
+import { Badge, Button, Switch, Modal, NativeSelect } from "@kasitek/design";
+import {
+  ExecutionActivity,
+  ConversationLayout,
   AttachmentList,
   ContextPicker,
   Conversation,
@@ -513,6 +522,7 @@ function useComposerDemo(mode: ComposerMode) {
     cancelVoice,
     insertVoice,
     attachments,
+    setAttachments,
     addFiles,
     removeAttachment,
     send,
@@ -1140,6 +1150,339 @@ function initialBranches(): DemoBranch[] {
   ];
 }
 
+const replayModels: readonly ModelOption[] = models.map((model) =>
+  model.id === "gpt5"
+    ? {
+        ...model,
+        efforts: ["Low", "Medium", "High"].map((label) => ({
+          id: label.toLowerCase(),
+          label,
+        })),
+      }
+    : model,
+);
+
+function ChatReplay() {
+  const demo = useComposerDemo("agent");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [scenario, setScenario] = useState<Scenario>("auto");
+  const [layout, setLayout] = useState<"full" | "narrow" | "modal">("full");
+  const [effort, setEffort] = useState("medium");
+  const [voice, setVoice] = useState<
+    "idle" | "permission-pending" | "recording" | "processing"
+  >("idle");
+  const [attachmentError, setAttachmentError] = useState("");
+  const { attachments, setAttachments } = demo;
+  const uploading = attachments.some((file) => file.status === "uploading");
+  useEffect(() => {
+    if (!uploading) return;
+    const timer = window.setInterval(
+      () =>
+        setAttachments((items) =>
+          items.map((file) => {
+            if (file.status !== "uploading") return file;
+            const progress = (file.progress ?? 0) + 20;
+            return {
+              ...file,
+              progress,
+              status: progress === 100 ? "ready" : "uploading",
+            };
+          }),
+        ),
+      200,
+    );
+    return () => window.clearInterval(timer);
+  }, [uploading, setAttachments]);
+  useEffect(() => {
+    if (voice !== "permission-pending" && voice !== "processing") return;
+    const timer = window.setTimeout(() => {
+      if (voice === "permission-pending") {
+        demo.startVoice();
+        setVoice("recording");
+      } else {
+        demo.insertVoice();
+        setVoice("idle");
+      }
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [voice]);
+  const current = turns.at(-1);
+  const running =
+    current?.phase === "searching" || current?.phase === "writing";
+  const waiting = current?.phase === "approval";
+
+  function update(id: string, change: (turn: Turn) => Turn) {
+    setTurns((items) =>
+      items.map((item) => (item.id === id ? change(item) : item)),
+    );
+  }
+  useEffect(() => {
+    if (!running || !current) return;
+    const timer = window.setTimeout(
+      () => update(current.id, advance),
+      current.phase === "searching" ? 900 : 75,
+    );
+    return () => window.clearTimeout(timer);
+  }, [current, running]);
+
+  const messages = turns.flatMap((turn): ConversationMessage[] => {
+    const { id, phase, text } = turn;
+    const last = id === current?.id;
+    const pending = phase === "approval";
+    const stopped = phase === "stopped";
+    const failed = phase === "failed";
+    const denied = phase === "denied";
+    const searching = phase === "searching";
+    const decide = (allowed: boolean) =>
+      update(id, (item) =>
+        item.phase === "approval"
+          ? { ...item, phase: allowed ? "writing" : "denied" }
+          : item,
+      );
+    return [
+      {
+        id: id + "-request",
+        role: "user",
+        content: turn.prompt,
+        attachments: turn.attachments,
+      },
+      {
+        id,
+        role: "assistant",
+        content: (
+          <>
+            {turn.path !== "chat" && !failed && !(stopped && !text) && (
+              <ExecutionActivity
+                steps={[
+                  ...(turn.path === "calendar"
+                    ? []
+                    : ["engineering", "QA", "operations"].map((team) => ({
+                        id: team,
+                        name: searching
+                          ? `Reading ${team} report…`
+                          : `Read ${team} report`,
+                        status: searching
+                          ? ("running" as const)
+                          : ("success" as const),
+                      }))),
+                  ...(turn.path === "reports"
+                    ? []
+                    : [
+                        {
+                          id: "calendar",
+                          name: searching
+                            ? "Checking availability…"
+                            : "Checked release calendar",
+                          status: searching
+                            ? ("running" as const)
+                            : ("success" as const),
+                        },
+                      ]),
+                ]}
+                completedSummary={() =>
+                  turn.path === "calendar"
+                    ? "Checked release calendar"
+                    : turn.path === "reports"
+                      ? "Reviewed 3 reports"
+                      : "Reviewed 3 reports and checked the calendar"
+                }
+              />
+            )}
+            {pending && (
+              <ToolApproval
+                title="Create a release handoff?"
+                detail="Save a private note with the three reports and Friday’s release checklist."
+                onApprove={() => decide(true)}
+                onDeny={() => decide(false)}
+              />
+            )}
+            {text && <Markdown source={text} />}
+            {denied && <p>Skipped the handoff. No note was created.</p>}
+            {(failed || stopped) && (
+              <div role="status">
+                {failed
+                  ? "Couldn’t read the reports."
+                  : "Response interrupted."}
+                {last && (
+                  <Button onClick={() => update(id, retry)}>
+                    {failed ? "Retry" : "Resume"}
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        ),
+      },
+    ];
+  });
+
+  const composer = (
+    <ConversationComposer
+      label="Message assistant"
+      placeholder="Ask anything…"
+      value={demo.draft}
+      onChange={demo.setDraft}
+      models={replayModels}
+      effort={effort}
+      onEffortChange={setEffort}
+      model={demo.model}
+      onModelChange={demo.setModel}
+      attachments={demo.attachments}
+      allowAttachmentOnly
+      onAttach={(files) => {
+        const accepted = files.filter((file) => file.size <= 5 * 1024 * 1024);
+        setAttachmentError(
+          accepted.length === files.length
+            ? ""
+            : "Choose files under 5 MB for this demo.",
+        );
+        demo.addFiles(accepted);
+        setAttachments((items) =>
+          items.map((file) =>
+            file.status ? file : { ...file, status: "uploading", progress: 0 },
+          ),
+        );
+      }}
+      attachmentError={attachmentError}
+      onDismissAttachmentError={() => setAttachmentError("")}
+      onCancelAttachment={demo.removeAttachment}
+      onRemoveAttachment={demo.removeAttachment}
+      voice={{
+        state: voice,
+        recording: voice === "recording",
+        seconds: demo.voiceSeconds,
+        onStart: () => setVoice("permission-pending"),
+        onStop: () => setVoice("processing"),
+        onCancel: () => {
+          setVoice("idle");
+          demo.cancelVoice();
+        },
+        onInsert: () => setVoice("processing"),
+      }}
+      disabled={waiting}
+      streaming={running}
+      onStop={() =>
+        current &&
+        update(current.id, (item) =>
+          item.phase === "searching" || item.phase === "writing"
+            ? { ...item, resumeFrom: item.phase, phase: "stopped" }
+            : item,
+        )
+      }
+      onSend={(message) => {
+        if (running || waiting) return;
+        setTurns((items) => [
+          ...items,
+          startTurn(String(items.length + 1), message, attachments, scenario),
+        ]);
+        demo.setDraft("");
+        demo.attachments.forEach((file) => demo.removeAttachment(file.id));
+      }}
+    />
+  );
+  const chat = (
+    <Conversation
+      variant="plain"
+      header={false}
+      branches={[{ id: "main", label: "Main", messages }]}
+      activeBranch="main"
+    />
+  );
+  const surface = (
+    <div
+      style={{
+        maxWidth: layout === "narrow" ? 340 : undefined,
+        marginInline: "auto",
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
+      <ConversationLayout
+        label="Release assistant"
+        heading="What can I help with?"
+        suggestions={
+          scenario === "auto"
+            ? [
+                "Summarize the reports",
+                "Check the calendar",
+                "Prepare a handoff",
+              ].map((label) => ({
+                label,
+                onSelect: () => demo.setDraft(label),
+              }))
+            : undefined
+        }
+        active={turns.length > 0}
+        embedded={layout !== "full"}
+        status={waiting ? "Approval required" : running ? "Working" : undefined}
+        composer={composer}
+      >
+        {turns.length > 0 && chat}
+      </ConversationLayout>
+    </div>
+  );
+  return (
+    <section
+      data-demo="chat-replay"
+      className="stack"
+      aria-label="Interactive chat"
+    >
+      <div className="kt-chat-demo-head">
+        <Badge>Simulation</Badge>
+        <div style={{ maxWidth: "100%" }}>
+          <NativeSelect
+            aria-label="Scenario"
+            value={scenario}
+            onChange={(event) => setScenario(event.target.value as Scenario)}
+          >
+            <option value="auto">Automatic</option>
+            <option value="approval">Approval</option>
+            <option value="failure">Tool failure</option>
+            <option value="interrupted">Interruption</option>
+          </NativeSelect>
+        </div>
+        <Button
+          onClick={() => setLayout(layout === "narrow" ? "full" : "narrow")}
+        >
+          {layout === "narrow" ? "Full width" : "Narrow"}
+        </Button>
+        <Button onClick={() => setLayout("modal")}>In dialog</Button>
+        <Button
+          onClick={() => {
+            setTurns([]);
+            setEffort("medium");
+            demo.setModel("gpt5");
+            setVoice("idle");
+            setAttachmentError("");
+            demo.cancelVoice();
+            demo.setDraft("");
+            demo.attachments.forEach((file) => demo.removeAttachment(file.id));
+            setScenario("auto");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      {layout === "modal" ? (
+        <Modal open title="Assistant" onClose={() => setLayout("full")}>
+          {surface}
+        </Modal>
+      ) : (
+        surface
+      )}
+    </section>
+  );
+}
+
+function ConversationExamples() {
+  return (
+    <div className="stack">
+      <ChatReplay />
+      <ConversationDemo />
+    </div>
+  );
+}
+
 function ConversationDemo() {
   const [branches, setBranches] = useState<DemoBranch[]>(initialBranches);
   const [active, setActive] = useState("main");
@@ -1326,22 +1669,15 @@ function ConversationDemo() {
       };
       if (message.role === "assistant") {
         view.tools = (
-          <>
-            <ToolCall
-              icon={<Search aria-hidden />}
-              name="search_workspace"
-              summary="Search workspace for “release blockers”"
-              input={'{"query":"Nexus 1.4 blockers","scope":"projects"}'}
-              result="2 open items · deploy/preview cache retry, staging billing flag"
-            />
-            <ToolCall
-              icon={<FileText aria-hidden />}
-              name="read_file"
-              summary="Read docs/release-notes.md"
-              input={'{"path":"docs/release-notes.md"}'}
-              result="Nexus 1.4 · 14 lines read"
-            />
-          </>
+          <ExecutionActivity
+            steps={[
+              { id: "search", name: "Searched workspace for release blockers" },
+              { id: "notes", name: "Read docs/release-notes.md" },
+            ]}
+            completedSummary={() =>
+              "Searched workspace and reviewed release notes"
+            }
+          />
         );
         if (message.approval) {
           const approval = message.approval;
@@ -1670,6 +2006,16 @@ export const conversationSpecs: ComponentSpec[] = [
         notes: "Inline alert with retry and dismiss actions",
       },
       {
+        name: "expandable / expanded / onExpandedChange",
+        type: "boolean / boolean / (open: boolean) => void",
+        notes: "Allow expanded editing, optionally controlled by the host.",
+      },
+      {
+        name: "effort / onEffortChange",
+        type: "string / (id: string) => void",
+        notes: "Use the selected model’s supported reasoning levels.",
+      },
+      {
         name: "label / placeholder / maxHeight",
         type: "string / string / number",
         defaultValue: "'Message' / — / 132",
@@ -1691,6 +2037,14 @@ export const conversationSpecs: ComponentSpec[] = [
   value={draft}
   onChange={setDraft}
   onSend={send}
+  streaming={streaming}
+  onStop={stop}
+  attachments={files}
+  onAttach={addFiles}
+  onRemoveAttachment={removeFile}
+  voice={voice}
+  effort={effort}
+  onEffortChange={setEffort}
   models={models}
   model={model}
   onModelChange={setModel}
@@ -1800,6 +2154,8 @@ export const conversationSpecs: ComponentSpec[] = [
   models={models}
   value={model}
   onChange={setModel}
+  effort={effort}
+  onEffortChange={setEffort}
   label="Model"
   searchPlaceholder="Search models…"
 />`,
@@ -2115,7 +2471,7 @@ import { Markdown } from '@kasitek/design/editor'
   onFeedback={setFeedback}
   onBranch={branch}
 >
-  <Markdown>{text}</Markdown>
+  <Markdown source={text}/>
 </MessageBubble>`,
   },
   {
@@ -2247,7 +2603,7 @@ import { Markdown } from '@kasitek/design/editor'
         ),
       },
     ],
-    demo: ConversationDemo,
+    demo: ConversationExamples,
     props: [
       {
         name: "title / icon / badge",
@@ -2285,9 +2641,17 @@ import { Markdown } from '@kasitek/design/editor'
       "Branch selection uses the shared Select listbox; each branch owns independent messages and approvals.",
       "Every message action is a controlled callback, so copy, retry, edit, feedback and branching stay with the product.",
     ],
-    code: `import { Conversation } from '@kasitek/design/chat'
+    code: `import { Conversation, ConversationLayout } from '@kasitek/design/chat'
 
+<ConversationLayout
+  heading="What can I help with?"
+  active={messages.length > 0}
+  composer={composer}
+  status={status}
+>
 <Conversation
+  variant="plain"
+  header={false}
   title="Release blockers"
   branches={branches}
   activeBranch={active}
@@ -2300,7 +2664,7 @@ import { Markdown } from '@kasitek/design/editor'
   onEditChange={changeEdit}
   onEditSave={saveEdit}
   onEditCancel={cancelEdit}
-  status={status}
-/>`,
+/>
+</ConversationLayout>`,
   },
 ];
