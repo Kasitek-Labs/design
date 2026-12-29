@@ -302,4 +302,45 @@ check("ConversationLayout styles default MessageBubble chrome via .kt-conv-layou
   assert.match(html, /<div class="kt-msg-top"><b data-default="true">/);
 });
 
+check("ExecutionActivity renders thinking without heading and supports pinErrors", () => {
+  const liveThinking = inProvider(
+    h(ExecutionActivity, {
+      steps: [],
+      live: true,
+      thinking: "Checking the schema first.",
+    }),
+  );
+  assert.match(liveThinking, /class="kt-activity-thinking kt-activity-thinking-live">Checking the schema first\.<\/div>/);
+  assert.doesNotMatch(liveThinking, /No activity yet\.|Thought:|Thinking:|<details/);
+
+  const doneThinking = inProvider(
+    h(ExecutionActivity, {
+      steps: [],
+      open: true,
+      thinking: "Reviewed the schema.",
+    }),
+  );
+  assert.match(doneThinking, /<details[^>]*>[\s\S]*class="kt-activity-thinking">Reviewed the schema\.<\/div>[\s\S]*<\/details>/);
+  assert.doesNotMatch(doneThinking, /kt-activity-thinking-live|Thought:|Thinking:|No activity yet\./);
+
+  const stepList = [
+    { id: "ok", name: "Read file", status: "success" },
+    { id: "err", name: "Run query", status: "error", error: "Timeout" },
+    { id: "run", name: "Retry query", status: "running" },
+  ];
+  const pinned = inProvider(h(ExecutionActivity, { steps: stepList, open: true }));
+  const pinnedParts = pinned.split("<details");
+  assert.match(pinnedParts[0], /data-step-id="err"/);
+  assert.match(pinnedParts[0], /data-step-id="run"/);
+  assert.doesNotMatch(pinnedParts[1], /data-step-id="err"/);
+
+  const unpinned = inProvider(
+    h(ExecutionActivity, { steps: stepList, open: true, pinErrors: false }),
+  );
+  const unpinnedParts = unpinned.split("<details");
+  assert.doesNotMatch(unpinnedParts[0], /data-step-id="err"/);
+  assert.match(unpinnedParts[0], /data-step-id="run"/);
+  assert.match(unpinnedParts[1], /class="kt-exec-steps kt-activity-completed"[\s\S]*data-step-id="err"/);
+});
+
 console.log(`\n[chat-seam] ${checks.length} checks passed`);

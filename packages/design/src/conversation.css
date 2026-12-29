@@ -3547,6 +3547,20 @@ button.kt-msg-file {
   color: var(--kt-muted);
   font-size: var(--kt-caption);
 }
+.kt-activity-thinking {
+  margin: 4px 0 8px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--kt-line);
+  color: var(--kt-ink-3, var(--kt-muted));
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.kt-activity-thinking-live {
+  max-height: 160px;
+}
 .kt-exec-step-details {
   display: grid;
   gap: 6px;

@@ -5267,6 +5267,10 @@ export interface ExecutionActivityProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Optional muted thinking text rendered without a heading (live above steps; finished inside details). */
+  thinking?: ReactNode;
+  /** Pin settled failure steps ("error", "denied", "cancelled", "blocked") above the collapsed group. */
+  pinErrors?: boolean;
   /** Show a loading state inside the expandable group (e.g. lazy-loaded historical details). */
   loading?: boolean;
   loadingText?: ReactNode;
@@ -5284,6 +5288,14 @@ export interface ExecutionActivityProps {
 }
 
 const ACTIVITY_COMPLETED = new Set<ExecutionStepStatus>(["success", "skipped"]);
+const ACTIVITY_SETTLED_ALL = new Set<ExecutionStepStatus>([
+  "success",
+  "skipped",
+  "error",
+  "denied",
+  "cancelled",
+  "blocked",
+]);
 
 export function ExecutionActivity({
   steps,
@@ -5303,6 +5315,8 @@ export function ExecutionActivity({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  thinking,
+  pinErrors = true,
   loading = false,
   loadingText,
   summaryContent,
@@ -5329,11 +5343,12 @@ export function ExecutionActivity({
       : "Activity");
 
   const completed: ExecutionStep[] = [];
+  const settledStatuses = pinErrors ? ACTIVITY_COMPLETED : ACTIVITY_SETTLED_ALL;
   // A settled parent can still have a running or blocked child.
   const collect = (nodes: readonly ExecutionStepNode[]): ExecutionStepNode[] => {
     const visible: ExecutionStepNode[] = [];
     for (const {step,children} of nodes) {
-      if (ACTIVITY_COMPLETED.has(step.status ?? "success")) {
+      if (settledStatuses.has(step.status ?? "success")) {
         completed.push(step);
         visible.push(...collect(children));
       } else {
@@ -5507,9 +5522,11 @@ export function ExecutionActivity({
     `${completed.length} ${completed.length === 1 ? "step" : "steps"} completed${
       elapsed ? ` · ${elapsed}` : ""
     }`;
+  const hasThinking = thinking != null && thinking !== false && thinking !== "";
   const showHead = title != null || description != null || actions != null;
   const showSummaryGroup =
     completed.length > 0 ||
+    (!live && hasThinking) ||
     (completedSummary != null &&
       (loading || onOpenChange != null || summaryContent != null));
   const toggleGroup = (event: ReactMouseEvent<HTMLElement>) => {
@@ -5551,8 +5568,13 @@ export function ExecutionActivity({
           />
         </div>
       ) : null}
-      {stepItems.length || showSummaryGroup ? (
+      {stepItems.length || showSummaryGroup || hasThinking ? (
         <>
+          {live && hasThinking ? (
+            <div className="kt-activity-thinking kt-activity-thinking-live">
+              {thinking}
+            </div>
+          ) : null}
           {visibleTree.length ? (
             <ol className="kt-exec-steps" aria-label={`${labelText} steps`}>
               {visibleTree.map((node) => renderNode(node, 0))}
@@ -5583,6 +5605,9 @@ export function ExecutionActivity({
                     </div>
                   ) : (
                     <>
+                      {!live && hasThinking ? (
+                        <div className="kt-activity-thinking">{thinking}</div>
+                      ) : null}
                       {summaryContent}
                       {completed.length ? (
                         <ol
