@@ -747,6 +747,49 @@ try {
     await context.close();
   });
 
+  await test("AccountMenu: detailed and avatar triggers, avatar image and narrow placement", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/account-menu",
+      width: 390,
+      height: 844,
+    });
+    const demo = demoOf(page);
+    const detailed = demo.getByRole("button", { name: "Workspace account" });
+    await detailed.waitFor();
+    assert.equal(await detailed.getAttribute("data-variant"), "detailed");
+    assert.equal((await detailed.innerText()).includes("lerato@example.com"), true);
+    assert.equal(await detailed.locator("img.kt-account-avatar-img").count(), 1);
+
+    await detailed.click();
+    const menu = page.getByRole("menu");
+    await menu.waitFor();
+    const box = await menu.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 390, `menu fits viewport: ${JSON.stringify(box)}`);
+    assert.equal(await menu.locator("img.kt-account-avatar-img").count(), 1);
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+
+    const avatarTrigger = demo.getByRole("button", { name: "Account", exact: true });
+    assert.equal(await avatarTrigger.getAttribute("data-variant"), "avatar");
+    // Simulate broken avatar image load and verify initials fallback.
+    await avatarTrigger.locator("img.kt-account-avatar-img").evaluate((img) => {
+      img.dispatchEvent(new Event("error"));
+    });
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('button[aria-label="Account"] .kt-account-avatar')
+          ?.textContent?.trim() === "AS",
+    );
+    await avatarTrigger.click();
+    await page.getByRole("menu").waitFor();
+    await page.keyboard.press("Escape");
+    await waitForMenuClosed(page);
+
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
   await test("ServerSwitcher: status labels, keyboard selection, manage action and focus return", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/server-switcher",

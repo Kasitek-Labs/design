@@ -43,6 +43,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { Button, IconButton, Input } from "./primitives.js";
+import { useDesignRuntime } from "./provider.js";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -170,6 +171,7 @@ function MenuSurface({
   className,
   children,
 }: MenuSurfaceProps) {
+  const runtime = useDesignRuntime();
   const menuRef = useRef<HTMLDivElement>(null);
   const [layer, setLayer] = useState<ProviderLayer | null>(null);
   const closeRef = useRef(onClose);
@@ -331,7 +333,7 @@ function MenuSurface({
     >
       {children(close)}
     </div>,
-    document.body,
+    runtime.portalContainer ?? document.body,
   );
 }
 
@@ -1140,6 +1142,7 @@ export interface AccountUser {
   email?: string;
   initials?: string;
   role?: string;
+  avatarUrl?: string | null;
 }
 
 export interface AccountMenuItem {
@@ -1162,7 +1165,52 @@ export interface AccountMenuProps extends Omit<
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   label?: string;
+  triggerLabel?: string;
+  triggerVariant?: "compact" | "detailed" | "avatar";
   align?: "start" | "end";
+}
+
+function safeAvatarUrl(value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+  const src = value.trim();
+  if (!src || src.includes("\\") || src.startsWith("//")) return undefined;
+  if (src.startsWith("/")) return src;
+  if (/^https?:\/\//i.test(src)) return src;
+  if (/^data:image\/(?:png|jpe?g|gif|webp|avif);/i.test(src)) return src;
+  if (/^blob:/i.test(src)) return src;
+  return undefined;
+}
+
+function AccountAvatar({
+  src,
+  fallback,
+  className,
+}: {
+  src?: string;
+  fallback: string;
+  className: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  return (
+    <span className={className} aria-hidden="true">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="kt-account-avatar-img"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        fallback
+      )}
+    </span>
+  );
 }
 
 export function AccountMenu({
@@ -1172,6 +1220,8 @@ export function AccountMenu({
   open: openProp,
   onOpenChange,
   label = "Account menu",
+  triggerLabel,
+  triggerVariant = "compact",
   align = "start",
   className,
   ...rest
@@ -1181,6 +1231,9 @@ export function AccountMenu({
   const focusRef = useRef<"first" | "last">("first");
   const menuId = useId();
   const avatar = user.initials ?? initials(user.name);
+  const avatarSrc = safeAvatarUrl(user.avatarUrl);
+  const accessibleTriggerLabel = triggerLabel ?? `${label}: ${user.name}`;
+  const detail = user.email ?? user.role;
 
   return (
     <div {...rest} className={classes("kt-account-wrap", className)}>
@@ -1188,11 +1241,12 @@ export function AccountMenu({
         ref={triggerRef}
         type="button"
         className="kt-account-trigger"
+        data-variant={triggerVariant}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`${label}: ${user.name}`}
-        title={`${label}: ${user.name}`}
+        aria-label={accessibleTriggerLabel}
+        title={accessibleTriggerLabel}
         onClick={() => {
           focusRef.current = "first";
           setOpen(!open);
@@ -1205,11 +1259,25 @@ export function AccountMenu({
           }
         }}
       >
-        <span className="kt-account-avatar" aria-hidden="true">
-          {avatar}
-        </span>
-        <span className="kt-account-name">{user.name}</span>
-        <ChevronsUpDown className="kt-switcher-chevron" aria-hidden="true" />
+        <AccountAvatar
+          src={avatarSrc}
+          fallback={avatar}
+          className="kt-account-avatar"
+        />
+        {triggerVariant === "detailed" ? (
+          <>
+            <span className="kt-account-meta">
+              <span className="kt-account-name">{user.name}</span>
+              {detail && <span className="kt-account-detail">{detail}</span>}
+            </span>
+            <ChevronsUpDown className="kt-switcher-chevron" aria-hidden="true" />
+          </>
+        ) : triggerVariant === "compact" ? (
+          <>
+            <span className="kt-account-name">{user.name}</span>
+            <ChevronsUpDown className="kt-switcher-chevron" aria-hidden="true" />
+          </>
+        ) : null}
       </button>
       <MenuSurface
         id={menuId}
@@ -1222,13 +1290,16 @@ export function AccountMenu({
         triggerRef={triggerRef}
         align={align}
         initialFocus={focusRef}
+        className="kt-account-menu"
       >
         {(close) => (
           <>
             <div className="kt-menu-account" role="presentation">
-              <span className="kt-menu-account-avatar" aria-hidden="true">
-                {avatar}
-              </span>
+              <AccountAvatar
+                src={avatarSrc}
+                fallback={avatar}
+                className="kt-menu-account-avatar"
+              />
               <span className="kt-menu-account-meta">
                 <span className="kt-menu-account-name">{user.name}</span>
                 {(user.email || user.role) && (

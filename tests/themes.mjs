@@ -394,12 +394,18 @@ try {
         accent: "teal",
         density: "comfortable",
       });
-      const contrast = page.getByRole("combobox", { name: "Contrast" });
-      const motion = page.getByRole("combobox", { name: "Motion" });
-      assert.equal(await contrast.innerText(), "System");
-      assert.equal(await motion.innerText(), "System");
+      const contrast = page.getByRole("group", { name: "Contrast" });
+      const motion = page.getByRole("group", { name: "Motion" });
+      assert.equal(
+        await contrast.getByRole("button", { name: "System", exact: true }).getAttribute("aria-pressed"),
+        "true",
+      );
+      assert.equal(
+        await motion.getByRole("button", { name: "System", exact: true }).getAttribute("aria-pressed"),
+        "true",
+      );
 
-      await pickOption(page, contrast, "High");
+      await contrast.getByRole("button", { name: "High", exact: true }).click();
       assert.equal(await hub.getAttribute("data-contrast"), "high");
       assert.equal(
         await hub.evaluate((node) =>
@@ -412,7 +418,7 @@ try {
         "rgb(255, 255, 255)",
       );
 
-      await pickOption(page, motion, "Reduced");
+      await motion.getByRole("button", { name: "Reduced", exact: true }).click();
       assert.equal(await hub.getAttribute("data-motion"), "reduce");
       assert.equal(
         await page
@@ -426,24 +432,36 @@ try {
       assert.equal(await hub.getAttribute("data-contrast"), "high");
       assert.equal(await hub.getAttribute("data-motion"), "reduce");
       assert.equal(
-        await page.getByRole("combobox", { name: "Contrast" }).innerText(),
-        "High",
+        await page
+          .getByRole("group", { name: "Contrast" })
+          .getByRole("button", { name: "High", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
       );
       assert.equal(
-        await page.getByRole("combobox", { name: "Motion" }).innerText(),
-        "Reduced",
+        await page
+          .getByRole("group", { name: "Motion" })
+          .getByRole("button", { name: "Reduced", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
       );
 
       await page.getByRole("button", { name: "Reset to defaults" }).click();
       assert.equal(await hub.getAttribute("data-contrast"), null);
       assert.equal(await hub.getAttribute("data-motion"), null);
       assert.equal(
-        await page.getByRole("combobox", { name: "Contrast" }).innerText(),
-        "System",
+        await page
+          .getByRole("group", { name: "Contrast" })
+          .getByRole("button", { name: "System", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
       );
       assert.equal(
-        await page.getByRole("combobox", { name: "Motion" }).innerText(),
-        "System",
+        await page
+          .getByRole("group", { name: "Motion" })
+          .getByRole("button", { name: "System", exact: true })
+          .getAttribute("aria-pressed"),
+        "true",
       );
       assert.deepEqual(problems, []);
     } finally {

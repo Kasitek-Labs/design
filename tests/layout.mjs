@@ -1381,11 +1381,10 @@ try {
     assert(await decrease.isDisabled());
     await increase.click();
     assert.equal((await output.textContent()).trim(), "12 px");
-    await pickOption(
-      page,
-      page.getByRole("combobox", { name: "Density" }),
-      "Comfortable",
-    );
+    await page
+      .getByRole("group", { name: "Density" })
+      .getByRole("button", { name: "Comfortable", exact: true })
+      .click();
     await page.waitForFunction((key) => {
       const stored = JSON.parse(localStorage.getItem(key) ?? "null");
       return (
@@ -1426,24 +1425,18 @@ try {
     });
     await gotoDemo(page, "preferences", "Appearance settings");
     const values = await page
-      .locator('[data-demo="preferences"] .kt-select-value')
+      .locator(
+        '[data-demo="preferences"] .kt-preferences button.kt-mode-card, [data-demo="preferences"] .kt-preferences button.kt-accent-swatch, [data-demo="preferences"] .kt-preferences button.kt-segmented-btn',
+      )
       .evaluateAll((nodes) =>
-        nodes.map((node) => {
-          const style = getComputedStyle(node);
-          return {
-            text: node.textContent.trim(),
-            whiteSpace: style.whiteSpace,
-            clipped: node.scrollWidth > node.clientWidth + 1,
-          };
-        }),
+        nodes.map((node) => ({
+          text: node.textContent.trim(),
+          clipped: node.scrollWidth > node.clientWidth + 1,
+        })),
       );
+    assert(values.length >= 15, `expected preference buttons, got ${values.length}`);
     for (const value of values) {
       assert.equal(value.clipped, false, `${value.text} is clipped`);
-      assert.equal(
-        value.whiteSpace,
-        "normal",
-        `${value.text} should wrap instead of clipping`,
-      );
     }
     const demo = await demoOverflow(page, "preferences");
     assert(

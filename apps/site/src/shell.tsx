@@ -309,6 +309,8 @@ function ProductSwitcherDemo() {
 
 function AccountMenuDemo() {
   const [action, setAction] = useState("No action yet");
+  const avatarDataUrl =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
   return (
     <Card className="stack">
@@ -318,9 +320,32 @@ function AccountMenuDemo() {
         </Text>
         <Badge>{action}</Badge>
       </div>
-      <div style={{ width: "100%", maxWidth: "16rem" }}>
+      <div className="stack" style={{ width: "100%", maxWidth: "16rem" }}>
         <AccountMenu
           user={{ name: "Enoch Chirima", email: "enoch@example.com" }}
+          items={accountItems}
+          onAction={(id) => setAction(`Action: ${id}`)}
+        />
+        <AccountMenu
+          user={{
+            name: "Lerato Kgosi",
+            email: "lerato@example.com",
+            avatarUrl: avatarDataUrl,
+          }}
+          triggerVariant="detailed"
+          triggerLabel="Workspace account"
+          items={accountItems}
+          onAction={(id) => setAction(`Action: ${id}`)}
+        />
+        <AccountMenu
+          user={{
+            name: "Ari Smith",
+            email: "ari@example.com",
+            avatarUrl: avatarDataUrl,
+          }}
+          triggerVariant="avatar"
+          triggerLabel="Account"
+          align="end"
           items={accountItems}
           onAction={(id) => setAction(`Action: ${id}`)}
         />
@@ -870,7 +895,7 @@ import { ProductMark } from '@kasitek/design/brand'
       {
         name: "user",
         type: "AccountUser",
-        notes: "Name, optional email, role and initials",
+        notes: "Name, optional email, role, initials and avatarUrl",
       },
       {
         name: "items",
@@ -888,9 +913,9 @@ import { ProductMark } from '@kasitek/design/brand'
         notes: "Optional controlled menu visibility",
       },
       {
-        name: "label / align",
-        type: "string / 'start' | 'end'",
-        notes: "Accessible trigger prefix and menu alignment",
+        name: "label / triggerLabel / triggerVariant / align",
+        type: "string / string / 'compact' | 'detailed' | 'avatar' / 'start' | 'end'",
+        notes: "Accessible names, trigger layout and menu alignment",
       },
     ],
     accessibility: [
