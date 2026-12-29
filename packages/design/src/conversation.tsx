@@ -579,7 +579,7 @@ export function ModelPicker({
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const effortRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const selected = models.find((model) => model.id === value) ?? models[0];
+  const selected = models.find((model) => model.id === value) ?? (!value ? models[0] : undefined);
   const selectedEfforts = modelEfforts(selected);
   const selectedEffort =
     effort !== undefined

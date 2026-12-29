@@ -117,6 +117,19 @@ check("ConversationComposer renders maxLength, readOnlyModelLabel, leadingTools,
   assert.match(html, /kt-chat-tools-trailing/);
 });
 
+check("ModelPicker preserves the actual model label when its page is not loaded", () => {
+  const html = render(
+    h(DesignProvider, {}, h(ModelPicker, {
+      models: [{ id: "other", name: "Other model", provider: "openai" }],
+      value: "selected-on-another-page",
+      triggerLabel: "Selected model",
+      onChange() {},
+    })),
+  );
+  assert.match(html, /Selected model/);
+  assert.doesNotMatch(html, /Other model/);
+});
+
 check("ModelPicker supports triggerLabel, readOnly, readOnlyLabel, and saving", () => {
   const lazy = inProvider(
     h(ModelPicker, {
