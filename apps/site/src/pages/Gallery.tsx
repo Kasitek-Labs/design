@@ -22,7 +22,12 @@ import {
   X,
 } from "@kasitek/design/icons";
 import { ProductMark } from "@kasitek/design/brand";
-import { ChatComposer } from "@kasitek/design/chat";
+import {
+  ChatComposer,
+  ConversationDivider,
+  ConversationLayout,
+  ExecutionActivity,
+} from "@kasitek/design/chat";
 import { DataTable } from "@kasitek/design/table";
 import type { ComponentSpec } from "../components/DocParts";
 
@@ -216,6 +221,46 @@ export const previews: Record<string, ComponentSpec["previews"]> = {
           value="Summarise the latest run"
           onChange={() => {}}
           onSend={() => {}}
+        />
+      ),
+    },
+    {
+      name: "ConversationDivider",
+      group: "Display",
+      keywords: "transcript separator version",
+      example: <ConversationDivider>Version 3</ConversationDivider>,
+    },
+    {
+      name: "ConversationLayout",
+      group: "Display",
+      keywords: "conversation transcript layout suggestions",
+      example: (
+        <ConversationLayout
+          label="Conversation preview"
+          heading="Agent conversation"
+          active
+          centered={false}
+          scrollMaxHeight={180}
+        >
+          <p>Shared transcript layout with automatic scroll following.</p>
+        </ConversationLayout>
+      ),
+    },
+    {
+      name: "ExecutionActivity",
+      group: "Display",
+      keywords: "thinking actions tools progress",
+      example: (
+        <ExecutionActivity
+          steps={[
+            {
+              id: "list-issues",
+              name: "Linear · List issues",
+              kind: "tool",
+              status: "success",
+            },
+          ]}
+          thinking="Checking the project status."
         />
       ),
     },
