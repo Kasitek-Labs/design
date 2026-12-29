@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generator": "brand/export.mjs",
-  "packageVersion": "0.1.0-alpha.0",
+  "packageVersion": "0.1.0-alpha.1",
   "approval": "not-recorded",
   "notice": "Generated from existing repository masters. No owner approval, trademark licence or release approval is recorded by this manifest.",
   "sources": {
