@@ -86,6 +86,7 @@
   justify-content: space-between;
   gap: var(--kt-pad);
   min-width: 0;
+  padding-block-end: var(--kt-pad);
 }
 .kt-page-header-main {
   display: grid;
