@@ -447,6 +447,9 @@ export interface ModelPickerProps {
   readOnlyLabel?: ReactNode;
   /** Optional custom trigger label shown when no matching option is in `models`. */
   triggerLabel?: ReactNode;
+  /** Provider of the current selection while its catalogue page is unloaded. */
+  triggerProvider?: string;
+  triggerProviderName?: string;
 }
 
 function modelEfforts(model: ModelOption | undefined) {
@@ -565,6 +568,8 @@ export function ModelPicker({
   readOnly = false,
   readOnlyLabel,
   triggerLabel,
+  triggerProvider,
+  triggerProviderName,
 }: ModelPickerProps) {
   const { portalContainer } = useDesignRuntime();
   const baseId = uid(useId());
@@ -825,7 +830,7 @@ export function ModelPicker({
     : undefined;
   const providerLabel = selected
     ? (selected.providerName ?? providerName(selected.provider))
-    : undefined;
+    : triggerProvider ? (triggerProviderName ?? providerName(triggerProvider)) : undefined;
   const triggerText = selected
     ? selected.name
     : triggerLabel != null
@@ -953,7 +958,9 @@ export function ModelPicker({
           aria-label={accessibleName}
           title={triggerTitle}
         >
-          <ProviderIcon provider={selected?.provider ?? "local"} />
+          {selected?.provider || triggerProvider ? (
+            <ProviderIcon provider={selected?.provider ?? triggerProvider!} />
+          ) : null}
           <span className="kt-chat-model-name">
             {readOnlyLabel ?? triggerText}
           </span>
@@ -989,7 +996,9 @@ export function ModelPicker({
             }
           }}
         >
-          <ProviderIcon provider={selected?.provider ?? "local"} />
+          {selected?.provider || triggerProvider ? (
+            <ProviderIcon provider={selected?.provider ?? triggerProvider!} />
+          ) : null}
           <span className="kt-chat-model-name">{triggerText}</span>
           {selectedEffort ? (
             <>

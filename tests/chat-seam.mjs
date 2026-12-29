@@ -130,6 +130,28 @@ check("ModelPicker preserves the actual model label when its page is not loaded"
   assert.doesNotMatch(html, /Other model/);
 });
 
+check("ModelPicker uses the supplied connection provider before model pages load", () => {
+  const props = {
+    models: [], value: "unloaded", triggerLabel: "deepseek/model",
+    triggerProvider: "openrouter", triggerProviderName: "OpenRouter",
+    onChange() {},
+  };
+  for (const readOnly of [false, true]) {
+    const html = inProvider(h(ModelPicker, { ...props, readOnly }));
+    const loaded = inProvider(h(ModelPicker, {
+      ...props, readOnly, value: "loaded",
+      models: [{ id: "loaded", name: "deepseek/model", provider: "openrouter" }],
+    }));
+    const icon = (markup) => markup.match(/<span class="kt-provider-ic"[\s\S]*?<\/span>/)?.[0];
+    assert.ok(icon(html));
+    assert.equal(icon(html), icon(loaded), "unloaded selections keep the real provider icon");
+  }
+  const unknown = inProvider(h(ModelPicker, {
+    models: [], value: "unloaded", triggerLabel: "Unknown model", onChange() {},
+  }));
+  assert.doesNotMatch(unknown, /kt-provider-ic/);
+});
+
 check("ModelPicker supports triggerLabel, readOnly, readOnlyLabel, and saving", () => {
   const lazy = inProvider(
     h(ModelPicker, {
