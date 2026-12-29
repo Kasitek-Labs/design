@@ -962,6 +962,47 @@ try {
     await context.close();
   });
 
+  await test("chat replay keeps one turn through approval, failure and interruption", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      prefs: DARK,
+    });
+    const replay = demo(page, "chat-replay");
+    const editor = replay.getByRole("textbox", { name: "Message assistant" });
+    const button = (name) => replay.getByRole("button", { name, exact: true });
+    page.setDefaultTimeout(5500);
+    try {
+      await editor.fill("Read the reports");
+      await editor.press("Shift+Enter");
+      await editor.press("End");
+      await editor.press("Enter");
+      await button("Deny").click();
+      await replay.getByText(/No note was created/).waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      await replay.getByLabel("Scenario").selectOption("failure");
+      await editor.fill("Second request");
+      await editor.press("Enter");
+      await button("Retry").click();
+      await button("Approve").click();
+      await replay.getByText(/checklist for release day/).waitFor();
+      await replay.getByLabel("Scenario").selectOption("interrupted");
+      await editor.fill("Third request");
+      await editor.press("Enter");
+      await button("Resume").click();
+      await replay
+        .getByText(/checklist for release day/)
+        .nth(1)
+        .waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 3);
+      assert.equal(await replay.locator(".kt-msg.assistant").count(), 3);
+      await button("Reset").click();
+      await replay.getByText("What can I help with?").waitFor();
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("Conversation branches, approvals, feedback, copy, retry and edit stay controlled", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
