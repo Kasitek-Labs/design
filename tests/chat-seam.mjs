@@ -13,6 +13,7 @@ import {
   ConversationLayout,
   ExecutionActivity,
   ExecutionTrace,
+  MessageBubble,
   ModelPicker,
   ToolApproval,
 } from "../packages/design/dist/chat.js";
@@ -281,6 +282,24 @@ check("ExecutionTrace renders step.details inside expanded step", () => {
   );
   assert.match(html, /kt-exec-step-details/);
   assert.match(html, /Reasoning body/);
+});
+
+check("ConversationLayout styles default MessageBubble chrome via .kt-conv-layout-messages", () => {
+  const css = readFileSync(join(pkgDir, "dist/styles.css"), "utf8");
+  assert(
+    css.includes(".kt-conv-layout-messages .kt-msg.user .kt-msg-main"),
+    "dist/styles.css must include .kt-conv-layout-messages .kt-msg.user .kt-msg-main",
+  );
+  const html = inProvider(
+    h(
+      ConversationLayout,
+      { label: "Chat" },
+      h(MessageBubble, { role: "user" }, "Hello"),
+    ),
+  );
+  assert.match(html, /class="kt-conv-layout-messages"/);
+  assert.match(html, /<span class="kt-msg-avatar" data-default="true"/);
+  assert.match(html, /<div class="kt-msg-top"><b data-default="true">/);
 });
 
 console.log(`\n[chat-seam] ${checks.length} checks passed`);
