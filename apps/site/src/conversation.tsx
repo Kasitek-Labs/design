@@ -1254,24 +1254,20 @@ function ChatReplay() {
             {turn.path !== "chat" && !failed && !(stopped && !text) && (
               <ExecutionActivity
                 steps={[
-                  ...(turn.path !== "calendar"
-                    ? [
-                        {
-                          id: "reports",
-                          name: searching
-                            ? "Reading three reports…"
-                            : "Read three reports",
-                          status: searching
-                            ? ("running" as const)
-                            : ("success" as const),
-                          output: searching
-                            ? undefined
-                            : "Engineering, QA and operations each proposed Friday.",
-                        },
-                      ]
-                    : []),
-                  ...(turn.path !== "reports"
-                    ? [
+                  ...(turn.path === "calendar"
+                    ? []
+                    : ["engineering", "QA", "operations"].map((team) => ({
+                        id: team,
+                        name: searching
+                          ? `Reading ${team} report…`
+                          : `Read ${team} report`,
+                        status: searching
+                          ? ("running" as const)
+                          : ("success" as const),
+                      }))),
+                  ...(turn.path === "reports"
+                    ? []
+                    : [
                         {
                           id: "calendar",
                           name: searching
@@ -1280,12 +1276,8 @@ function ChatReplay() {
                           status: searching
                             ? ("running" as const)
                             : ("success" as const),
-                          output: searching
-                            ? undefined
-                            : "Friday is available.",
                         },
-                      ]
-                    : []),
+                      ]),
                 ]}
                 completedSummary={() =>
                   turn.path === "calendar"
@@ -1677,22 +1669,15 @@ function ConversationDemo() {
       };
       if (message.role === "assistant") {
         view.tools = (
-          <>
-            <ToolCall
-              icon={<Search aria-hidden />}
-              name="search_workspace"
-              summary="Search workspace for “release blockers”"
-              input={'{"query":"Nexus 1.4 blockers","scope":"projects"}'}
-              result="2 open items · deploy/preview cache retry, staging billing flag"
-            />
-            <ToolCall
-              icon={<FileText aria-hidden />}
-              name="read_file"
-              summary="Read docs/release-notes.md"
-              input={'{"path":"docs/release-notes.md"}'}
-              result="Nexus 1.4 · 14 lines read"
-            />
-          </>
+          <ExecutionActivity
+            steps={[
+              { id: "search", name: "Searched workspace for release blockers" },
+              { id: "notes", name: "Read docs/release-notes.md" },
+            ]}
+            completedSummary={() =>
+              "Searched workspace and reviewed release notes"
+            }
+          />
         );
         if (message.approval) {
           const approval = message.approval;

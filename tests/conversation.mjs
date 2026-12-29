@@ -1140,6 +1140,32 @@ try {
     }
   });
 
+  await test("only the inspector renders tool payloads for the same step", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { ExecutionActivity, ExecutionTrace } =
+      await import("@kasitek/design/chat");
+    const props = {
+      steps: [
+        {
+          id: "read",
+          name: "Read report",
+          status: "success",
+          defaultOpen: true,
+          input: "sample-argument",
+          output: "sample-result",
+        },
+      ],
+    };
+    const markup = (component) =>
+      renderToStaticMarkup(createElement(component, props));
+    assert.doesNotMatch(
+      markup(ExecutionActivity),
+      /sample-argument|sample-result/,
+    );
+    assert.match(markup(ExecutionTrace), /sample-argument.*sample-result/s);
+  });
+
   await test("automatic chat shows only the activity and approvals a turn needs", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
@@ -1158,8 +1184,15 @@ try {
       assert.equal(await replay.locator(".kt-approval").count(), 0);
       const summary = replay.getByText("Reviewed 3 reports", { exact: true });
       await summary.click();
-      await replay.getByRole("button", { name: /Read three reports/i }).click();
-      await replay.getByText(/Engineering, QA/).waitFor();
+      const activity = replay.locator(".kt-exec-activity");
+      assert.deepEqual(
+        await activity.locator(".kt-exec-step-name").allTextContents(),
+        ["Read engineering report", "Read QA report", "Read operations report"],
+      );
+      assert.equal(
+        await activity.locator("pre,button,.kt-exec-step-label").count(),
+        0,
+      );
       await editor.fill("Prepare a handoff");
       await editor.press("Enter");
       await replay
@@ -1230,7 +1263,7 @@ try {
 
     assert.equal(await branchSelect.innerText(), "main");
     assert.equal(await thread.locator(".kt-msg").count(), 2);
-    assert.equal(await assistant.locator("details.kt-tool-call").count(), 2);
+    assert.equal(await assistant.locator(".kt-activity-step").count(), 2);
     assert.equal(
       await assistant.getByRole("button", { name: "Approve" }).count(),
       1,
@@ -1343,19 +1376,12 @@ try {
     assert.equal((await activeInfo(page)).label, "Edit message");
     await waitStatus(thread, "Message updated");
 
-    // Tool disclosure works inside the thread.
-    const firstTool = thread
-      .locator(".kt-msg.assistant details.kt-tool-call")
-      .first();
-    assert(!(await firstTool.evaluate((el) => el.open)));
-    await firstTool.locator("summary").click();
-    assert(await firstTool.evaluate((el) => el.open));
-    assert(
-      (await firstTool.locator("pre").textContent()).includes(
-        "Nexus 1.4 blockers",
-      ),
-    );
-    await firstTool.locator("summary").click();
+    const activity = assistant.locator("details.kt-activity-group");
+    assert(!(await activity.evaluate((el) => el.open)));
+    await activity.locator("summary").click();
+    await activity.getByText("Read docs/release-notes.md").waitFor();
+    assert.equal(await activity.locator("pre").count(), 0);
+    await activity.locator("summary").click();
 
     // Branch 1 keeps the original user text and no regenerated badge.
     await pickOption(page, branchSelect, "Branch 1");
@@ -1547,28 +1573,16 @@ try {
       },
     });
     const thread = demo(page, "conversation");
-    const names = thread.locator(".kt-tool-name");
+    await thread.locator(".kt-activity-group-summary").click();
+    const names = thread.locator(".kt-activity-step .kt-exec-step-name");
     assert.equal(await names.count(), 2);
     for (const name of await names.all()) {
-      const lines = await name.evaluate((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getClientRects().length;
-      });
-      assert.equal(
-        lines,
-        1,
-        `tool name should not break mid-word: ${await name.textContent()}`,
+      assert(
+        await name.evaluate(
+          (el) => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1,
+        ),
       );
     }
-    const summary = thread.locator(".kt-tool-summary").first();
-    const status = thread.locator(".kt-tool-status").first();
-    const summaryBox = await summary.boundingBox();
-    const statusBox = await status.boundingBox();
-    assert(
-      statusBox.x + statusBox.width <= summaryBox.x + summaryBox.width + 0.5,
-    );
-    assert(statusBox.y >= summaryBox.y - 0.5);
     const metrics = await pageMetrics(page);
     assert.equal(metrics.overflow, 0);
     assert.deepEqual(problems, []);

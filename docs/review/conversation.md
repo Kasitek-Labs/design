@@ -37,6 +37,9 @@ before choosing Jump to latest.
 - Use stable message and step IDs. Apply each incoming event to the same
   turn, deduplicate replays before rendering and pass only sanitized
   public summaries to `ExecutionActivity`. Use `parentId` for nested work.
+  Chat shows actions and status. It ignores step inputs, outputs, metadata
+  and diagnostic logs. Render findings in the assistant message and reserve
+  sanitized payload inspection for `ExecutionTrace`.
   Supply elapsed time only when measured. Keep the live status short,
   announcing changes of phase rather than every partial token.
 - Provide `ToolApproval` with the requested action, context and explicit

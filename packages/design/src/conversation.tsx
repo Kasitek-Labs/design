@@ -5032,6 +5032,7 @@ export interface ExecutionActivitySummary {
 }
 
 export interface ExecutionActivityProps {
+  /** Only public action labels, status, timing and errors are shown. Use ExecutionTrace for payloads. */
   steps: readonly ExecutionStep[];
   title?: ReactNode;
   description?: ReactNode;
@@ -5049,7 +5050,9 @@ export interface ExecutionActivityProps {
   completedSummary?: (info: ExecutionActivitySummary) => ReactNode;
   defaultLogsOpen?: boolean;
   className?: string;
+  /** @deprecated Payload labels apply only to ExecutionTrace. */
   inputLabel?: string;
+  /** @deprecated Payload labels apply only to ExecutionTrace. */
   outputLabel?: string;
   emptyMessage?: ReactNode;
   logMaxHeight?: number;
@@ -5074,35 +5077,15 @@ export function ExecutionActivity({
   completedSummary,
   defaultLogsOpen = false,
   className,
-  inputLabel = "Input",
-  outputLabel = "Output",
   emptyMessage = "No activity yet.",
   logMaxHeight,
 }: ExecutionActivityProps) {
-  const baseId = uid(useId());
   const stepItems: readonly ExecutionStep[] = Array.isArray(steps) ? steps : [];
   const tree = buildExecutionTree(stepItems);
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () =>
-      new Set(
-        stepItems
-          .filter(
-            (step) =>
-              step.defaultOpen ||
-              step.status === "error" ||
-              step.status === "blocked" ||
-              step.status === "awaiting-approval",
-          )
-          .map((step) => step.id),
-      ),
-  );
-  const previousStatusesRef = useRef<Map<string, ExecutionStepStatus>>(
-    new Map(),
-  );
   const [retrying, setRetrying] = useState<Set<string>>(() => new Set());
   const retryingRef = useRef<Set<string>>(new Set());
   const retryFocusRef = useRef<string | null>(null);
-  const toggleRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const summaryRef = useRef<HTMLElement>(null);
   const retryRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const labelText =
     label ??
@@ -5125,31 +5108,6 @@ export function ExecutionActivity({
     return visible;
   };
   const visibleTree = collect(tree);
-
-  useLayoutEffect(() => {
-    const newlyErrored: string[] = [];
-    for (const step of stepItems) {
-      const status = step.status ?? "success";
-      const previous = previousStatusesRef.current.get(step.id);
-      if (
-        (status === "error" ||
-          status === "blocked" ||
-          status === "awaiting-approval") &&
-        previous !== undefined &&
-        previous !== status
-      ) {
-        newlyErrored.push(step.id);
-      }
-      previousStatusesRef.current.set(step.id, status);
-    }
-    if (newlyErrored.length) {
-      setExpanded((previous) => {
-        const next = new Set(previous);
-        for (const id of newlyErrored) next.add(id);
-        return next;
-      });
-    }
-  }, [stepItems]);
 
   useEffect(() => {
     const changed: string[] = [];
@@ -5177,21 +5135,12 @@ export function ExecutionActivity({
         changed.push(id);
         if (retryFocusRef.current === id) {
           retryFocusRef.current = null;
-          toggleRefs.current.get(id)?.focus({ preventScroll: true });
+          summaryRef.current?.focus({ preventScroll: true });
         }
       }
     }
     if (changed.length) setRetrying(new Set(retryingRef.current));
   }, [stepItems]);
-
-  function toggleStep(id: string) {
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
 
   function retryStep(id: string) {
     if (!onRetryStep) return;
@@ -5206,9 +5155,7 @@ export function ExecutionActivity({
     const { step } = node;
     const status: ExecutionStepStatus = step.status ?? "success";
     const state = EXEC_STATUS[status] ?? EXEC_STATUS.success;
-    const isOpen = expanded.has(step.id);
     const isRetrying = retrying.has(step.id);
-    const panelId = `${baseId}-activity-${uid(step.id)}`;
     const nameText =
       typeof step.name === "string" || typeof step.name === "number"
         ? String(step.name)
@@ -5219,12 +5166,6 @@ export function ExecutionActivity({
       status === "running" ||
       status === "pending" ||
       status === "awaiting-approval";
-    const hasDetails =
-      step.error != null ||
-      step.input != null ||
-      step.output != null ||
-      step.meta != null ||
-      Boolean(step.logs?.length);
     const duration =
       step.duration ??
       (typeof step.durationMs === "number" && Number.isFinite(step.durationMs)
@@ -5240,20 +5181,7 @@ export function ExecutionActivity({
         data-kind={step.kind}
       >
         <div className="kt-exec-step-head">
-          <button
-            ref={(node) => {
-              if (node) toggleRefs.current.set(step.id, node);
-              else toggleRefs.current.delete(step.id);
-            }}
-            type="button"
-            className="kt-exec-step-toggle"
-            disabled={!hasDetails}
-            aria-expanded={hasDetails ? isOpen : undefined}
-            aria-controls={hasDetails ? panelId : undefined}
-            onClick={() => {
-              if (hasDetails) toggleStep(step.id);
-            }}
-          >
+          <div className="kt-activity-row">
             <span className="kt-exec-step-ic" aria-hidden="true">
               {status === "running" ? (
                 <span className="kt-spinner" />
@@ -5273,16 +5201,7 @@ export function ExecutionActivity({
               ) : null}
               <span className={status === "success" || status === "running" ? "kt-visually-hidden" : "kt-muted"}>{state.label}</span>
             </span>
-            {hasDetails ? (
-              <span
-                className="kt-exec-step-chevron"
-                data-open={isOpen ? "true" : "false"}
-                aria-hidden="true"
-              >
-                <ChevronDown />
-              </span>
-            ) : null}
-          </button>
+          </div>
           {showRetry ? (
             <button
               ref={(node) => {
@@ -5301,16 +5220,8 @@ export function ExecutionActivity({
             </button>
           ) : null}
         </div>
-        {isOpen && hasDetails ? (
-          <div className="kt-exec-step-body" id={panelId}>
-            <ExecutionStepDetails
-              step={step}
-              nameText={nameText}
-              inputLabel={inputLabel}
-              outputLabel={outputLabel}
-              logMaxHeight={logMaxHeight}
-            />
-          </div>
+        {step.error != null && (status === "error" || status === "blocked") ? (
+          <div className="kt-exec-step-error" role="note">{step.error}</div>
         ) : null}
         {node.children.length ? (
           <ol
@@ -5382,7 +5293,7 @@ export function ExecutionActivity({
           ) : null}
           {completed.length ? (
             <details className="kt-activity-group">
-              <summary className="kt-activity-group-summary">
+              <summary ref={summaryRef} className="kt-activity-group-summary">
                 <span
                   className="kt-activity-group-chevron"
                   aria-hidden="true"
