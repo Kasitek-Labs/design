@@ -66,9 +66,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5em;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: none;
   min-height: calc(var(--kt-control) - 4px);
   padding: 0.42em 0.72em;
   border: 0;
@@ -80,8 +80,8 @@
   font-weight: 550;
   line-height: 1.35;
   text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
   cursor: pointer;
 }
 .kt-tab:hover:enabled {
