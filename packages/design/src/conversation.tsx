@@ -681,11 +681,11 @@ export function ModelPicker({
   });
 
   useEffect(() => {
-    if ((!disabled && !readOnly && !saving) || !open) return;
+    if ((!disabled && !readOnly) || !open) return;
     setOpen(false);
     onOpenChange?.(false);
     setFocusEffortsFor(null);
-  }, [disabled, readOnly, saving, open]);
+  }, [disabled, readOnly, open]);
 
   useLayoutEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function")
@@ -755,7 +755,7 @@ export function ModelPicker({
   }, [open, activeOptionId]);
 
   useEffect(() => {
-    if (!open || !focusEffortsFor || !selected) return;
+    if (!open || saving || !focusEffortsFor || !selected) return;
     if (selected.id !== focusEffortsFor) return;
     const targetOption =
       (selectedEffort && !selectedEffort.disabled
@@ -770,6 +770,7 @@ export function ModelPicker({
   }, [
     open,
     focusEffortsFor,
+    saving,
     selected,
     selectedEffort,
     selectedEfforts,
@@ -850,7 +851,7 @@ export function ModelPicker({
     : triggerTextLabel ?? label;
 
   function pickModel(model: ModelOption) {
-    if (isModelUnavailable(model)) return;
+    if (saving || isModelUnavailable(model)) return;
     onChange(model.id);
     if (onEffortChange) {
       const next = nextModelEffort(model, effort);
@@ -868,7 +869,7 @@ export function ModelPicker({
   }
 
   function selectEffort(option: ModelEffort, closeAfter: boolean) {
-    if (option.disabled || !onEffortChange) return;
+    if (saving || option.disabled || !onEffortChange) return;
     if (option.id !== effort) onEffortChange(option.id);
     if (closeAfter) closePicker(true);
   }
@@ -1031,7 +1032,7 @@ export function ModelPicker({
             aria-modal={sheet ? true : undefined}
             aria-label={sheet ? undefined : panelLabel}
             aria-labelledby={sheet ? titleId : undefined}
-            aria-busy={loading || loadingMore ? true : undefined}
+            aria-busy={loading || loadingMore || saving ? true : undefined}
             onKeyDown={(event) => {
               if (sheet && event.key === "Tab" && panelRef.current) {
                 trapTabKey(event, panelRef.current);
@@ -1239,7 +1240,7 @@ export function ModelPicker({
                         className="kt-model-effort"
                         role="radio"
                         aria-checked={checked}
-                        disabled={option.disabled}
+                        disabled={option.disabled || saving}
                         tabIndex={tabbable ? 0 : -1}
                         title={option.description}
                         onClick={() => selectEffort(option, true)}
