@@ -21,7 +21,6 @@ import {
   Bot,
   Check,
   ChevronDown,
-  ChevronsUpDown,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -37,7 +36,7 @@ import {
   Plus,
   RefreshCw,
   Search,
-  SendHorizontal,
+  ArrowUp,
   Square,
   Terminal,
   ThumbsDown,
@@ -502,11 +501,15 @@ function ModelCopy({
   return (
     <span className="kt-chat-opt-copy">
       <b>{model.name}</b>
-      <small>
-        {model.providerName ?? providerName(model.provider)}
-        {model.account ? ` · ${model.account}` : ""}
-        {model.meta ? ` · ${model.meta}` : ""}
-      </small>
+      {model.group ? (
+        <small>
+          {model.providerName ?? providerName(model.provider)}
+          {model.account ? ` · ${model.account}` : ""}
+          {model.meta ? ` · ${model.meta}` : ""}
+        </small>
+      ) : model.meta ? (
+        <small>{model.meta}</small>
+      ) : null}
       {unavailable ? (
         <small className="kt-model-opt-unavailable">
           {model.unavailableReason ?? unavailableLabel ?? "Unavailable"}
@@ -935,7 +938,7 @@ export function ModelPicker({
             <span className="kt-model-effort-label">{selectedEffort.label}</span>
           </>
         ) : null}
-        <ChevronsUpDown aria-hidden="true" />
+        <ChevronDown aria-hidden="true" />
       </button>
       {open
         ? (() => {
@@ -1147,12 +1150,7 @@ export function ModelPicker({
                 role="radiogroup"
                 aria-label={`${effortLabel} for ${selected.name}`}
               >
-                <div className="kt-model-efforts-head">
-                  <span className="kt-model-efforts-label">{effortLabel}</span>
-                  <span className="kt-model-efforts-model" aria-hidden="true">
-                    {selected.name}
-                  </span>
-                </div>
+                <span className="kt-model-efforts-label">{effortLabel}</span>
                 <div className="kt-model-efforts-list">
                   {selectedEfforts.map((option) => {
                     const checked = option.id === effort;
@@ -2370,7 +2368,7 @@ export function ConversationComposer({
       {sending ? (
         <LoaderCircle className="kt-chat-spin" aria-hidden="true" />
       ) : (
-        <SendHorizontal aria-hidden="true" />
+        <ArrowUp aria-hidden="true" />
       )}
     </button>
   );
