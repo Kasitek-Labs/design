@@ -343,4 +343,97 @@ check("ExecutionActivity renders thinking without heading and supports pinErrors
   assert.match(unpinnedParts[1], /class="kt-exec-steps kt-activity-completed"[\s\S]*data-step-id="err"/);
 });
 
+check("ExecutionActivity renders ordered groups inline while live and collapses them when finished", () => {
+  const groups = [
+    {
+      id: "g1",
+      text: "Inspecting the schema.",
+      steps: [
+        { id: "a1", name: "Read schema", status: "success", durationMs: 1200 },
+        { id: "a2", name: "List tables", status: "success" },
+      ],
+    },
+    {
+      id: "g2",
+      text: "Checking logs.",
+      steps: [{ id: "a3", name: "Read schema", status: "running" }],
+    },
+    {
+      id: "g3",
+      steps: [
+        { id: "a4", name: "Run query", status: "error", error: "Timeout" },
+        { id: "a5", name: "Wait", status: "pending" },
+      ],
+    },
+  ];
+  const live = inProvider(
+    h(ExecutionActivity, { steps: [], groups, live: true }),
+  );
+  assert.doesNotMatch(live, /<details|Thought:/);
+  assert.match(live, /data-steps="5"/);
+  assert.match(
+    live,
+    /<ol class="kt-exec-steps kt-activity-groups" aria-label="Activity groups"/,
+  );
+  assert.match(
+    live,
+    /class="kt-exec-steps kt-activity-group-steps" aria-label="Activity group 1 steps"/,
+  );
+  assert.equal((live.match(/class="kt-activity-group-text"/g) ?? []).length, 2);
+  assert.equal((live.match(/>Read schema</g) ?? []).length, 2);
+  assert.match(live, /data-status="running"/);
+  assert.match(live, /class="kt-spinner"/);
+  assert.match(live, /1\.2s/);
+  const liveOrder = [
+    "Inspecting the schema.",
+    'data-step-id="a1"',
+    'data-step-id="a2"',
+    "Checking logs.",
+    'data-step-id="a3"',
+    'data-step-id="a4"',
+    'data-step-id="a5"',
+  ].map((token) => {
+    const index = live.indexOf(token);
+    assert.notEqual(index, -1, `missing ${token}`);
+    return index;
+  });
+  assert.deepEqual(liveOrder, [...liveOrder].sort((a, b) => a - b));
+
+  const finishedProps = {
+    steps: [],
+    groups,
+    open: false,
+    onOpenChange: () => {},
+    approval: h("button", { type: "button" }, "Approve deploy"),
+    completedSummary: (info) => `Completed · ${info.count} steps`,
+  };
+  const closed = inProvider(h(ExecutionActivity, finishedProps));
+  assert.match(closed, /aria-expanded="false"/);
+  assert.match(closed, /Completed · 2 steps/);
+  assert.match(closed, /Approve deploy/);
+  assert.doesNotMatch(closed, /Inspecting the schema\.|data-step-id="a1"/);
+
+  const opened = inProvider(
+    h(ExecutionActivity, { ...finishedProps, open: true }),
+  );
+  assert.match(opened, /aria-expanded="true"/);
+  assert.match(opened, /Approve deploy/);
+  const openOrder = [
+    "Completed · 2 steps",
+    "Inspecting the schema.",
+    'data-step-id="a1"',
+    'data-step-id="a2"',
+    "Checking logs.",
+    'data-step-id="a3"',
+    'data-step-id="a4"',
+    'data-step-id="a5"',
+  ].map((token) => {
+    const index = opened.indexOf(token);
+    assert.notEqual(index, -1, `missing ${token}`);
+    return index;
+  });
+  assert.deepEqual(openOrder, [...openOrder].sort((a, b) => a - b));
+  assert.doesNotMatch(opened, /Thought:/);
+});
+
 console.log(`\n[chat-seam] ${checks.length} checks passed`);

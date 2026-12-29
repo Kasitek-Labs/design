@@ -3321,6 +3321,31 @@ button.kt-msg-file {
 .kt-activity-head {
   min-width: 0;
 }
+.kt-activity-groups {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kt-activity-group > .kt-activity-groups {
+  padding: 0 0 4px 16px;
+}
+.kt-activity-group-item {
+  min-width: 0;
+}
+.kt-activity-group-text {
+  margin: 0 0 4px;
+  color: var(--kt-ink-3, var(--kt-muted));
+  font-size: var(--kt-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.kt-activity-group-steps {
+  min-width: 0;
+}
 .kt-activity-group,
 .kt-activity-logs {
   min-width: 0;

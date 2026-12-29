@@ -5245,9 +5245,19 @@ export interface ExecutionActivitySummary {
   elapsed?: string;
 }
 
+export interface ExecutionActivityGroup {
+  id: string;
+  /** Optional progress update rendered directly above this group's actions. */
+  text?: ReactNode;
+  /** Actions associated with this progress update. */
+  steps: readonly ExecutionStep[];
+}
+
 export interface ExecutionActivityProps {
   /** Only public action labels, status, timing and errors are shown. Use ExecutionTrace for payloads. */
-  steps: readonly ExecutionStep[];
+  steps?: readonly ExecutionStep[];
+  /** Ordered progress updates paired with their actions. When provided, the separated steps layout is not used. */
+  groups?: readonly ExecutionActivityGroup[];
   title?: ReactNode;
   description?: ReactNode;
   label?: string;
@@ -5299,6 +5309,7 @@ const ACTIVITY_SETTLED_ALL = new Set<ExecutionStepStatus>([
 
 export function ExecutionActivity({
   steps,
+  groups,
   title,
   description,
   label,
@@ -5327,6 +5338,10 @@ export function ExecutionActivity({
   logMaxHeight,
 }: ExecutionActivityProps) {
   const stepItems: readonly ExecutionStep[] = Array.isArray(steps) ? steps : [];
+  const hasGroups = groups !== undefined;
+  const groupItems: readonly ExecutionActivityGroup[] = Array.isArray(groups)
+    ? groups
+    : [];
   const tree = buildExecutionTree(stepItems);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const isGroupOpen = openProp ?? uncontrolledOpen;
@@ -5358,6 +5373,27 @@ export function ExecutionActivity({
     return visible;
   };
   const visibleTree = collect(tree);
+  const countSettled = (nodes: readonly ExecutionStepNode[]): number =>
+    nodes.reduce(
+      (total, node) =>
+        total +
+        (settledStatuses.has(node.step.status ?? "success") ? 1 : 0) +
+        countSettled(node.children),
+      0,
+    );
+  const groupStepCount = groupItems.reduce(
+    (total, group) =>
+      total + (Array.isArray(group.steps) ? group.steps.length : 0),
+    0,
+  );
+  const groupCompletedCount = groupItems.reduce(
+    (total, group) =>
+      total +
+      countSettled(
+        buildExecutionTree(Array.isArray(group.steps) ? group.steps : []),
+      ),
+    0,
+  );
 
   useEffect(() => {
     const changed: string[] = [];
@@ -5489,6 +5525,48 @@ export function ExecutionActivity({
     );
   }
 
+  function renderGroups(
+    items: readonly ExecutionActivityGroup[],
+    depth: number,
+  ): ReactNode {
+    return (
+      <ol
+        className="kt-exec-steps kt-activity-groups"
+        aria-label={`${labelText} groups`}
+      >
+        {items.map((group, index) => {
+          const groupSteps = Array.isArray(group.steps) ? group.steps : [];
+          const showText =
+            group.text != null &&
+            group.text !== false &&
+            group.text !== "" &&
+            hasRenderableChildren(group.text);
+          return (
+            <li
+              className="kt-activity-group-item"
+              key={group.id}
+              data-group-id={group.id}
+            >
+              {showText ? (
+                <div className="kt-activity-group-text">{group.text}</div>
+              ) : null}
+              {groupSteps.length ? (
+                <ol
+                  className="kt-exec-steps kt-activity-group-steps"
+                  aria-label={`${labelText} group ${index + 1} steps`}
+                >
+                  {buildExecutionTree(groupSteps).map((node) =>
+                    renderNode(node, depth),
+                  )}
+                </ol>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
   useEffect(() => {
     if (
       !live ||
@@ -5512,14 +5590,15 @@ export function ExecutionActivity({
         : undefined;
   const elapsed =
     measuredMs != null ? formatElapsedMs(measuredMs) : undefined;
+  const completedCount = hasGroups ? groupCompletedCount : completed.length;
   const summaryInfo: ExecutionActivitySummary = {
-    count: completed.length,
+    count: completedCount,
     elapsedMs: measuredMs,
     elapsed,
   };
   const summaryText =
     completedSummary?.(summaryInfo) ??
-    `${completed.length} ${completed.length === 1 ? "step" : "steps"} completed${
+    `${completedCount} ${completedCount === 1 ? "step" : "steps"} completed${
       elapsed ? ` · ${elapsed}` : ""
     }`;
   const hasThinking = thinking != null && thinking !== false && thinking !== "";
@@ -5529,6 +5608,14 @@ export function ExecutionActivity({
     (!live && hasThinking) ||
     (completedSummary != null &&
       (loading || onOpenChange != null || summaryContent != null));
+  const showGroupSummary =
+    hasGroups &&
+    !live &&
+    (groupItems.length > 0 ||
+      hasThinking ||
+      (completedSummary != null &&
+        (loading || onOpenChange != null || summaryContent != null)));
+  const activityStepCount = hasGroups ? groupStepCount : stepItems.length;
   const toggleGroup = (event: ReactMouseEvent<HTMLElement>) => {
     event.preventDefault();
     const next = !isGroupOpen;
@@ -5547,7 +5634,7 @@ export function ExecutionActivity({
       aria-busy={live || undefined}
       data-kt-exec-activity="true"
       data-live={live ? "true" : "false"}
-      data-steps={stepItems.length}
+      data-steps={activityStepCount}
     >
       {showHead ? (
         <div className="kt-exec-trace-head kt-activity-head">
@@ -5568,7 +5655,61 @@ export function ExecutionActivity({
           />
         </div>
       ) : null}
-      {stepItems.length || showSummaryGroup || hasThinking ? (
+      {hasGroups ? (
+        groupItems.length || (live && hasThinking) || showGroupSummary ? (
+          <>
+            {live && hasThinking ? (
+              <div className="kt-activity-thinking kt-activity-thinking-live">
+                {thinking}
+              </div>
+            ) : null}
+            {live ? summaryContent : null}
+            {live && groupItems.length ? renderGroups(groupItems, 0) : null}
+            {showGroupSummary ? (
+              <details className="kt-activity-group" open={isGroupOpen}>
+                <summary
+                  ref={summaryRef}
+                  className="kt-activity-group-summary"
+                  aria-expanded={isGroupOpen}
+                  onClick={toggleGroup}
+                >
+                  <span
+                    className="kt-activity-group-chevron"
+                    aria-hidden="true"
+                  >
+                    <ChevronDown />
+                  </span>
+                  <span>{summaryText}</span>
+                </summary>
+                {openProp === undefined || isGroupOpen ? (
+                  <>
+                    {loading && !groupItems.length ? (
+                      <div className="kt-activity-loading" role="status">
+                        <span className="kt-spinner" aria-hidden="true" />
+                        <span>{loadingText ?? "Loading activity…"}</span>
+                      </div>
+                    ) : (
+                      <>
+                        {hasThinking ? (
+                          <div className="kt-activity-thinking">{thinking}</div>
+                        ) : null}
+                        {summaryContent}
+                        {groupItems.length
+                          ? renderGroups(groupItems, 1)
+                          : null}
+                      </>
+                    )}
+                  </>
+                ) : null}
+              </details>
+            ) : null}
+          </>
+        ) : (
+          approval == null && <div className="kt-exec-empty" role="status">
+            {emptyMessage}
+          </div>
+        )
+      ) : stepItems.length || showSummaryGroup || hasThinking ? (
         <>
           {live && hasThinking ? (
             <div className="kt-activity-thinking kt-activity-thinking-live">
