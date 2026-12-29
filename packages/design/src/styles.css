@@ -210,7 +210,7 @@
 }
 .kt-btn,
 .kt-input,
-.kt-table button,
+.kt-table button:not(.kt-btn),
 .kt-composer textarea {
   font: inherit;
   letter-spacing: inherit;
@@ -490,7 +490,7 @@ textarea.kt-input {
 .kt-table td {
   border-top: 1px solid var(--kt-line);
 }
-.kt-table button {
+.kt-table button:not(.kt-btn) {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -500,7 +500,7 @@ textarea.kt-input {
   padding: 0;
   white-space: nowrap;
 }
-.kt-table button:hover {
+.kt-table button:not(.kt-btn):hover {
   color: var(--kt-ink);
 }
 .kt-table .kt-empty {
