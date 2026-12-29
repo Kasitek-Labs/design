@@ -132,3 +132,17 @@ The focused Chromium checks cover the composer variants, touch emulation,
 expanded editing, dialog clipping, reasoning selection, replay and scroll
 following. The Hub fit 320, 390, 768, 1320 and 1440 CSS pixels. Physical
 mobile keyboards and screen reader output still need manual review.
+
+Verification on source 316f2f9 used the package and Hub build, design compliance,
+and the conversation browser suite with focused reruns of changed assertions.
+All 18 behavior checks passed across those runs. They cover existing variants,
+IME, touch Enter, expanded editor selection and file preservation, reasoning
+keyboard selection, model sheet reachability in a short dialog, replay
+approval/denial/retry/resume, and reading position while output grows.
+The added reasoning test initially selected GPT-5 mini through a broad search;
+the corrected search selects GPT-5.1 before checking its advertised effort.
+
+Broad unrelated suites, package budgets and automated accessibility baselines
+were not rerun. Physical mobile keyboards, screen reader announcements and
+200% browser zoom remain unverified. Issue #40 keeps those combined acceptance
+items open. Screenshots illustrate the implementation, not device certification.
