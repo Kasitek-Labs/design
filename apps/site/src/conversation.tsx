@@ -1,7 +1,9 @@
 import { Markdown } from "@kasitek/design/editor";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Switch } from "@kasitek/design";
+import { advance, retry, type Scenario, type Turn } from "./chat-replay";
+import { Badge, Button, Switch, Modal, NativeSelect } from "@kasitek/design";
 import {
+  ExecutionTrace,
   AttachmentList,
   ContextPicker,
   Conversation,
@@ -1140,6 +1142,237 @@ function initialBranches(): DemoBranch[] {
   ];
 }
 
+function ChatReplay() {
+  const demo = useComposerDemo("agent");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [scenario, setScenario] = useState<Scenario>("approval");
+  const [layout, setLayout] = useState<"full" | "narrow" | "modal">("full");
+  const current = turns.at(-1);
+  const running =
+    current?.phase === "searching" || current?.phase === "writing";
+  const waiting = current?.phase === "approval";
+
+  function update(id: string, change: (turn: Turn) => Turn) {
+    setTurns((items) =>
+      items.map((item) => (item.id === id ? change(item) : item)),
+    );
+  }
+  useEffect(() => {
+    if (!running || !current) return;
+    const timer = window.setTimeout(
+      () => update(current.id, advance),
+      current.phase === "searching" ? 900 : 75,
+    );
+    return () => window.clearTimeout(timer);
+  }, [current, running]);
+
+  const messages = turns.flatMap((turn): ConversationMessage[] => {
+    const { id, phase, text } = turn;
+    const last = id === current?.id;
+    const pending = phase === "approval";
+    const stopped = phase === "stopped";
+    const failed = phase === "failed";
+    const denied = phase === "denied";
+    const searching = phase === "searching";
+    const decide = (allowed: boolean) =>
+      update(id, (item) =>
+        item.phase === "approval"
+          ? { ...item, phase: allowed ? "writing" : "denied" }
+          : item,
+      );
+    return [
+      { id: id + "-request", role: "user", content: turn.prompt },
+      {
+        id,
+        role: "assistant",
+        author: "Assistant",
+        tools: (
+          <ExecutionTrace
+            compact
+            steps={[
+              {
+                id: "reports",
+                name: searching ? "Reading reports" : "Read reports",
+                status: searching
+                  ? "running"
+                  : failed
+                    ? "error"
+                    : stopped && !text
+                      ? "cancelled"
+                      : "success",
+                error: failed ? "Reports unavailable" : undefined,
+                output:
+                  !searching && !failed && (!stopped || text)
+                    ? "Reviewed three release reports."
+                    : undefined,
+              },
+              ...(!searching && !failed && (!stopped || text)
+                ? [
+                    {
+                      id: "handoff",
+                      name: "Prepare handoff",
+                      status: pending
+                        ? ("pending" as const)
+                        : denied
+                          ? ("denied" as const)
+                          : ("success" as const),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ),
+        approval: pending ? (
+          <ToolApproval
+            title="Prepare the release handoff?"
+            detail="Create a private note from the three reports."
+            onApprove={() => decide(true)}
+            onDeny={() => decide(false)}
+          />
+        ) : undefined,
+        content: (
+          <>
+            {text && <Markdown source={text} />}
+            {denied && <p>Skipped the handoff. No note was created.</p>}
+            {(failed || stopped) && (
+              <div role="status">
+                {failed
+                  ? "Couldn’t read the reports."
+                  : "Response interrupted."}
+                {last && (
+                  <Button onClick={() => update(id, retry)}>
+                    {failed ? "Retry" : "Resume"}
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        ),
+      },
+    ];
+  });
+
+  const composer = (
+    <ConversationComposer
+      label="Message assistant"
+      placeholder="Ask anything…"
+      value={demo.draft}
+      onChange={demo.setDraft}
+      models={models}
+      model={demo.model}
+      onModelChange={demo.setModel}
+      attachments={demo.attachments}
+      onAttach={demo.addFiles}
+      onRemoveAttachment={demo.removeAttachment}
+      voice={{
+        recording: demo.voiceRecording,
+        seconds: demo.voiceSeconds,
+        onStart: demo.startVoice,
+        onCancel: demo.cancelVoice,
+        onInsert: demo.insertVoice,
+      }}
+      disabled={waiting}
+      streaming={running}
+      onStop={() =>
+        current && update(current.id, (item) => ({ ...item, phase: "stopped" }))
+      }
+      onSend={(message) => {
+        if (running || waiting) return;
+        const prompt = [message, ...demo.attachments.map((file) => file.name)]
+          .filter(Boolean)
+          .join(" · ");
+        setTurns((items) => [
+          ...items,
+          {
+            id: String(items.length + 1),
+            prompt,
+            scenario,
+            phase: "searching",
+            text: "",
+          },
+        ]);
+        demo.setDraft("");
+        demo.attachments.forEach((file) => demo.removeAttachment(file.id));
+      }}
+    />
+  );
+  const chat = (
+    <Conversation
+      title="Release assistant"
+      branches={[{ id: "main", label: "Main", messages }]}
+      activeBranch="main"
+      scrollAnchor
+      empty={<h2>What can I help with?</h2>}
+    />
+  );
+  const surface = (
+    <div
+      style={{
+        maxWidth: layout === "narrow" ? 340 : undefined,
+        marginInline: "auto",
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
+      {chat}
+      {composer}
+    </div>
+  );
+  return (
+    <section
+      data-demo="chat-replay"
+      className="stack"
+      aria-label="Interactive chat"
+    >
+      <div className="kt-chat-demo-head">
+        <Badge>Simulation</Badge>
+        <NativeSelect
+          aria-label="Scenario"
+          value={scenario}
+          onChange={(event) => setScenario(event.target.value as Scenario)}
+        >
+          <option value="approval">Approval</option>
+          <option value="failure">Tool failure</option>
+          <option value="interrupted">Interruption</option>
+        </NativeSelect>
+        <Button
+          onClick={() => setLayout(layout === "narrow" ? "full" : "narrow")}
+        >
+          {layout === "narrow" ? "Full width" : "Narrow"}
+        </Button>
+        <Button onClick={() => setLayout("modal")}>In dialog</Button>
+        <Button
+          onClick={() => {
+            setTurns([]);
+            demo.cancelVoice();
+            demo.setDraft("");
+            demo.attachments.forEach((file) => demo.removeAttachment(file.id));
+            setScenario("approval");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      {layout === "modal" ? (
+        <Modal open title="Assistant" onClose={() => setLayout("full")}>
+          {surface}
+        </Modal>
+      ) : (
+        surface
+      )}
+    </section>
+  );
+}
+
+function ConversationExamples() {
+  return (
+    <div className="stack">
+      <ChatReplay />
+      <ConversationDemo />
+    </div>
+  );
+}
+
 function ConversationDemo() {
   const [branches, setBranches] = useState<DemoBranch[]>(initialBranches);
   const [active, setActive] = useState("main");
@@ -2115,7 +2348,7 @@ import { Markdown } from '@kasitek/design/editor'
   onFeedback={setFeedback}
   onBranch={branch}
 >
-  <Markdown>{text}</Markdown>
+  <Markdown source={text}/>
 </MessageBubble>`,
   },
   {
@@ -2247,7 +2480,7 @@ import { Markdown } from '@kasitek/design/editor'
         ),
       },
     ],
-    demo: ConversationDemo,
+    demo: ConversationExamples,
     props: [
       {
         name: "title / icon / badge",
