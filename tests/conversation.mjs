@@ -48,6 +48,7 @@ function track(page, label, problems) {
 async function openPage(
   browser,
   {
+    hasTouch = false,
     width = 1320,
     height = 900,
     hash = "components/conversation-composer",
@@ -57,6 +58,7 @@ async function openPage(
   } = {},
 ) {
   const context = await browser.newContext({
+    hasTouch,
     viewport: { width, height },
     colorScheme,
     permissions,
@@ -982,13 +984,11 @@ try {
         cancelable: true,
       });
       assert.equal(await editor.inputValue(), draft);
-      await replay
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "sample.png",
-          mimeType: "image/png",
-          buffer: Buffer.from(PNG, "base64"),
-        });
+      await replay.locator("input[type=file]").setInputFiles({
+        name: "sample.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(PNG, "base64"),
+      });
       await replay.getByRole("button", { name: /Remove sample.png/ }).waitFor();
       await editor.focus();
       await editor.evaluate((el) => el.setSelectionRange(3, 9));
@@ -1070,6 +1070,29 @@ try {
     }
   });
 
+  await test("touch Enter adds a line and explicit Send starts one turn", async () => {
+    const { context, page, problems } = await openPage(browser, {
+      hash: "components/conversation",
+      width: 320,
+      height: 560,
+      hasTouch: true,
+    });
+    page.setDefaultTimeout(4000);
+    try {
+      const replay = demo(page, "chat-replay");
+      const input = replay.getByLabel("Message assistant", { exact: true });
+      await input.fill("Meeting notes");
+      await input.press("Enter");
+      assert.equal(await input.inputValue(), "Meeting notes\n");
+      await replay.getByRole("button", { name: /^Send( message)?$/i }).click();
+      await replay.locator(".kt-msg.user").waitFor();
+      assert.equal(await replay.locator(".kt-msg.user").count(), 1);
+      assert.deepEqual(problems, []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await test("chat replay keeps one turn through approval, failure and interruption", async () => {
     const { context, page, problems } = await openPage(browser, {
       hash: "components/conversation",
@@ -1136,7 +1159,7 @@ try {
       .click();
     assert.equal(await branchSelect.innerText(), "Branch 1");
     await branchSelect.click();
-    assert.deepEqual(await page.getByRole("option").allInnerTexts(), [
+    assert.deepEqual(await page.getByRole("listbox").getByRole("option").allInnerTexts(), [
       "main",
       "Branch 1",
     ]);
