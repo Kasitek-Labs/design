@@ -396,9 +396,10 @@ async function exercise(browser, origin) {
   check("custom select listbox works through keyboard and hidden input");
 
   // Dark mode through the exported settings component; other prefs stay put.
-  await page.getByRole("combobox", { name: "Colour mode" }).click();
-  await page.getByRole("option", { name: "Dark", exact: true }).click();
-  await page.waitForFunction(() => !document.querySelector('[role="listbox"]'));
+  await page
+    .getByRole("group", { name: "Colour mode" })
+    .getByRole("button", { name: "Dark", exact: true })
+    .click();
   const dark = await page.evaluate(() => ({
     data: { ...document.querySelector(".kt-design").dataset },
     primary: getComputedStyle(document.querySelector("#open")).backgroundColor,

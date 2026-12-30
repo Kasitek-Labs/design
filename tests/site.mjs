@@ -138,7 +138,7 @@ function readAppearance(page) {
         (output) => output.textContent,
       ),
       selected: [
-        ...document.querySelectorAll(".kt-preferences .kt-select-value"),
+        ...document.querySelectorAll('.kt-preferences button[aria-pressed="true"]'),
       ].map((value) => value.textContent.trim()),
     };
   });
@@ -307,24 +307,26 @@ try {
       });
       try {
         const preview = page.locator("article .kt-design");
-        const choice = page.getByRole("combobox", { name: "Colour mode" });
+        const modeGroup = page.getByRole("group", { name: "Colour mode" });
+        const modeButton = (name) =>
+          modeGroup.getByRole("button", { name: titleCase(name), exact: true });
         assert.equal(await preview.getAttribute("data-mode"), mode);
         await checkHover(
           preview.getByRole("button", { name: "Create project" }),
         );
         await checkHover(preview.getByRole("button", { name: "Cancel" }));
-        assert.equal(await choice.innerText(), titleCase(mode));
-        await pickOption(page, choice, titleCase(other));
+        assert.equal(await modeButton(mode).getAttribute("aria-pressed"), "true");
+        await modeButton(other).click();
         assert.equal(await preview.getAttribute("data-mode"), other);
-        assert.equal(await choice.innerText(), titleCase(other));
+        assert.equal(await modeButton(other).getAttribute("aria-pressed"), "true");
         assert.equal(
           await page.locator(".hub").getAttribute("data-mode"),
           mode,
         );
         await page.getByRole("button", { name: "Reset to defaults" }).click();
-        assert.equal(await choice.innerText(), titleCase(mode));
+        assert.equal(await modeButton(mode).getAttribute("aria-pressed"), "true");
         await page.getByRole("button", { name: "Switch theme" }).click();
-        assert.equal(await choice.innerText(), titleCase(other));
+        assert.equal(await modeButton(other).getAttribute("aria-pressed"), "true");
         await page.goto(url + "#/components/button");
         await checkHover(
           page.getByRole("button", { name: "Delete", exact: true }),
@@ -519,28 +521,25 @@ try {
     assert.deepEqual(m.outputs, ["15 px", "17 px", "14 px"]);
     assert(Math.abs(m.sizes.code - 14) < TINY);
 
-    await pickOption(
-      page,
-      page.getByRole("combobox", { name: "Density" }),
-      "Compact",
-    );
+    await page
+      .getByRole("group", { name: "Density" })
+      .getByRole("button", { name: "Compact", exact: true })
+      .click();
     m = await readAppearance(page);
     assert.equal(m.data.density, "compact");
     assert.equal(m.vars.pad, "12px");
 
-    await pickOption(
-      page,
-      page.getByRole("combobox", { name: "Accent" }),
-      "Nexus",
-    );
+    await page
+      .getByRole("group", { name: "Accent" })
+      .getByRole("button", { name: "Nexus", exact: true })
+      .click();
     m = await readAppearance(page);
     assert.equal(m.accent, NEXUS_DARK);
 
-    await pickOption(
-      page,
-      page.getByRole("combobox", { name: "Colour mode" }),
-      "Light",
-    );
+    await page
+      .getByRole("group", { name: "Colour mode" })
+      .getByRole("button", { name: "Light", exact: true })
+      .click();
     m = await readAppearance(page);
     assert.equal(m.background, LIGHT_BG);
     assert.equal(m.accent, NEXUS_LIGHT);
@@ -589,11 +588,11 @@ try {
     });
     await page.getByRole("button", { name: "Appearance settings" }).click();
     await page.waitForSelector("dialog[open]");
-    await pickOption(
-      page,
-      page.locator("dialog[open]").getByRole("combobox", { name: "Accent" }),
-      "Nexus",
-    );
+    await page
+      .locator("dialog[open]")
+      .getByRole("group", { name: "Accent" })
+      .getByRole("button", { name: "Nexus", exact: true })
+      .click();
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("dialog[open]"));
     assert.equal(
