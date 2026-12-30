@@ -1177,10 +1177,12 @@ try {
       await editor.fill("Hi");
       await editor.press("Enter");
       await replay.getByText(/review the reports\?/).waitFor();
+      await replay.getByRole("button", { name: "Send message", exact: true }).waitFor();
       assert.equal(await replay.locator(".kt-exec-activity").count(), 0);
       await editor.fill("Summarize the reports");
       await editor.press("Enter");
       await replay.getByText(/remaining task is the handoff/).waitFor();
+      await replay.getByRole("button", { name: "Send message", exact: true }).waitFor();
       assert.equal(await replay.locator(".kt-approval").count(), 0);
       const summary = replay.getByText("Reviewed 3 reports", { exact: true });
       await summary.click();
